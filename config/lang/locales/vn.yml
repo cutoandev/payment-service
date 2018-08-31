@@ -1,0 +1,11 @@
+vn:
+  res_msg:
+    missing_info: "Thiếu thông tin"
+
+    company:
+      found_info: "Tìm thấy thông tin công ty."
+      not_found_by_tax_code: "Không tìm thấy công ty có mã số thuế này."
+      create_fail: "Tạo công ty mới thất bại."
+      existed: "Đã tồn tại công ty này."
+      update_fail: "Cập nhật công ty thất bại."
+      update_success: "Cập nhật công ty thành công."
