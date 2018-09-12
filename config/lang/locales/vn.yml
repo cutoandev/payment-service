@@ -1,11 +1,9 @@
 vn:
   res_msg:
     missing_info: "Thiếu thông tin"
+    not_allow_to_access_api: "Không có quyền truy cập"
+    has_error: "Hệ thống đang gặp sự cố. Xin vui lòng thử lại sau"
 
-    company:
-      found_info: "Tìm thấy thông tin công ty."
-      not_found_by_tax_code: "Không tìm thấy công ty có mã số thuế này."
-      create_fail: "Tạo công ty mới thất bại."
-      existed: "Đã tồn tại công ty này."
-      update_fail: "Cập nhật công ty thất bại."
-      update_success: "Cập nhật công ty thành công."
+  payment:
+    estimate_fail: "Tính toán giá đơn hàng thất bại"
+    estimate_success: "Tính toán giá đơn hàng thành công"
