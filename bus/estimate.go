@@ -3,7 +3,6 @@ package bus
 import (
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
-	"exgo-common/log"
 	"github.com/fatih/structs"
 	"net/http"
 	"payment-service/model/req"
@@ -34,9 +33,6 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 	}
 	subTotal := fareTotal + serviceFee.TruckOwerFee + serviceFee.BookingFee - serviceFee.Promotion
 
-	log.Warnf("0--- %+v", fareBreakdown)
-	log.Warn("1--- fareTotal: ", fareTotal)
-	log.Warnf("2--- %+v", serviceFee)
 	vat := subTotal * 10 / 100
 	moneyTips := 0
 	for _, t := range info.Tips {
