@@ -1,16 +1,35 @@
 package bus
 
 import (
+	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
+	"context"
+	"exgo-security/auth"
+	"payment-service/model/req"
+	"payment-service/model/res"
+	"payment-service/repository"
 	"time"
 )
 
-// PaymentBUS uses for BUS
-type PaymentBUS struct {
+// BUS uses for BUS
+type BUS struct {
+	Repo       repository.IRepo
 	CtxTimeout time.Duration
+	Authen     auth.JWT
 	Locale     string
 }
 
+// IBUS defines interface business of order
+type IBUS interface {
+	SetLocate(locate string)
+	EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
+}
+
+// NewBUS init BUS for order
+func NewBUS(bus BUS) IBUS {
+	return &bus
+}
+
 // SetLocate set locate from request
-func (bus *PaymentBUS) SetLocate(locate string) {
+func (bus *BUS) SetLocate(locate string) {
 	bus.Locale = locate
 }
