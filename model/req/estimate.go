@@ -15,8 +15,8 @@ type (
 
 	// Tip is shipper tips
 	Tip struct {
-		Note  string `json:"note" valid:"required,emoji"`
-		Money int    `json:"money"`
+		Note string `json:"note" valid:"required,emoji"`
+		Fee  int    `json:"fee"`
 	}
 
 	Schedule struct {

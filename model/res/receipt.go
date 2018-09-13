@@ -2,22 +2,44 @@ package res
 
 type (
 	Receipt struct {
-		ServiceFee    ServiceFee    `json:"service_fee" structs:"service_fee"`
-		FareBreakdown FareBreakdown `json:"fare_breakdown" structs:"fare_breakdown"`
-		Total         float64       `json:"total" structs:"total"`
+		FareBreakdown FareBreakdown `json:"fare_breakdown,omitempty" structs:"fare_breakdown,omitempty"`
+		ServiceFee    ServiceFee    `json:"service_fee,omitempty" structs:"service_fee,omitempty"`
+		SubTotal      float64       `json:"sub_total,omitempty" structs:"sub_total,omitempty"`
+		VAT           float64       `json:"vat,omitempty" structs:"vat,omitempty"`
+		Tips          []Tip         `json:"tips,omitempty" structs:"tips,omitempty"`
+		Total         float64       `json:"total,omitempty" structs:"total"`
 	}
 
 	FareBreakdown struct {
-		BaseFare    float64 `json:"base_fare" structs:"base_fare"`
-		DistanceFee float64 `json:"distance_fee" structs:"distance_fee"`
-		RouteFee    float64 `json:"route_fee" structs:"route_fee"`
-		StopFee     float64 `json:"stop_fee" structs:"stop_fee"`
-		Surge       float64 `json:"surge" structs:"surge"`
+		BaseFare float64     `json:"base_fare,omitempty" structs:"base_fare,omitempty"`
+		Distance DistanceFee `json:"distance,omitempty" structs:"distance,omitempty"`
+		RouteFee float64     `json:"route_fee,omitempty" structs:"route_fee,omitempty"`
+		StopFee  float64     `json:"stop_fee,omitempty" structs:"stop_fee,omitempty"`
+		Surge    float64     `json:"surge,omitempty" structs:"surge,omitempty"`
+		Waiting  WaitingFee  `json:"waiting,omitempty" structs:"waiting,omitempty"`
+	}
+
+	DistanceFee struct {
+		Distance  float64 `json:"distance,omitempty" structs:"distance,omitempty"`
+		UnitPrice float64 `json:"unit_price,omitempty" structs:"unit_price,omitempty"`
+		Fee       float64 `json:"fee,omitempty" structs:"fee,omitempty"`
+	}
+
+	WaitingFee struct {
+		Minutes   int     `json:"minutes,omitempty" structs:"minutes,omitempty"`
+		UnitPrice float64 `json:"unit_price,omitempty" structs:"unit_price,omitempty"`
+		Fee       float64 `json:"fee,omitempty" structs:"fee,omitempty"`
 	}
 
 	ServiceFee struct {
-		TruckOwerFee float64 `json:"truck_ower_fee" structs:"truck_ower_fee"`
-		BookingFee   float64 `json:"booking_fee" structs:"booking_fee"`
-		Promotion    float64 `json:"promotion" structs:"promotion"`
+		TruckOwerFee float64 `json:"truck_ower_fee,omitempty" structs:"truck_ower_fee,omitempty"`
+		BookingFee   float64 `json:"booking_fee,omitempty" structs:"booking_fee,omitempty"`
+		Promotion    float64 `json:"promotion,omitempty" structs:"promotion,omitempty"`
+	}
+
+	// Tip is shipper tips
+	Tip struct {
+		Note string `json:"note,omitempty" structs:"note,omitempty"`
+		Fee  int    `json:"fee,omitempty" structs:"fee,omitempty"`
 	}
 )
