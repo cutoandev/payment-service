@@ -116,7 +116,8 @@ func (bus *BUS) createReceiptAndEstHistory(ctx context.Context, existRC *model.R
 	// Start transaction
 	tx := bus.Repo.GetDB().MustBegin()
 
-	if existRC != nil && !bus.Repo.RemoveReceiptByOrderID(ctx, tx, existRC.OrderID) ||
+	// Not remove receipt when order already exist and status is Locked
+	if existRC != nil && existRC.Status != enum.LockedReceipt.Int() && !bus.Repo.RemoveReceiptByOrderID(ctx, tx, existRC.OrderID) ||
 		!bus.Repo.CreateReceipt(ctx, tx, newRC) {
 		return false
 	}
