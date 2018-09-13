@@ -5,6 +5,7 @@ type (
 		ID        string  `db:"id"`
 		OrderID   string  `db:"order_id"`
 		ShipperID string  `db:"shipper_id"`
+		Status    int     `db:"status"`
 		BaseFare  float64 `db:"base_fare"`
 
 		Distance          float64 `db:"distance"`

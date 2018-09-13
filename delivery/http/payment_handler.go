@@ -25,6 +25,8 @@ func NewHTTPPaymentHandler(v *echo.Group, h PaymentHandler) {
 
 	// Estimate cost for order
 	v.POST("/estimate", h.EstimateOrderPrice, JWTConfig)
+	// Lock receipt cost for order
+	v.PATCH("/receipt/:id/lock", h.EstimateOrderPrice, JWTConfig)
 	// Estimate cost for order
 	v.GET("/receipt", h.EstimateOrderPrice, JWTConfig)
 }

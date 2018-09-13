@@ -9,12 +9,23 @@ import (
 	"github.com/fatih/structs"
 	"github.com/lucsky/cuid"
 	"net/http"
+	"payment-service/model/enum"
 	"payment-service/model/req"
 	"payment-service/model/res"
 	"payment-service/repository/model"
 )
 
 func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
+	// Checking existed receipt is locked or not
+	existRC, getErr := bus.Repo.GetReceiptByOrderID(ctx, reqData.OrderID)
+	if getErr {
+		return res.Message(http.StatusInternalServerError, "res_msg.has_error", bus.Locale)
+	}
+	if existRC != nil && existRC.Status == enum.LockedReceipt.Int() {
+		return res.Message(http.StatusForbidden, "res_msg.payment.already_estimated", bus.Locale)
+	}
+
+	// Get payment info by vehicle id
 	paymentInfo, getErr := bus.Repo.GetPaymentInfoByID(ctx, reqData.VehicleID)
 	if getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_vehicle_payment_info", bus.Locale)
@@ -58,6 +69,7 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 		ID:        cuid.New(),
 		OrderID:   reqData.OrderID,
 		ShipperID: reqData.ShipperID,
+		Status:    enum.OpeningReceipt.Int(),
 		BaseFare:  paymentInfo.BaseFare,
 
 		Distance:          fareBreakdown.Distance.Distance,
@@ -82,7 +94,7 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 		Total: subTotal + vat + float64(moneyTips),
 	}
 
-	if !bus.createReceiptAndEstHistory(ctx, rc, reqData, *paymentInfo) {
+	if !bus.createReceiptAndEstHistory(ctx, existRC, rc, reqData, *paymentInfo) {
 		return res.Message(http.StatusBadRequest, "res_msg.payment.estimate_fail", bus.Locale)
 	}
 
@@ -100,11 +112,12 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 }
 
 // createReceiptAndEstHistory will create receipt and estimation history in DB
-func (bus *BUS) createReceiptAndEstHistory(ctx context.Context, rc model.Receipt, estInfo req.EstimateInfo, vhPaymentInfo model.VehiclePaymentInfo) bool {
+func (bus *BUS) createReceiptAndEstHistory(ctx context.Context, existRC *model.Receipt, newRC model.Receipt, estInfo req.EstimateInfo, vhPaymentInfo model.VehiclePaymentInfo) bool {
 	// Start transaction
 	tx := bus.Repo.GetDB().MustBegin()
 
-	if !bus.Repo.CreateReceipt(ctx, tx, rc) {
+	if existRC != nil && !bus.Repo.RemoveReceiptByOrderID(ctx, tx, existRC.OrderID) ||
+		!bus.Repo.CreateReceipt(ctx, tx, newRC) {
 		return false
 	}
 
@@ -123,8 +136,8 @@ func (bus *BUS) createReceiptAndEstHistory(ctx context.Context, rc model.Receipt
 
 	history := model.EstimationHistory{
 		ID:                 cuid.New(),
-		OrderID:            rc.OrderID,
-		ShipperID:          rc.ShipperID,
+		OrderID:            newRC.OrderID,
+		ShipperID:          newRC.ShipperID,
 		OrderInfo:          string(odInfo),
 		VehiclePaymentInfo: string(paymentInfo),
 	}

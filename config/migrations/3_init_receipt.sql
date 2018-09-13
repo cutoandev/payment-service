@@ -5,6 +5,7 @@ CREATE TABLE receipt
     id TEXT NOT NULL PRIMARY KEY,
     order_id TEXT NOT NULL,
     shipper_id TEXT NOT NULL,
+    status INT NOT NULL DEFAULT 0,
 
     base_fare NUMERIC(17,2) NOT NULL,
     distance DOUBLE PRECISION NOT NULL,
