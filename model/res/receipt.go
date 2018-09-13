@@ -2,6 +2,7 @@ package res
 
 type (
 	Receipt struct {
+		ID            string        `json:"id" structs:"id"`
 		FareBreakdown FareBreakdown `json:"fare_breakdown,omitempty" structs:"fare_breakdown,omitempty"`
 		ServiceFee    ServiceFee    `json:"service_fee,omitempty" structs:"service_fee,omitempty"`
 		SubTotal      float64       `json:"sub_total,omitempty" structs:"sub_total,omitempty"`
@@ -26,7 +27,7 @@ type (
 	}
 
 	WaitingFee struct {
-		Minutes   int     `json:"minutes,omitempty" structs:"minutes,omitempty"`
+		Minutes   float64 `json:"minutes,omitempty" structs:"minutes,omitempty"`
 		UnitPrice float64 `json:"unit_price,omitempty" structs:"unit_price,omitempty"`
 		Fee       float64 `json:"fee,omitempty" structs:"fee,omitempty"`
 	}
@@ -39,7 +40,7 @@ type (
 
 	// Tip is shipper tips
 	Tip struct {
-		Note string `json:"note,omitempty" structs:"note,omitempty"`
+		Time string `json:"time,omitempty" structs:"time,omitempty"`
 		Fee  int    `json:"fee,omitempty" structs:"fee,omitempty"`
 	}
 )

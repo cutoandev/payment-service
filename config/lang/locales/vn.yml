@@ -7,3 +7,4 @@ vn:
   payment:
     estimate_fail: "Tính toán giá đơn hàng thất bại"
     estimate_success: "Tính toán giá đơn hàng thành công"
+    not_found_vehicle_payment_info: "Không tìm thấy thông tin cần thiết cho loại xe này"
