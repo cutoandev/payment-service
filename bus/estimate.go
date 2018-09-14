@@ -1,7 +1,6 @@
 package bus
 
 import (
-	"bitbucket.org/exgo-microservices/exgo-common/log"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 
 	"context"
@@ -15,8 +14,13 @@ import (
 	"payment-service/repository/model"
 )
 
+// EstimateOrderPrice will return cost of order
+// Create new receipt or update exist receipt of order if receipt was not locked
 func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
-	// Checking existed receipt is locked or not
+	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+	defer cancel()
+
+	// Checking exist receipt was locked or not
 	existRC, getErr := bus.Repo.GetReceiptByOrderID(ctx, reqData.OrderID)
 	if getErr {
 		return res.Message(http.StatusInternalServerError, "res_msg.has_error", bus.Locale)
@@ -109,48 +113,4 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 			Total:         rc.Total,
 		}),
 		bus.Locale)
-}
-
-// createReceiptAndEstHistory will create receipt and estimation history in DB
-func (bus *BUS) createReceiptAndEstHistory(ctx context.Context, existRC *model.Receipt, newRC model.Receipt, estInfo req.EstimateInfo, vhPaymentInfo model.VehiclePaymentInfo) bool {
-	// Start transaction
-	tx := bus.Repo.GetDB().MustBegin()
-
-	// Not remove receipt when order already exist and status is Locked
-	if existRC != nil && existRC.Status != enum.LockedReceipt.Int() && !bus.Repo.RemoveReceiptByOrderID(ctx, tx, existRC.OrderID) ||
-		!bus.Repo.CreateReceipt(ctx, tx, newRC) {
-		return false
-	}
-
-	// Parse EstimateInfo struct to JSON
-	odInfo, err := json.Marshal(structs.Map(estInfo))
-	if err != nil {
-		log.Error(err)
-		return false
-	}
-	// Parse VehiclePaymentInfo struct to JSON
-	paymentInfo, err := json.Marshal(structs.Map(vhPaymentInfo))
-	if err != nil {
-		log.Error(err)
-		return false
-	}
-
-	history := model.EstimationHistory{
-		ID:                 cuid.New(),
-		OrderID:            newRC.OrderID,
-		ShipperID:          newRC.ShipperID,
-		OrderInfo:          string(odInfo),
-		VehiclePaymentInfo: string(paymentInfo),
-	}
-	if !bus.Repo.CreateEstimationHistory(ctx, tx, history) {
-		return false
-	}
-
-	// Stop transaction
-	err = tx.Commit()
-	if err != nil {
-		log.Error(err)
-		return false
-	}
-	return true
 }

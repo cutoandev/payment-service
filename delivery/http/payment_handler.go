@@ -26,12 +26,11 @@ func NewHTTPPaymentHandler(v *echo.Group, h PaymentHandler) {
 	// Estimate cost for order
 	v.POST("/estimate", h.EstimateOrderPrice, JWTConfig)
 	// Lock receipt cost for order
-	v.PATCH("/receipt/:id/lock", h.EstimateOrderPrice, JWTConfig)
-	// Estimate cost for order
-	v.GET("/receipt", h.EstimateOrderPrice, JWTConfig)
+	v.PATCH("/receipt/:id/lock", h.LockReceipt, JWTConfig)
 }
 
 // EstimateOrderPrice will return cost of order
+// Create new receipt or update exist receipt of order if receipt was not locked
 func (h *PaymentHandler) EstimateOrderPrice(c echo.Context) error {
 	locale := c.Request().Header.Get("Accept-Language")
 	h.BUS.SetLocate(locale)
@@ -68,5 +67,28 @@ func (h *PaymentHandler) EstimateOrderPrice(c echo.Context) error {
 	}
 
 	result := h.BUS.EstimateOrderPrice(ctx, tokenInfo, estimateReq)
+	return c.JSON(result.Status, result)
+}
+
+// LockReceipt will change status of receipt to Locked
+func (h *PaymentHandler) LockReceipt(c echo.Context) error {
+	locale := c.Request().Header.Get("Accept-Language")
+	h.BUS.SetLocate(locale)
+	tokenInfo := auth.DecodeToken(c.Get("user"))
+	rcID := c.Param("id")
+
+	if !ability.CanAccess(tokenInfo, enum.ShipperRole.String(), "Payment_LockReceipt") {
+		return c.JSON(http.StatusUnauthorized, res.Response{
+			Status:  http.StatusUnauthorized,
+			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+		})
+	}
+
+	ctx := c.Request().Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result := h.BUS.LockReceipt(ctx, tokenInfo, rcID)
 	return c.JSON(result.Status, result)
 }

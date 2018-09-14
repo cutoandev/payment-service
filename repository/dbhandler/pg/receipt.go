@@ -3,6 +3,7 @@ package pg
 import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	"context"
+	"database/sql"
 	"github.com/jmoiron/sqlx"
 	"payment-service/model/enum"
 	"payment-service/repository/model"
@@ -36,6 +37,64 @@ func (pg *pgRepo) CreateReceipt(ctx context.Context, tx *sqlx.Tx, receipt model.
 		return false
 	}
 	return true
+}
+
+// LockReceipt will change receipt status to LOCKED
+func (pg *pgRepo) LockReceipt(ctx context.Context, tx *sqlx.Tx, rcID string) bool {
+	args := map[string]interface{}{
+		"id":     rcID,
+		"status": enum.LockedReceipt.Int(),
+	}
+	q :=
+		`
+		UPDATE receipt
+		SET
+			status = :status
+		WHERE 
+			id = :id AND 
+			deleted_at IS NULL`
+
+	var rs sql.Result
+	var err error
+	if tx != nil {
+		rs, err = tx.NamedExecContext(ctx, q, args)
+	} else {
+		rs, err = pg.DB.NamedExecContext(ctx, q, args)
+	}
+
+	if err != nil {
+		log.Warnf("Fail! LockReceipt: %+v", args)
+		log.Error(err)
+		return false
+	}
+
+	if n, _ := rs.RowsAffected(); n == 0 {
+		log.Warnf("Fail! LockReceipt receipt id: %s", rcID)
+		return false
+	}
+	return true
+}
+
+// GetReceiptByOrderID gets receipt by order id
+func (pg *pgRepo) GetReceiptByID(ctx context.Context, odID string) (rc *model.Receipt, getErr bool) {
+	q :=
+		`SELECT * 
+		FROM receipt
+		WHERE 
+			id = $1 AND 
+			deleted_at IS NULL
+		LIMIT 1`
+
+	rcs := []*model.Receipt{}
+	err := pg.DB.SelectContext(ctx, &rcs, q, odID)
+	if len(rcs) == 0 && err != nil {
+		log.Error("Fail! GetReceiptByID. Error: ", err)
+		return nil, true
+	}
+	if len(rcs) > 0 {
+		return rcs[0], false
+	}
+	return nil, false
 }
 
 // GetReceiptByOrderID gets receipt by order id
