@@ -104,7 +104,7 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 
 	return res.Data(http.StatusOK, "res_msg.payment.estimate_success",
 		structs.Map(res.Receipt{
-			ID:            rc.ID,
+			ReceiptID:     rc.ID,
 			FareBreakdown: fareBreakdown,
 			ServiceFee:    serviceFee,
 			SubTotal:      rc.SubTotal,
