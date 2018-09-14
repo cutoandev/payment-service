@@ -1,0 +1,17 @@
+version: '2'
+
+services:
+  payment-service:
+    container_name: payment-service-dev
+    build:
+      context: .
+    image: payment-service-dev:1.0
+    env_file:
+      - env/dev/payment-service-app.env
+      - env/dev/payment-service-db.env
+      - env/dev/payment-service-token.env
+    ports:
+      - "4007:3000"
+    volumes:
+      - ~/exgo.vn/log_files/payment-service:/go/src/payment-service/log_files/
+

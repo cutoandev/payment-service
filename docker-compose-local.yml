@@ -1,0 +1,15 @@
+version: '2'
+
+services:
+  payment-service:
+    container_name: payment-service-local
+    build:
+      context: .
+    image: payment-service-local:1.0
+    env_file:
+      - env/local/payment-service-app.env
+      - env/local/payment-service-db.env
+      - env/local/payment-service-token.env
+    ports:
+      - "4007:3000"
+
