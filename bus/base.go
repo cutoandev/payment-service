@@ -1,9 +1,9 @@
 package bus
 
 import (
+	"bitbucket.org/exgo-microservices/exgo-security/auth"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
-	"exgo-security/auth"
 	"payment-service/model/req"
 	"payment-service/model/res"
 	"payment-service/repository"

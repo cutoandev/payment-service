@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"bitbucket.org/exgo-microservices/exgo-common/log"
-	"exgo-security/auth"
+	"bitbucket.org/exgo-microservices/exgo-security/auth"
 	"github.com/labstack/echo"
 	"github.com/labstack/echo/middleware"
 	echoLog "github.com/labstack/gommon/log"
