@@ -1,6 +1,6 @@
 # payment-service
 
-## BUS 
+## BUS
 
 This layer will act as the business process handler. Any process will handled here. This layer will decide, which repository layer will use. And have responsibility to provide data to serve into delivery. Process the data doing calculation or anything will done here.
 
