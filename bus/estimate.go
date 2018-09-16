@@ -31,7 +31,7 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 
 	// Get payment info by vehicle id
 	paymentInfo, getErr := bus.Repo.GetPaymentInfoByID(ctx, reqData.VehicleID)
-	if getErr {
+	if paymentInfo == nil || getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_vehicle_payment_info", bus.Locale)
 	}
 
@@ -43,9 +43,9 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 			UnitPrice: paymentInfo.UnitPrice,
 			Fee:       round((reqData.Distance / 1000) * paymentInfo.UnitPrice), // S x a
 		},
-		RouteFee: round(0.75*(float64(reqData.Time)/60)*paymentInfo.UnitPrice - (reqData.Distance/1000)*paymentInfo.UnitPrice), // V x T x a  - DistanceFee
-		StopFee:  round(float64(len(reqData.Schedules)-2) * paymentInfo.StopFee),                                               // (O - 2) x Đơn phí theo mỗi loại
-		Surge:    0,                                                                                                            // Tăng giá biến động cung cầu.
+		RouteFee: round(0.75*(float64(reqData.ETA)/60)*paymentInfo.UnitPrice - (reqData.Distance/1000)*paymentInfo.UnitPrice), // V x T x a  - DistanceFee
+		StopFee:  round(float64(len(reqData.Schedules)-2) * paymentInfo.StopFee),                                              // (O - 2) x Đơn phí theo mỗi loại
+		Surge:    0,                                                                                                           // Tăng giá biến động cung cầu.
 	}
 	fareTotal := fareBreakdown.BaseFare + fareBreakdown.Distance.Fee + fareBreakdown.RouteFee + fareBreakdown.StopFee + fareBreakdown.Surge
 

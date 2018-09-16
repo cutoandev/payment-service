@@ -53,6 +53,7 @@ func (pg *pgRepo) LockReceipt(ctx context.Context, tx *sqlx.Tx, rcID string) boo
 		WHERE 
 			id = :id AND 
 			deleted_at IS NULL`
+	log.Infof("Locking RECEIPT has ID %s", rcID)
 
 	var rs sql.Result
 	var err error

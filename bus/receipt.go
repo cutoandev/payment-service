@@ -27,6 +27,9 @@ func (bus *BUS) LockReceipt(ctx context.Context, token modelSE.TokenInfo, rcID s
 	if rc == nil {
 		return res.Message(http.StatusNotFound, "res_msg.receipt.not_found", bus.Locale)
 	}
+	if rc.ShipperID != token.UserID {
+		return res.Message(http.StatusUnauthorized, "res_msg.receipt.not_found", bus.Locale)
+	}
 	if rc.Status == enum.LockedReceipt.Int() {
 		return res.Message(http.StatusForbidden, "res_msg.receipt.already_locked", bus.Locale)
 	}
