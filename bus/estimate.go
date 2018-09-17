@@ -2,6 +2,7 @@ package bus
 
 import (
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
+	"math"
 
 	"context"
 	"encoding/json"
@@ -41,23 +42,23 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 		Distance: res.DistanceFee{
 			Distance:  round(reqData.Distance / 1000),
 			UnitPrice: paymentInfo.UnitPrice,
-			Fee:       round((reqData.Distance / 1000) * paymentInfo.UnitPrice), // S x a
+			Fee:       math.Round((reqData.Distance / 1000) * paymentInfo.UnitPrice), // S x a
 		},
-		RouteFee: round(0.75*(float64(reqData.ETA)/60)*paymentInfo.UnitPrice - (reqData.Distance/1000)*paymentInfo.UnitPrice), // V x T x a  - DistanceFee
-		StopFee:  round(float64(len(reqData.Schedules)-2) * paymentInfo.StopFee),                                              // (O - 2) x Đơn phí theo mỗi loại
-		Surge:    0,                                                                                                           // Tăng giá biến động cung cầu.
+		RouteFee: math.Round(0.75*(float64(reqData.ETA)/60)*paymentInfo.UnitPrice - (reqData.Distance/1000)*paymentInfo.UnitPrice), // V x T x a  - DistanceFee
+		StopFee:  math.Round(float64(len(reqData.Schedules)-2) * paymentInfo.StopFee),                                              // (O - 2) x Đơn phí theo mỗi loại
+		Surge:    0,                                                                                                                // Tăng giá biến động cung cầu.
 	}
 	fareTotal := fareBreakdown.BaseFare + fareBreakdown.Distance.Fee + fareBreakdown.RouteFee + fareBreakdown.StopFee + fareBreakdown.Surge
 
 	// ----- Service fee -----
 	serviceFee := res.ServiceFee{
-		TruckOwerFee: round((fareTotal / 0.95) * 0.05), // Fare total/(1-5%) x 5%
-		BookingFee:   round((fareTotal / 0.9) * 0.1),   // Fare total/(1-10%) x 10%
-		Promotion:    0,                                // - code value
+		TruckOwerFee: math.Round((fareTotal / 0.95) * 0.05), // Fare total/(1-5%) x 5%
+		BookingFee:   math.Round((fareTotal / 0.9) * 0.1),   // Fare total/(1-10%) x 10%
+		Promotion:    0,                                     // - code value
 	}
 	subTotal := fareTotal + serviceFee.TruckOwerFee + serviceFee.BookingFee - serviceFee.Promotion
 
-	vat := round(subTotal * 0.1) // subTotal x 10%
+	vat := math.Round(subTotal * 0.1) // subTotal x 10%
 
 	moneyTips, tips := 0, []res.Tip{}
 	for _, t := range reqData.Tips {
@@ -95,7 +96,7 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 
 		VAT:   vat,
 		Tips:  string(tipsStr),
-		Total: subTotal + vat + float64(moneyTips),
+		Total: math.Round(subTotal + vat + float64(moneyTips)),
 	}
 
 	if !bus.createReceiptAndEstHistory(ctx, existRC, rc, reqData, *paymentInfo) {
