@@ -2,71 +2,61 @@ package enum
 
 import "strings"
 
-// UserRole uses for all model
-type UserRole int
+// ReceiptStatus uses for all model
+type ReceiptStatus int
 
 const (
-	// UnknownUserRole is default status
-	UnknownUserRole UserRole = 0
-	// DriverRole is default status
-	DriverRole UserRole = 1
-	// ShipperRole uses when user was activated
-	ShipperRole UserRole = 2
-	// AdminRole uses when user is Admin
-	AdminRole UserRole = 3
+	// UnknownReceiptStatus is default status
+	UnknownReceipt ReceiptStatus = 0
+	// OpeningReceipt uses when receipt still can be updated
+	OpeningReceipt ReceiptStatus = 1
+	// LockedReceipt uses when shipper confirm, and this receipt can not be updated anymore
+	LockedReceipt ReceiptStatus = 2
 )
 
-func (s UserRole) String() string {
+func (s ReceiptStatus) String() string {
 	switch s {
-	case DriverRole:
-		return "Driver"
-	case ShipperRole:
-		return "Shipper"
-	case AdminRole:
-		return "Admin"
+	case OpeningReceipt:
+		return "Opening"
+	case LockedReceipt:
+		return "Locked"
 	default:
 		return ""
 	}
 }
 
 // Int parses enum to int
-func (s UserRole) Int() int {
+func (s ReceiptStatus) Int() int {
 	switch s {
-	case DriverRole:
-		return int(DriverRole)
-	case ShipperRole:
-		return int(ShipperRole)
-	case AdminRole:
-		return int(AdminRole)
+	case OpeningReceipt:
+		return int(OpeningReceipt)
+	case LockedReceipt:
+		return int(LockedReceipt)
 	default:
-		return int(UnknownUserRole)
+		return int(UnknownReceipt)
 	}
 }
 
-// GetUserRoleEnum : return const by id
-func GetUserRoleEnum(s string) UserRole {
+// GetReceiptStatusEnum : return const by id
+func GetReceiptStatusEnum(s string) ReceiptStatus {
 	switch strings.ToLower(s) {
-	case "driver":
-		return DriverRole
-	case "shipper":
-		return ShipperRole
-	case "admin":
-		return AdminRole
+	case "opening":
+		return OpeningReceipt
+	case "locked":
+		return LockedReceipt
 	default:
-		return UnknownUserRole
+		return UnknownReceipt
 	}
 }
 
-// GetUserRoleEnumByInt : return const by id
-func GetUserRoleEnumByInt(index int) UserRole {
+// GetReceiptStatusEnumByInt : return const by id
+func GetReceiptStatusEnumByInt(index int) ReceiptStatus {
 	switch index {
 	case 1:
-		return DriverRole
+		return OpeningReceipt
 	case 2:
-		return ShipperRole
-	case 3:
-		return AdminRole
+		return LockedReceipt
 	default:
-		return UnknownUserRole
+		return UnknownReceipt
 	}
 }
