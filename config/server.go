@@ -1,16 +1,16 @@
 package config
 
 import (
-	paymentBUS "payment-service/bus"
-	deliveryHTTP "payment-service/delivery/http"
-	"fmt"
-	"strconv"
 	"net/http"
 	"os"
+	paymentBUS "payment-service/bus"
+	deliveryHTTP "payment-service/delivery/http"
+	"payment-service/repository/dbhandler/pg"
+	"strconv"
 	"time"
 
 	"bitbucket.org/exgo-microservices/exgo-common/log"
-	consulapi "github.com/hashicorp/consul/api"
+	"bitbucket.org/exgo-microservices/exgo-security/auth"
 	"github.com/labstack/echo"
 	"github.com/labstack/echo/middleware"
 	echoLog "github.com/labstack/gommon/log"
@@ -32,17 +32,17 @@ TODO: If you have new handler, It must be registered here!
 */
 func registerHandler(v *echo.Group) {
 	timeout, _ := strconv.Atoi(os.Getenv("CONTEXT_TIMEOUT"))
-	initBUS := paymentBUS.PaymentBUS{
+	initBUS := paymentBUS.BUS{
+		Repo:       pg.NewPGRepository(DB()),
 		CtxTimeout: time.Duration(timeout) * time.Second,
-		Locale: "VN",
+		Authen:     auth.JWT{},
+		Locale:     "VN",
 	}
-
 	// Register Company handler
 	httpCompanyHandler := deliveryHTTP.PaymentHandler{
-		PaymentBUS: paymentBUS.NewCompanyBUS(initBUS),
+		BUS: paymentBUS.NewBUS(initBUS),
 	}
-	deliveryHTTP.NewHTTPCompanyHandler(v, httpCompanyHandler)
-
+	deliveryHTTP.NewHTTPPaymentHandler(v, httpCompanyHandler)
 }
 
 // InitServer echo web server
@@ -68,7 +68,7 @@ func InitServer() {
 	}))
 
 	Server.GET("/healthcheck", func(c echo.Context) error {
-		return c.String(http.StatusOK, "User service is good")
+		return c.String(http.StatusOK, "Payment service is good")
 	})
 
 	// Versioning routes
@@ -110,44 +110,4 @@ func loggerSetting(e *echo.Echo) {
 	// Logger middleware logs the information about each HTTP request.
 	e.Use(log.LoggerHandler)
 	log.Info("Logger enabled!!")
-}
-
-func registerService(serviceName string) {
-	productService := Node{
-		Address:     Hostname(),
-		Port:        Port(),
-		serviceID:   serviceName,
-		serviceName: serviceName,
-	}
-
-	registerServiceWithConsul(productService.Address, productService.Port,
-		productService.serviceName, productService.serviceID)
-}
-
-func registerServiceWithConsul(address string, port int, serviceID string, serviceName string) error {
-	config := consulapi.DefaultConfig()
-	consul, err := consulapi.NewClient(config)
-	if err != nil {
-		return err
-	}
-
-	registration := new(consulapi.AgentServiceRegistration)
-
-	registration.ID = serviceID
-	registration.Name = serviceName
-	registration.Address = address
-	registration.Tags = []string{"user"}
-	registration.Port = port
-	registration.Check = new(consulapi.AgentServiceCheck)
-	registration.Check.HTTP = fmt.Sprintf("http://%s:%v/payment-service/healthcheck",
-		address, port)
-	registration.Check.Interval = "30s"
-	registration.Check.Timeout = "10s"
-
-	err = consul.Agent().ServiceRegister(registration)
-	if err != nil {
-		return err
-	}
-
-	return nil
 }

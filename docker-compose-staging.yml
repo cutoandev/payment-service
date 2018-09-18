@@ -1,0 +1,14 @@
+version: '2'
+
+services:
+  payment-service:
+    container_name: payment-service-dev
+    build:
+      context: .
+    image: payment-service-dev:1.0
+    env_file:
+      - env/staging/payment-service-app.env
+      - env/staging/payment-service-db.env
+      - env/staging/payment-service-token.env
+    ports:
+      - "4285:3000"
