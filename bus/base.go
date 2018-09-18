@@ -22,7 +22,6 @@ type BUS struct {
 type IBUS interface {
 	SetLocate(locate string)
 	EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
-	LockReceipt(ctx context.Context, token modelSE.TokenInfo, rcID string) res.Response
 }
 
 // NewBUS init BUS for order
