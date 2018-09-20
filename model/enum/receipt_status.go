@@ -2,27 +2,23 @@ package enum
 
 import "strings"
 
-// WalletStatus uses for Wallet struct
-type WalletStatus int
+// ReceiptStatus uses for all model
+type ReceiptStatus int
 
 const (
-	// UnknownWalletStatus is default status
-	UnknownWallet WalletStatus = 0
-	// ActiveWallet uses when wallet is active
-	ActiveWallet WalletStatus = 1
-	// InactiveWallet uses when wallet is inactive
-	InactiveWallet WalletStatus = 2
-	// LockedWallet uses when wallet is blocked
-	LockedWallet WalletStatus = 3
+	// UnknownReceiptStatus is default status
+	UnknownReceipt ReceiptStatus = 0
+	// OpeningReceipt uses when receipt still can be updated
+	OpeningReceipt ReceiptStatus = 1
+	// LockedReceipt uses when shipper confirm, and this receipt can not be updated anymore
+	LockedReceipt ReceiptStatus = 2
 )
 
-func (s WalletStatus) String() string {
+func (s ReceiptStatus) String() string {
 	switch s {
-	case ActiveWallet:
-		return "Active"
-	case InactiveWallet:
-		return "Inactive"
-	case LockedWallet:
+	case OpeningReceipt:
+		return "Opening"
+	case LockedReceipt:
 		return "Locked"
 	default:
 		return ""
@@ -30,43 +26,37 @@ func (s WalletStatus) String() string {
 }
 
 // Int parses enum to int
-func (s WalletStatus) Int() int {
+func (s ReceiptStatus) Int() int {
 	switch s {
-	case ActiveWallet:
-		return int(ActiveWallet)
-	case InactiveWallet:
-		return int(InactiveWallet)
-	case LockedWallet:
-		return int(LockedWallet)
+	case OpeningReceipt:
+		return int(OpeningReceipt)
+	case LockedReceipt:
+		return int(LockedReceipt)
 	default:
-		return int(UnknownWallet)
+		return int(UnknownReceipt)
 	}
 }
 
-// GetWalletStatusEnum : return const by id
-func GetWalletStatusEnum(s string) WalletStatus {
+// GetReceiptStatusEnum : return const by id
+func GetReceiptStatusEnum(s string) ReceiptStatus {
 	switch strings.ToLower(s) {
-	case "active":
-		return ActiveWallet
-	case "inactive":
-		return InactiveWallet
+	case "opening":
+		return OpeningReceipt
 	case "locked":
-		return LockedWallet
+		return LockedReceipt
 	default:
-		return UnknownWallet
+		return UnknownReceipt
 	}
 }
 
-// GetWalletStatusEnumByInt : return const by id
-func GetWalletStatusEnumByInt(index int) WalletStatus {
+// GetReceiptStatusEnumByInt : return const by id
+func GetReceiptStatusEnumByInt(index int) ReceiptStatus {
 	switch index {
 	case 1:
-		return ActiveWallet
+		return OpeningReceipt
 	case 2:
-		return InactiveWallet
-	case 3:
-		return LockedWallet
+		return LockedReceipt
 	default:
-		return UnknownWallet
+		return UnknownReceipt
 	}
 }
