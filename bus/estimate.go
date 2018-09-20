@@ -69,7 +69,7 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 		Status:    enum.OpeningReceipt.Int(),
 		BaseFare:  paymentInfo.BaseFare,
 
-		Distance:          fareBreakdown.Distance.Distance,
+		Distance:          reqData.Distance,
 		DistanceUnitPrice: fareBreakdown.Distance.UnitPrice,
 		DistanceFee:       fareBreakdown.Distance.Fee,
 

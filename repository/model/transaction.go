@@ -1,0 +1,19 @@
+package model
+
+import "time"
+
+type (
+	// Transaction is table in DB
+	Transaction struct {
+		ID               string     `db:"id" structs:"id"`
+		WalletID         string     `db:"wallet_id" structs:"wallet_id"`
+		AvailableBalance float64    `db:"available_balance" structs:"available_balance"`
+		LedgerBalance    float64    `db:"ledger_balance" structs:"ledger_balance"`
+		ChangeValue      float64    `db:"change_value" structs:"change_value"`
+		ExchangeType     int        `db:"exchange_type" structs:"exchange_type"`
+		Description      string     `db:"description" structs:"description"`
+		Payer            string     `db:"payer" structs:"payer"`
+		Payee            string     `db:"payee" structs:"payee"`
+		CreatedAt        *time.Time `db:"created_at" structs:"created_at"`
+	}
+)
