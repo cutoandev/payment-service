@@ -9,6 +9,9 @@ import (
 // IRepo defines interface funcs for order repository
 type IRepo interface {
 	GetDB() *sqlx.DB
-	GetPaymentInfoByID(ctx context.Context, id string) (info *model.VehiclePaymentInfo, getErr bool)
+	GetVehiclePaymentInfoByID(ctx context.Context, id string) (info *model.VehiclePaymentInfo, getErr bool)
+	GetWalletByUserID(ctx context.Context, userID string) (info *model.Wallet, getErr bool)
+
+	CreateWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet) bool
 	CreateEstimationHistory(ctx context.Context, tx *sqlx.Tx, estHistory model.EstimationHistory) bool
 }

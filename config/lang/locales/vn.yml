@@ -1,16 +1,21 @@
 vn:
   res_msg:
-    missing_info: "Thiếu thông tin"
-    not_allow_to_access_api: "Không có quyền truy cập"
-    has_error: "Hệ thống đang gặp sự cố. Xin vui lòng thử lại sau"
+    missing_info: 'Thiếu thông tin'
+    not_allow_to_access_api: 'Không có quyền truy cập'
+    has_error: 'Dịch vụ thanh toán đang gặp sự cố. Xin vui lòng thử lại sau'
 
     payment:
-      estimate_fail: "Tính toán giá đơn hàng thất bại"
-      estimate_success: "Tính toán giá đơn hàng thành công"
-      not_found_vehicle_payment_info: "Không tìm thấy thông tin cần thiết cho loại xe này"
-      already_estimated: "Đơn hàng này đã được ước tính chi phí và đã được chấp nhận bởi chủ hàng nên không thể ước tính chi phí lại"
+      estimate_fail: 'Tính toán giá đơn hàng thất bại'
+      estimate_success: 'Tính toán giá đơn hàng thành công'
+      not_found_vehicle_payment_info: 'Không tìm thấy thông tin cần thiết cho loại xe này'
+      already_estimated: 'Đơn hàng này đã được ước tính chi phí và đã được chấp nhận bởi chủ hàng nên không thể ước tính chi phí lại'
     receipt:
-      already_locked: "Hóa đơn này đã bị khóa"
-      not_found: "Không tìm thấy hóa đơn này"
-      lock_fail: "Khóa hóa đơn thất bại"
-      lock_success: "Hóa đơn đã khóa thành công"
+      already_locked: 'Hóa đơn này đã bị khóa'
+      not_found: 'Không tìm thấy hóa đơn này'
+      lock_fail: 'Khóa hóa đơn thất bại'
+      lock_success: 'Hóa đơn đã khóa thành công'
+    wallet:
+      not_found: 'Không tìm thấy thông tin ví'
+      already_existed: 'Người dùng này đã có ví'
+      create_success: 'Tạo ví thành công'
+      create_fail: 'Tạo ví thất bại'

@@ -9,8 +9,8 @@ CREATE TABLE transaction
     change_value numeric(17,2) NOT NULL,
     exchange_type INT NOT NULL DEFAULT 0, -- use enum
     description TEXT NOT NULL,
-    payer JSON NOT NULL,
-    payee jSON NOT NULL,
+    payer JSONB NOT NULL,
+    payee jSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT "fk_transaction_wallet_id"
@@ -19,9 +19,13 @@ CREATE TABLE transaction
       ON DELETE NO ACTION
       ON UPDATE NO ACTION
 );
+
 CREATE UNIQUE INDEX transaction_id_uindex ON "wallet"(
   "id" ASC
 );
+
+CREATE INDEX payer_idx_gin ON "transaction" USING GIN (payer);
+CREATE INDEX payee_idx_gin ON "transaction" USING GIN (payee);
 -- +migrate StatementEnd
 
 -- +migrate Down
