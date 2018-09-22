@@ -8,10 +8,10 @@ import (
 	"payment-service/repository/model"
 )
 
-// CreateTransaction will create new transaction
-func (pg *pgRepo) CreateTransaction(ctx context.Context, tx *sqlx.Tx, tr model.Transaction) bool {
+// CreateTransactionHistory will create new transaction
+func (pg *pgRepo) CreateTransactionHistory(ctx context.Context, tx *sqlx.Tx, tr model.TransactionHistory) bool {
 	q :=
-		`INSERT INTO transaction
+		`INSERT INTO transaction_history
 			(id, wallet_id, available_balance, ledger_balance, change_value, exchange_type, description, payer, payee)
 		VALUES
 			(:id, :wallet_id, :available_balance, :ledger_balance, :change_value, :exchange_type, :description, :payer, :payee)`

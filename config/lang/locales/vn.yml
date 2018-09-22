@@ -19,3 +19,5 @@ vn:
       already_existed: 'Người dùng này đã có ví'
       create_success: 'Tạo ví thành công'
       create_fail: 'Tạo ví thất bại'
+      topup_success: 'Topup thành công'
+      topup_fail: 'Topup thất bại'

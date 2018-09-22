@@ -5,8 +5,8 @@ import (
 )
 
 type (
-	// Transaction is table in DB
-	Transaction struct {
+	// TransactionHistory is table in DB
+	TransactionHistory struct {
 		ID               string     `db:"id" structs:"id"`
 		WalletID         string     `db:"wallet_id" structs:"wallet_id"`
 		AvailableBalance float64    `db:"available_balance" structs:"available_balance"`

@@ -23,6 +23,7 @@ type IBUS interface {
 	SetLocate(locate string)
 	EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
 	CreateWallet(ctx context.Context, token modelSE.TokenInfo, info req.WalletInfo) res.Response
+	TopupWallet(ctx context.Context, token modelSE.TokenInfo, info req.TopupInfo) res.Response
 }
 
 // NewBUS init BUS for order
