@@ -60,17 +60,16 @@ func (pg *pgRepo) GetWalletByUserID(ctx context.Context, usID string) (info *mod
 	return nil, false
 }
 
-// UpdateMoneyForWallet will update available + ledger balance for wallet
-func (pg *pgRepo) UpdateMoneyForWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet) bool {
+// TopupWallet will update available + ledger balance for wallet
+func (pg *pgRepo) TopupWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet, money float64) bool {
 	args := map[string]interface{}{
-		"id":                wl.ID,
-		"available_balance": wl.AvailableBalance,
-		"ledger_balance":    wl.LedgerBalance,
-		"allow_status":      enum.ActiveWallet.Int(),
+		"id":           wl.ID,
+		"money":        money,
+		"allow_status": enum.ActiveWallet.Int(),
 	}
 	q :=
 		`UPDATE wallet
-		SET available_balance = :available_balance, ledger_balance = :ledger_balance
+		SET available_balance = available_balance + :money, ledger_balance = ledger_balance + :money
 		WHERE 
 			id = :id AND 
 			status = :allow_status AND
@@ -86,13 +85,13 @@ func (pg *pgRepo) UpdateMoneyForWallet(ctx context.Context, tx *sqlx.Tx, wl mode
 	}
 
 	if err != nil {
-		log.Args("Error! UpdateMoneyForWallet", wl)
+		log.Args("Error! TopupWallet", wl)
 		log.Error(err)
 		return false
 	}
 
 	if n, _ := rs.RowsAffected(); n == 0 {
-		log.Args("Fail! UpdateMoneyForWallet", wl)
+		log.Args("Fail! TopupWallet", wl)
 		return false
 	}
 	return true

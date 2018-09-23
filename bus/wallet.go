@@ -2,8 +2,10 @@ package bus
 
 import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
+	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
+	"encoding/json"
 	"github.com/lucsky/cuid"
 	"net/http"
 	"payment-service/model/enum"
@@ -60,6 +62,23 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 	// Start transaction
 	tx := bus.Repo.GetDB().MustBegin()
 
+	payerInfo, _ := json.Marshal(
+		model.InternalPayer{
+			Info: model.InternalPayerInfo{
+				UserID: info.UserID,
+				Role:   info.UserRole,
+			},
+		},
+	)
+	// Now, only CS can topup
+	payeeInfo, _ := json.Marshal(
+		model.InternalPayee{
+			Info: model.InternalPayeeInfo{
+				UserID: token.UserID,
+				Role:   cmEnum.GetUserRoleEnum(token.GetRole()).Int(),
+			},
+		},
+	)
 	tsHistory := model.TransactionHistory{
 		ID:               cuid.New(),
 		WalletID:         exWallet.ID,
@@ -68,9 +87,9 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 		ChangeValue:      info.Money,
 		ExchangeType:     enum.TopupTransactionStatus.Int(),
 		Description:      info.Description,
-		Payer:            `{"payer":""`,
-		Payee:            `{"payee":""`,
-		Documents:        nil,
+		Payer:            string(payerInfo),
+		Payee:            string(payeeInfo),
+		Documents:        info.Documents,
 	}
 	if !bus.Repo.CreateTransactionHistory(ctx, tx, tsHistory) {
 		if err := tx.Rollback(); err != nil {
@@ -79,7 +98,7 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 		return res.Message(http.StatusBadRequest, "res_msg.wallet.topup_fail", bus.Locale)
 	}
 
-	if !bus.Repo.UpdateMoneyForWallet(ctx, tx, *exWallet) {
+	if !bus.Repo.TopupWallet(ctx, tx, *exWallet, info.Money) {
 		if err := tx.Rollback(); err != nil {
 			log.Error("Rollback UpdateFirstCheckTime() of order fail!", err)
 		}

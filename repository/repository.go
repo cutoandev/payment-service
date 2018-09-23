@@ -16,5 +16,5 @@ type IRepo interface {
 	CreateEstimationHistory(ctx context.Context, tx *sqlx.Tx, estHistory model.EstimationHistory) bool
 	CreateTransactionHistory(ctx context.Context, tx *sqlx.Tx, ts model.TransactionHistory) bool
 
-	UpdateMoneyForWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet) bool
+	TopupWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet, money float64) bool
 }
