@@ -40,18 +40,21 @@ func (pg *pgRepo) CreateWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet
 }
 
 // GetWalletByUserID gets wallet by user id
-func (pg *pgRepo) GetWalletByUserID(ctx context.Context, usID string) (info *model.Wallet, getErr bool) {
+func (pg *pgRepo) GetWalletByUserID(ctx context.Context, usID string, usRole int) (info *model.Wallet, getErr bool) {
 	q :=
 		`SELECT * 
 		FROM wallet
-		WHERE user_id = $1 AND deleted_at IS NULL
+		WHERE 
+			user_id = $1 AND 
+			user_role = $2 AND
+			deleted_at IS NULL
 		LIMIT 1`
-	log.Infof("Get wallet has user id %s", usID)
+	log.Infof("Get wallet has user_id: %s , user_role: %d", usID, usRole)
 
 	wls := []*model.Wallet{}
-	err := pg.DB.SelectContext(ctx, &wls, q, usID)
+	err := pg.DB.SelectContext(ctx, &wls, q, usID, usRole)
 	if len(wls) == 0 && err != nil {
-		log.Error("GetWalletByID Error: ", err)
+		log.Error("GetWalletByUserID Error: ", err)
 		return nil, true
 	}
 	if len(wls) > 0 {
@@ -60,8 +63,8 @@ func (pg *pgRepo) GetWalletByUserID(ctx context.Context, usID string) (info *mod
 	return nil, false
 }
 
-// TopupWallet will update available + ledger balance for wallet
-func (pg *pgRepo) TopupWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet, money float64) bool {
+// UpdateBothBalanceWallet will update available + ledger balance for wallet
+func (pg *pgRepo) UpdateBothBalanceWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet, money float64) bool {
 	args := map[string]interface{}{
 		"id":           wl.ID,
 		"money":        money,

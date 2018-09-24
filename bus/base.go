@@ -10,6 +10,8 @@ import (
 	"time"
 )
 
+const EXGO_WALLET_ID = "exgo"
+
 // BUS uses for BUS
 type BUS struct {
 	Repo       repository.IRepo
@@ -24,6 +26,7 @@ type IBUS interface {
 	EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
 	CreateWallet(ctx context.Context, token modelSE.TokenInfo, info req.WalletInfo) res.Response
 	TopupWallet(ctx context.Context, token modelSE.TokenInfo, info req.TopupInfo) res.Response
+	CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info req.CompleteOrder) res.Response
 }
 
 // NewBUS init BUS for order

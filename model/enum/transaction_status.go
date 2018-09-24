@@ -10,16 +10,16 @@ const (
 	UnknownTransactionStatus TransactionStatus = 0
 	// TopupTransactionStatus uses when wallet is active
 	TopupTransactionStatus TransactionStatus = 1
-	// OrderTransactionStatus uses when wallet is inactive
-	OrderTransactionStatus TransactionStatus = 2
+	// CompleteOrderTransactionStatus uses when complete order
+	CompleteOrderTransactionStatus TransactionStatus = 2
 )
 
 func (s TransactionStatus) String() string {
 	switch s {
 	case TopupTransactionStatus:
 		return "TopupTransaction"
-	case OrderTransactionStatus:
-		return "OrderTransaction"
+	case CompleteOrderTransactionStatus:
+		return "CompleteOrderTransaction"
 	default:
 		return ""
 	}
@@ -30,8 +30,8 @@ func (s TransactionStatus) Int() int {
 	switch s {
 	case TopupTransactionStatus:
 		return int(TopupTransactionStatus)
-	case OrderTransactionStatus:
-		return int(OrderTransactionStatus)
+	case CompleteOrderTransactionStatus:
+		return int(CompleteOrderTransactionStatus)
 	default:
 		return int(UnknownTransactionStatus)
 	}
@@ -42,8 +42,8 @@ func GetTransactionStatusEnum(s string) TransactionStatus {
 	switch strings.ToLower(s) {
 	case strings.ToLower(TopupTransactionStatus.String()):
 		return TopupTransactionStatus
-	case strings.ToLower(OrderTransactionStatus.String()):
-		return OrderTransactionStatus
+	case strings.ToLower(CompleteOrderTransactionStatus.String()):
+		return CompleteOrderTransactionStatus
 	default:
 		return UnknownTransactionStatus
 	}
@@ -55,7 +55,7 @@ func GetTransactionStatusEnumByInt(index int) TransactionStatus {
 	case 1:
 		return TopupTransactionStatus
 	case 2:
-		return OrderTransactionStatus
+		return CompleteOrderTransactionStatus
 	default:
 		return UnknownTransactionStatus
 	}
