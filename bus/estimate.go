@@ -23,7 +23,7 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 	defer cancel()
 
 	// Get payment info by vehicle id
-	paymentInfo, getErr := bus.Repo.GetPaymentInfoByID(ctx, reqData.VehicleID)
+	paymentInfo, getErr := bus.Repo.GetVehiclePaymentInfoByID(ctx, reqData.VehicleID)
 	if paymentInfo == nil || getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_vehicle_payment_info", bus.Locale)
 	}

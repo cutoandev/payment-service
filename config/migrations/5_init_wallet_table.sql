@@ -2,7 +2,7 @@
 -- +migrate StatementBegin
 CREATE TABLE wallet
 (
-    id text PRIMARY KEY NOT NULL,
+    id TEXT PRIMARY KEY NOT NULL,
     user_id TEXT NOT NULL UNIQUE,
     user_role INT NOT NULL,
     status INT NOT NULL DEFAULT 0,

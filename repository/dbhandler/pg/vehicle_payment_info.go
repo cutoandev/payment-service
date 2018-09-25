@@ -6,8 +6,8 @@ import (
 	"payment-service/repository/model"
 )
 
-// GetPaymentInfoByID gets vehicle payment info by id
-func (pg *pgRepo) GetPaymentInfoByID(ctx context.Context, id string) (info *model.VehiclePaymentInfo, getErr bool) {
+// GetVehiclePaymentInfoByID gets vehicle payment info by id
+func (pg *pgRepo) GetVehiclePaymentInfoByID(ctx context.Context, id string) (info *model.VehiclePaymentInfo, getErr bool) {
 	q :=
 		`SELECT * 
 		FROM "vehicle_payment_info" vh_info
@@ -17,7 +17,7 @@ func (pg *pgRepo) GetPaymentInfoByID(ctx context.Context, id string) (info *mode
 	bks := []*model.VehiclePaymentInfo{}
 	err := pg.DB.SelectContext(ctx, &bks, q, id)
 	if len(bks) == 0 && err != nil {
-		log.Error("GetPaymentInfoByID Error: ", err)
+		log.Error("GetVehiclePaymentInfoByID Error: ", err)
 		return nil, true
 	}
 	if len(bks) > 0 {

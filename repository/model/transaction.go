@@ -1,10 +1,12 @@
 package model
 
-import "time"
+import (
+	"time"
+)
 
 type (
-	// Transaction is table in DB
-	Transaction struct {
+	// TransactionHistory is table in DB
+	TransactionHistory struct {
 		ID               string     `db:"id" structs:"id"`
 		WalletID         string     `db:"wallet_id" structs:"wallet_id"`
 		AvailableBalance float64    `db:"available_balance" structs:"available_balance"`
@@ -14,6 +16,7 @@ type (
 		Description      string     `db:"description" structs:"description"`
 		Payer            string     `db:"payer" structs:"payer"`
 		Payee            string     `db:"payee" structs:"payee"`
+		Documents        []string   `db:"documents" structs:"documents"`
 		CreatedAt        *time.Time `db:"created_at" structs:"created_at"`
 	}
 )

@@ -8,6 +8,7 @@ import (
 	"github.com/asaskevich/govalidator"
 	"github.com/labstack/echo"
 	"net/http"
+	"os"
 	"payment-service/bus"
 	"payment-service/config/lang"
 	"payment-service/model/req"
@@ -25,10 +26,15 @@ func NewHTTPPaymentHandler(v *echo.Group, h PaymentHandler) {
 
 	// Estimate cost for order
 	v.POST("/estimate", h.EstimateOrderPrice, JWTConfig)
+	// Create wallet for user
+	v.POST("/wallet", h.CreateWallet, JWTConfig)
+	// Topup for wallet
+	v.PATCH("/wallet/topup", h.TopupWallet, JWTConfig)
+	// Send $ to wallet
+	v.POST("/order/complete", h.CompleteOrder, JWTConfig)
 }
 
 // EstimateOrderPrice will return cost of order
-// Create new receipt or update exist receipt of order if receipt was not locked
 func (h *PaymentHandler) EstimateOrderPrice(c echo.Context) error {
 	locale := c.Request().Header.Get("Accept-Language")
 	h.BUS.SetLocate(locale)
@@ -65,5 +71,130 @@ func (h *PaymentHandler) EstimateOrderPrice(c echo.Context) error {
 	}
 
 	result := h.BUS.EstimateOrderPrice(ctx, tokenInfo, estimateReq)
+	return c.JSON(result.Status, result)
+}
+
+// CreateWallet will return cost of order
+func (h *PaymentHandler) CreateWallet(c echo.Context) error {
+	locale := c.Request().Header.Get("Accept-Language")
+	h.BUS.SetLocate(locale)
+	tokenInfo := auth.DecodeToken(c.Get("user"))
+
+	// Check internal calling
+	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") {
+		return c.JSON(http.StatusUnauthorized, res.Response{
+			Status:  http.StatusUnauthorized,
+			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+		})
+	}
+
+	// Binding & validate
+	walletReq := req.WalletInfo{}
+	if err := c.Bind(&walletReq); err != nil {
+		return c.JSON(http.StatusBadRequest, res.Response{
+			Status:  http.StatusBadRequest,
+			Message: err.Error(),
+		})
+	}
+
+	// Validate request data
+	_, errVal := govalidator.ValidateStruct(walletReq)
+	if errVal != nil {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: errVal.Error(),
+		})
+	}
+
+	ctx := c.Request().Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result := h.BUS.CreateWallet(ctx, tokenInfo, walletReq)
+	return c.JSON(result.Status, result)
+}
+
+// CreateWallet will return cost of order
+func (h *PaymentHandler) TopupWallet(c echo.Context) error {
+	locale := c.Request().Header.Get("Accept-Language")
+	h.BUS.SetLocate(locale)
+	tokenInfo := auth.DecodeToken(c.Get("user"))
+
+	// Check permission
+	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
+		!tokenInfo.IsManagerUser() {
+		return c.JSON(http.StatusUnauthorized, res.Response{
+			Status:  http.StatusUnauthorized,
+			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+		})
+	}
+
+	// Binding & validate
+	topupReq := req.TopupInfo{}
+	if err := c.Bind(&topupReq); err != nil {
+		return c.JSON(http.StatusBadRequest, res.Response{
+			Status:  http.StatusBadRequest,
+			Message: err.Error(),
+		})
+	}
+
+	// Validate request data
+	_, errVal := govalidator.ValidateStruct(topupReq)
+	if errVal != nil {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: errVal.Error(),
+		})
+	}
+
+	ctx := c.Request().Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result := h.BUS.TopupWallet(ctx, tokenInfo, topupReq)
+	return c.JSON(result.Status, result)
+}
+
+// CompleteOrder will send $ to driver
+func (h *PaymentHandler) CompleteOrder(c echo.Context) error {
+	locale := c.Request().Header.Get("Accept-Language")
+	h.BUS.SetLocate(locale)
+	tokenInfo := auth.DecodeToken(c.Get("user"))
+
+	// Check permission
+	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
+		!tokenInfo.IsManagerUser() {
+		return c.JSON(http.StatusUnauthorized, res.Response{
+			Status:  http.StatusUnauthorized,
+			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+		})
+	}
+
+	// Binding & validate
+	odReq := req.CompleteOrder{}
+	if err := c.Bind(&odReq); err != nil {
+		return c.JSON(http.StatusBadRequest, res.Response{
+			Status:  http.StatusBadRequest,
+			Message: err.Error(),
+		})
+	}
+
+	// Validate request data
+	_, errVal := govalidator.ValidateStruct(odReq)
+	if errVal != nil {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: errVal.Error(),
+		})
+	}
+
+	ctx := c.Request().Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result := h.BUS.CompleteOrder(ctx, tokenInfo, odReq)
 	return c.JSON(result.Status, result)
 }

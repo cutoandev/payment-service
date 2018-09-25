@@ -1,6 +1,6 @@
 -- +migrate Up
 -- +migrate StatementBegin
-CREATE TABLE transaction
+CREATE TABLE transaction_history
 (
     id text PRIMARY KEY NOT NULL,
     wallet_id TEXT NOT NULL,
@@ -9,21 +9,25 @@ CREATE TABLE transaction
     change_value numeric(17,2) NOT NULL,
     exchange_type INT NOT NULL DEFAULT 0, -- use enum
     description TEXT NOT NULL,
-    payer JSON NOT NULL,
-    payee jSON NOT NULL,
+    payer JSONB NOT NULL,
+    payee jSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
-    CONSTRAINT "fk_transaction_wallet_id"
+    CONSTRAINT "fk_transaction_history_wallet_id"
       FOREIGN KEY ("wallet_id")
       REFERENCES "wallet" ("id")
       ON DELETE NO ACTION
       ON UPDATE NO ACTION
 );
-CREATE UNIQUE INDEX transaction_id_uindex ON "wallet"(
+
+CREATE UNIQUE INDEX transaction_history_id_uindex ON "transaction_history"(
   "id" ASC
 );
+
+CREATE INDEX payer_idx_gin ON "transaction_history" USING GIN (payer);
+CREATE INDEX payee_idx_gin ON "transaction_history" USING GIN (payee);
 -- +migrate StatementEnd
 
 -- +migrate Down
 -- SQL section 'Down' is executed when this migration is rolled back
-DROP TABLE transaction;
+DROP TABLE "transaction_history";

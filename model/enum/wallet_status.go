@@ -6,7 +6,7 @@ import "strings"
 type WalletStatus int
 
 const (
-	// UnknownWalletStatus is default status
+	// UnknownWallet is default status
 	UnknownWallet WalletStatus = 0
 	// ActiveWallet uses when wallet is active
 	ActiveWallet WalletStatus = 1
@@ -46,11 +46,11 @@ func (s WalletStatus) Int() int {
 // GetWalletStatusEnum : return const by id
 func GetWalletStatusEnum(s string) WalletStatus {
 	switch strings.ToLower(s) {
-	case "active":
+	case strings.ToLower(ActiveWallet.String()):
 		return ActiveWallet
-	case "inactive":
+	case strings.ToLower(InactiveWallet.String()):
 		return InactiveWallet
-	case "locked":
+	case strings.ToLower(LockedWallet.String()):
 		return LockedWallet
 	default:
 		return UnknownWallet

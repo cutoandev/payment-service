@@ -40,9 +40,9 @@ func (s ReceiptStatus) Int() int {
 // GetReceiptStatusEnum : return const by id
 func GetReceiptStatusEnum(s string) ReceiptStatus {
 	switch strings.ToLower(s) {
-	case "opening":
+	case strings.ToLower(OpeningReceipt.String()):
 		return OpeningReceipt
-	case "locked":
+	case strings.ToLower(LockedReceipt.String()):
 		return LockedReceipt
 	default:
 		return UnknownReceipt
