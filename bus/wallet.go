@@ -18,6 +18,7 @@ import (
 
 type (
 	UpdateMoneyForWalletParams struct {
+		BalanceType  enum.BalanceType
 		PayerWallet  *model.Wallet
 		PayeeWallet  *model.Wallet
 		ChangeValue  float64
@@ -75,13 +76,14 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 	tx := bus.Repo.GetDB().MustBegin()
 
 	params := UpdateMoneyForWalletParams{
+		BalanceType:  enum.BothBalanceType,
 		PayerWallet:  payerWallet,
 		PayeeWallet:  payeeWallet,
 		ChangeValue:  info.Money,
 		ExchangeType: enum.TopupTransactionStatus.Int(),
 		Description:  info.Description,
 	}
-	errRs = bus.updateMoneyForWallet(ctx, tx, params)
+	errRs = bus.updateMoneyInWallet(ctx, tx, params)
 	if errRs != nil {
 		return *errRs
 	}
@@ -122,28 +124,44 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 			"order_id": info.OrderID,
 		}))
 
-	// Subtract $ Exgo's wallet
+	// Subtract BookingFee for Driver from Exgo's AVAILABLE wallet
 	params := UpdateMoneyForWalletParams{
+		BalanceType:  enum.AvailableBalanceType,
 		PayerWallet:  nil, // Special case when EXGO send $ to another wallet
 		PayeeWallet:  exgoWallet,
 		ChangeValue:  -info.Receipt.BookingFee,
 		Description:  description,
 		ExchangeType: enum.CompleteOrderTransactionStatus.Int(),
 	}
-	errRs = bus.updateMoneyForWallet(ctx, tx, params)
+	errRs = bus.updateMoneyInWallet(ctx, tx, params)
 	if errRs != nil {
 		return *errRs
 	}
 
-	// Add $ Driver's wallet
+	// Add rest $ of order to Exgo's LEDGER wallet after send BookingFee to Driver
 	params = UpdateMoneyForWalletParams{
+		BalanceType:  enum.LedgerBalanceType,
+		PayerWallet:  nil, // Special case when EXGO send $ to another wallet
+		PayeeWallet:  exgoWallet,
+		ChangeValue:  round(info.Receipt.Total - info.Receipt.BookingFee),
+		Description:  description,
+		ExchangeType: enum.CompleteOrderTransactionStatus.Int(),
+	}
+	errRs = bus.updateMoneyInWallet(ctx, tx, params)
+	if errRs != nil {
+		return *errRs
+	}
+
+	// Add BookingFee to Driver's wallet
+	params = UpdateMoneyForWalletParams{
+		BalanceType:  enum.BothBalanceType,
 		PayerWallet:  exgoWallet,
 		PayeeWallet:  drWallet,
 		ChangeValue:  info.Receipt.BookingFee,
 		Description:  description,
 		ExchangeType: enum.CompleteOrderTransactionStatus.Int(),
 	}
-	errRs = bus.updateMoneyForWallet(ctx, tx, params)
+	errRs = bus.updateMoneyInWallet(ctx, tx, params)
 	if errRs != nil {
 		return *errRs
 	}
@@ -183,7 +201,7 @@ func (bus *BUS) getWallet(ctx context.Context, userID string, role cmEnum.UserRo
 	return exWallet, nil
 }
 
-func (bus *BUS) updateMoneyForWallet(ctx context.Context, tx *sqlx.Tx, info UpdateMoneyForWalletParams) (errRes *res.Response) {
+func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info UpdateMoneyForWalletParams) (errRes *res.Response) {
 	payerInfo, _ := json.Marshal(
 		model.InternalPayer{},
 	)
@@ -228,14 +246,15 @@ func (bus *BUS) updateMoneyForWallet(ctx context.Context, tx *sqlx.Tx, info Upda
 		}
 	}
 
-	if !bus.Repo.UpdateBothBalanceWallet(ctx, tx, *info.PayeeWallet, info.ChangeValue) {
+	if !bus.Repo.UpdateBalanceWallet(ctx, tx, *info.PayeeWallet, info.ChangeValue, info.BalanceType) {
 		if err := tx.Rollback(); err != nil {
-			log.Error("Rollback UpdateBothBalanceWallet()! Error:", err)
+			log.Error("Rollback UpdateBalanceWallet()! Error:", err)
 		}
 		return &res.Response{
 			Status:  http.StatusBadRequest,
 			Message: string(lang.I18n().T(bus.Locale, "res_msg.wallet.topup_fail")),
 		}
 	}
+
 	return nil
 }

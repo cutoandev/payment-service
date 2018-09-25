@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"github.com/jmoiron/sqlx"
+	"payment-service/model/enum"
 	"payment-service/repository/model"
 )
 
@@ -16,5 +17,5 @@ type IRepo interface {
 	CreateEstimationHistory(ctx context.Context, tx *sqlx.Tx, estHistory model.EstimationHistory) bool
 	CreateTransactionHistory(ctx context.Context, tx *sqlx.Tx, ts model.TransactionHistory) bool
 
-	UpdateBothBalanceWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet, money float64) bool
+	UpdateBalanceWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet, money float64, blType enum.BalanceType) bool
 }

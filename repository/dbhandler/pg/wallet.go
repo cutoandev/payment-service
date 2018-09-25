@@ -4,6 +4,7 @@ import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	"context"
 	"database/sql"
+	"fmt"
 	"github.com/jmoiron/sqlx"
 	"payment-service/model/enum"
 	"payment-service/repository/model"
@@ -63,20 +64,29 @@ func (pg *pgRepo) GetWalletByUserID(ctx context.Context, usID string, usRole int
 	return nil, false
 }
 
-// UpdateBothBalanceWallet will update available + ledger balance for wallet
-func (pg *pgRepo) UpdateBothBalanceWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet, money float64) bool {
+// UpdateBalanceWallet will update available + ledger balance for wallet
+func (pg *pgRepo) UpdateBalanceWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet, money float64, blType enum.BalanceType) bool {
 	args := map[string]interface{}{
-		"id":           wl.ID,
-		"money":        money,
-		"allow_status": enum.ActiveWallet.Int(),
+		"id":                  wl.ID,
+		"money":               money,
+		"allow_status":        enum.ActiveWallet.Int(),
+		"balance_wallet_type": blType.String(),
 	}
 	q :=
 		`UPDATE wallet
-		SET available_balance = available_balance + :money, ledger_balance = ledger_balance + :money
+		SET %s
 		WHERE 
 			id = :id AND 
 			status = :allow_status AND
 			deleted_at IS NULL`
+	switch blType {
+	case enum.BothBalanceType:
+		q = fmt.Sprintf(q, "available_balance = available_balance + :money, ledger_balance = ledger_balance + :money")
+	case enum.AvailableBalanceType:
+		q = fmt.Sprintf(q, "available_balance = available_balance + :money")
+	case enum.LedgerBalanceType:
+		q = fmt.Sprintf(q, "ledger_balance = ledger_balance + :money")
+	}
 	log.Args("Update money for wallet", wl)
 
 	var rs sql.Result
