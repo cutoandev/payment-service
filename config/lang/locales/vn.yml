@@ -24,6 +24,17 @@ vn:
       topup_success: 'Topup thành công'
       topup_fail: 'Topup thất bại'
     transaction:
-      complete_order_description: 'Exgo thanh toán tiền hoàn thành cho đơn hàng {{.order_id}}'
+      available_balance:
+        subtract_bookingfee_from_exgo_description: 'Trừ tiền phí đơn hàng vào sổ khả dụng của EXGO. Mã đơn hàng: {{.order_id}}'
+        subtract_total_from_shipper_description: 'Trừ tổng tiền của đơn hàng vào tài khoản khả dụng của chủ hàng. Mã đơn hàng: {{.order_id}}'
+        add_total_to_exgo_description: 'Thêm tổng tiền của đơn hàng vào tài khoản khả dụng của EXGO. Mã đơn hàng: {{.order_id}}'
+      ledger_balance:
+        add_profits_to_exgo_description: 'Chuyển tiền lời vào tài khoản chính của EXGO. Mã đơn hàng: {{.order_id}}'
+      both_balance:
+        add_bookingfee_from_exgo_description: 'Chuyển phí đơn hàng vào cả 2 tài khoản của tài xế. Mã đơn hàng: {{.order_id}}'
       complete_order_success: 'Chuyển tiền vào ví của tài xế thành công'
       complete_order_fail: 'Chuyển tiền vào ví của tài xế thất bại'
+      confirm_order_success: 'Chuyển tiền vào ví của EXGO thành công'
+      confirm_order_fail: 'Chuyển tiền vào ví của EXGO thất bại'
+      confirm_order_description: 'EXGO tạm giữ tiền cho đơn hàng {{.order_id}}'
+      shipper_available_balance_not_enough: 'Tiền khả dụng trong tài khoản của chủ hàng không đủ'

@@ -4,7 +4,7 @@ type (
 
 	// InternalPayer use to marshal JSON to store in DB
 	InternalPayer struct {
-		Info InternalPayerInfo `json:"payer" structs:"payer"`
+		Info *InternalPayerInfo `json:"payer" structs:"payer"`
 	}
 	InternalPayerInfo struct {
 		UserID string `json:"user_id" structs:"user_id"`

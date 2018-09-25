@@ -30,6 +30,8 @@ func NewHTTPPaymentHandler(v *echo.Group, h PaymentHandler) {
 	v.POST("/wallet", h.CreateWallet, JWTConfig)
 	// Topup for wallet
 	v.PATCH("/wallet/topup", h.TopupWallet, JWTConfig)
+	// Send $ from Shipper's available balance wallet to Exgo's available balance wallet for holding
+	v.POST("/order/confirm", h.ConfirmOrder, JWTConfig)
 	// Send $ to wallet
 	v.POST("/order/complete", h.CompleteOrder, JWTConfig)
 }
@@ -196,5 +198,46 @@ func (h *PaymentHandler) CompleteOrder(c echo.Context) error {
 	}
 
 	result := h.BUS.CompleteOrder(ctx, tokenInfo, odReq)
+	return c.JSON(result.Status, result)
+}
+
+// Send $ from Shipper's available balance wallet to Exgo's available balance wallet for holding
+func (h *PaymentHandler) ConfirmOrder(c echo.Context) error {
+	locale := c.Request().Header.Get("Accept-Language")
+	h.BUS.SetLocate(locale)
+	tokenInfo := auth.DecodeToken(c.Get("user"))
+
+	// Check permission
+	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") && !tokenInfo.IsManagerUser() {
+		return c.JSON(http.StatusUnauthorized, res.Response{
+			Status:  http.StatusUnauthorized,
+			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+		})
+	}
+
+	// Binding & validate
+	odReq := req.ConfirmOrder{}
+	if err := c.Bind(&odReq); err != nil {
+		return c.JSON(http.StatusBadRequest, res.Response{
+			Status:  http.StatusBadRequest,
+			Message: err.Error(),
+		})
+	}
+
+	// Validate request data
+	_, errVal := govalidator.ValidateStruct(odReq)
+	if errVal != nil {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: errVal.Error(),
+		})
+	}
+
+	ctx := c.Request().Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result := h.BUS.ConfirmOrder(ctx, tokenInfo, odReq)
 	return c.JSON(result.Status, result)
 }

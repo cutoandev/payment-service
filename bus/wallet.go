@@ -98,84 +98,6 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 	return res.Message(http.StatusOK, "res_msg.wallet.topup_success", bus.Locale)
 }
 
-// CompleteOrder will handle for complete order
-func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info req.CompleteOrder) res.Response {
-	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
-	defer cancel()
-
-	// Get shipper's wallet to validate
-	exgoWallet, errRs := bus.getWallet(ctx, EXGO_WALLET_ID, cmEnum.AdminRole)
-	if errRs != nil {
-		return *errRs
-	}
-	// Get driver's wallet to validate
-	drWallet, errRs := bus.getWallet(ctx, info.DriverID, cmEnum.DriverRole)
-	if errRs != nil {
-		return *errRs
-	}
-
-	// --- Start transaction
-	tx := bus.Repo.GetDB().MustBegin()
-
-	description := string(lang.I18n().T(
-		bus.Locale,
-		"res_msg.transaction.complete_order_description",
-		map[string]interface{}{
-			"order_id": info.OrderID,
-		}))
-
-	// Subtract BookingFee for Driver from Exgo's AVAILABLE wallet
-	params := UpdateMoneyForWalletParams{
-		BalanceType:  enum.AvailableBalanceType,
-		PayerWallet:  nil, // Special case when EXGO send $ to another wallet
-		PayeeWallet:  exgoWallet,
-		ChangeValue:  -info.Receipt.BookingFee,
-		Description:  description,
-		ExchangeType: enum.CompleteOrderTransactionStatus.Int(),
-	}
-	errRs = bus.updateMoneyInWallet(ctx, tx, params)
-	if errRs != nil {
-		return *errRs
-	}
-
-	// Add rest $ of order to Exgo's LEDGER wallet after send BookingFee to Driver
-	params = UpdateMoneyForWalletParams{
-		BalanceType:  enum.LedgerBalanceType,
-		PayerWallet:  nil, // Special case when EXGO send $ to another wallet
-		PayeeWallet:  exgoWallet,
-		ChangeValue:  round(info.Receipt.Total - info.Receipt.BookingFee),
-		Description:  description,
-		ExchangeType: enum.CompleteOrderTransactionStatus.Int(),
-	}
-	errRs = bus.updateMoneyInWallet(ctx, tx, params)
-	if errRs != nil {
-		return *errRs
-	}
-
-	// Add BookingFee to Driver's wallet
-	params = UpdateMoneyForWalletParams{
-		BalanceType:  enum.BothBalanceType,
-		PayerWallet:  exgoWallet,
-		PayeeWallet:  drWallet,
-		ChangeValue:  info.Receipt.BookingFee,
-		Description:  description,
-		ExchangeType: enum.CompleteOrderTransactionStatus.Int(),
-	}
-	errRs = bus.updateMoneyInWallet(ctx, tx, params)
-	if errRs != nil {
-		return *errRs
-	}
-
-	// --- Stop transaction
-	err := tx.Commit()
-	if err != nil {
-		log.Error(err)
-		return res.Message(http.StatusBadRequest, "res_msg.transaction.complete_order_fail", bus.Locale)
-	}
-
-	return res.Message(http.StatusOK, "res_msg.transaction.complete_order_success", bus.Locale)
-}
-
 // ------- Private Funcs -------
 
 func (bus *BUS) getWallet(ctx context.Context, userID string, role cmEnum.UserRole) (wl *model.Wallet, errRes *res.Response) {
@@ -208,7 +130,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 	if info.PayerWallet != nil {
 		payerInfo, _ = json.Marshal(
 			model.InternalPayer{
-				Info: model.InternalPayerInfo{
+				Info: &model.InternalPayerInfo{
 					UserID: info.PayerWallet.UserID,
 					Role:   info.PayerWallet.UserRole,
 				},
@@ -227,8 +149,8 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 	tempTsHistory := model.TransactionHistory{
 		ID:               cuid.New(),
 		WalletID:         info.PayeeWallet.ID,
-		AvailableBalance: info.PayeeWallet.AvailableBalance + info.ChangeValue,
-		LedgerBalance:    info.PayeeWallet.LedgerBalance + info.ChangeValue,
+		AvailableBalance: info.PayeeWallet.AvailableBalance,
+		LedgerBalance:    info.PayeeWallet.LedgerBalance,
 		ChangeValue:      info.ChangeValue,
 		ExchangeType:     info.ExchangeType,
 		Description:      info.Description,
@@ -236,6 +158,17 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		Payee:            string(payeeInfo),
 		Documents:        info.Documents,
 	}
+
+	switch info.BalanceType {
+	case enum.BothBalanceType:
+		tempTsHistory.AvailableBalance += info.ChangeValue
+		tempTsHistory.LedgerBalance += info.ChangeValue
+	case enum.AvailableBalanceType:
+		tempTsHistory.AvailableBalance += info.ChangeValue
+	case enum.LedgerBalanceType:
+		tempTsHistory.LedgerBalance += info.ChangeValue
+	}
+
 	if !bus.Repo.CreateTransactionHistory(ctx, tx, tempTsHistory) {
 		if err := tx.Rollback(); err != nil {
 			log.Error("Rollback CreateTransactionHistory()! Error:", err)
