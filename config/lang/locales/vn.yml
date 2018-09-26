@@ -23,6 +23,7 @@ vn:
       create_fail: 'Tạo ví thất bại'
       topup_success: 'Topup thành công'
       topup_fail: 'Topup thất bại'
+      change_balance_fail: 'Cập nhật tiền trong ví thất bại'
     transaction:
       available_balance:
         subtract_bookingfee_from_exgo_description: 'Trừ tiền phí đơn hàng vào sổ khả dụng của EXGO. Mã đơn hàng: {{.order_id}}'
@@ -34,7 +35,9 @@ vn:
         add_bookingfee_from_exgo_description: 'Chuyển phí đơn hàng vào cả 2 tài khoản của tài xế. Mã đơn hàng: {{.order_id}}'
       complete_order_success: 'Chuyển tiền vào ví của tài xế thành công'
       complete_order_fail: 'Chuyển tiền vào ví của tài xế thất bại'
-      confirm_order_success: 'Chuyển tiền vào ví của EXGO thành công'
-      confirm_order_fail: 'Chuyển tiền vào ví của EXGO thất bại'
+      confirm_order_success: 'Xác nhận hóa đơn cho đơn hàng thành công'
+      confirm_order_fail: 'Xác nhận hóa đơn cho đơn hàng thất bại'
       confirm_order_description: 'EXGO tạm giữ tiền cho đơn hàng {{.order_id}}'
       shipper_available_balance_not_enough: 'Tiền khả dụng trong tài khoản của chủ hàng không đủ'
+      already_confirm_receipt: 'Đã xác nhận hóa đơn này'
+      create_fail: 'Tạo giao dịch thất bại'

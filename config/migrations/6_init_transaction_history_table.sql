@@ -4,10 +4,13 @@ CREATE TABLE transaction_history
 (
     id text PRIMARY KEY NOT NULL,
     wallet_id TEXT NOT NULL,
+    shipper_id TEXT NULL,
+    driver_id TEXT NULL,
+    receipt_id TEXT NULL,
     available_balance numeric(17,2) NOT NULL,
     ledger_balance numeric(17,2) DEFAULT 0 NOT NULL,
     change_value numeric(17,2) NOT NULL,
-    exchange_type INT NOT NULL DEFAULT 0, -- use enum
+    transaction_type INT NOT NULL DEFAULT 0, -- use enum
     description TEXT NOT NULL,
     payer JSONB NOT NULL,
     payee jSONB NOT NULL,

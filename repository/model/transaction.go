@@ -9,10 +9,13 @@ type (
 	TransactionHistory struct {
 		ID               string     `db:"id" structs:"id"`
 		WalletID         string     `db:"wallet_id" structs:"wallet_id"`
+		ShipperID        *string    `db:"shipper_id" structs:"shipper_id"`
+		DriverID         *string    `db:"driver_id" structs:"driver_id"`
+		ReceiptID        *string    `db:"receipt_id" structs:"receipt_id"`
 		AvailableBalance float64    `db:"available_balance" structs:"available_balance"`
 		LedgerBalance    float64    `db:"ledger_balance" structs:"ledger_balance"`
 		ChangeValue      float64    `db:"change_value" structs:"change_value"`
-		ExchangeType     int        `db:"exchange_type" structs:"exchange_type"`
+		TransactionType  int        `db:"transaction_type" structs:"transaction_type"`
 		Description      string     `db:"description" structs:"description"`
 		Payer            string     `db:"payer" structs:"payer"`
 		Payee            string     `db:"payee" structs:"payee"`

@@ -6,6 +6,7 @@ import (
 	"bitbucket.org/exgo-microservices/exgo-security/auth"
 	"context"
 	"github.com/asaskevich/govalidator"
+	"github.com/dgrijalva/jwt-go"
 	"github.com/labstack/echo"
 	"net/http"
 	"os"
@@ -206,6 +207,7 @@ func (h *PaymentHandler) ConfirmOrder(c echo.Context) error {
 	locale := c.Request().Header.Get("Accept-Language")
 	h.BUS.SetLocate(locale)
 	tokenInfo := auth.DecodeToken(c.Get("user"))
+	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
 
 	// Check permission
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") && !tokenInfo.IsManagerUser() {

@@ -32,7 +32,7 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 	fareBreakdown := res.FareBreakdown{
 		BaseFare: paymentInfo.BaseFare, // C
 		Distance: res.DistanceFee{
-			Distance:  round(reqData.Distance / 1000),
+			Distance:  reqData.Distance,
 			UnitPrice: paymentInfo.UnitPrice,
 			Fee:       math.Round((reqData.Distance / 1000) * paymentInfo.UnitPrice), // S x a
 		},

@@ -18,11 +18,14 @@ type BUS struct {
 	CtxTimeout time.Duration
 	Authen     auth.JWT
 	Locale     string
+	Token      string
 }
 
 // IBUS defines interface business of order
 type IBUS interface {
 	SetLocate(locate string)
+	SetToken(token string)
+
 	EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
 	CreateWallet(ctx context.Context, token modelSE.TokenInfo, info req.WalletInfo) res.Response
 	TopupWallet(ctx context.Context, token modelSE.TokenInfo, info req.TopupInfo) res.Response
@@ -38,4 +41,9 @@ func NewBUS(bus BUS) IBUS {
 // SetLocate set locate from request
 func (bus *BUS) SetLocate(locate string) {
 	bus.Locale = locate
+}
+
+// SetToken set locate from request
+func (bus *BUS) SetToken(token string) {
+	bus.Token = token
 }

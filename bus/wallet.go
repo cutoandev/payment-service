@@ -18,13 +18,16 @@ import (
 
 type (
 	UpdateMoneyForWalletParams struct {
-		BalanceType  enum.BalanceType
-		PayerWallet  *model.Wallet
-		PayeeWallet  *model.Wallet
-		ChangeValue  float64
-		ExchangeType int
-		Description  string
-		Documents    []string
+		BalanceType     enum.BalanceType
+		PayerWallet     *model.Wallet
+		PayeeWallet     *model.Wallet
+		ShipperID       *string
+		DriverID        *string
+		ReceiptID       *string
+		ChangeValue     float64
+		TransactionType int
+		Description     string
+		Documents       []string
 	}
 )
 
@@ -76,12 +79,12 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 	tx := bus.Repo.GetDB().MustBegin()
 
 	params := UpdateMoneyForWalletParams{
-		BalanceType:  enum.BothBalanceType,
-		PayerWallet:  payerWallet,
-		PayeeWallet:  payeeWallet,
-		ChangeValue:  info.Money,
-		ExchangeType: enum.TopupTransactionStatus.Int(),
-		Description:  info.Description,
+		BalanceType:     enum.BothBalanceType,
+		PayerWallet:     payerWallet,
+		PayeeWallet:     payeeWallet,
+		ChangeValue:     info.Money,
+		TransactionType: enum.TopupTransactionStatus.Int(),
+		Description:     info.Description,
 	}
 	errRs = bus.updateMoneyInWallet(ctx, tx, params)
 	if errRs != nil {
@@ -149,10 +152,13 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 	tempTsHistory := model.TransactionHistory{
 		ID:               cuid.New(),
 		WalletID:         info.PayeeWallet.ID,
+		ShipperID:        info.ShipperID,
+		DriverID:         info.DriverID,
+		ReceiptID:        info.ReceiptID,
 		AvailableBalance: info.PayeeWallet.AvailableBalance,
 		LedgerBalance:    info.PayeeWallet.LedgerBalance,
 		ChangeValue:      info.ChangeValue,
-		ExchangeType:     info.ExchangeType,
+		TransactionType:  info.TransactionType,
 		Description:      info.Description,
 		Payer:            string(payerInfo),
 		Payee:            string(payeeInfo),
@@ -175,7 +181,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		}
 		return &res.Response{
 			Status:  http.StatusBadRequest,
-			Message: string(lang.I18n().T(bus.Locale, "res_msg.wallet.topup_fail")),
+			Message: string(lang.I18n().T(bus.Locale, "res_msg.transaction.create_fail")),
 		}
 	}
 
@@ -185,7 +191,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		}
 		return &res.Response{
 			Status:  http.StatusBadRequest,
-			Message: string(lang.I18n().T(bus.Locale, "res_msg.wallet.topup_fail")),
+			Message: string(lang.I18n().T(bus.Locale, "res_msg.wallet.change_balance_fail")),
 		}
 	}
 

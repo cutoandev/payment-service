@@ -6,10 +6,13 @@ import (
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
 	"net/http"
+	"payment-service/bus/service"
 	"payment-service/config/lang"
 	"payment-service/model/enum"
 	"payment-service/model/req"
 	"payment-service/model/res"
+	"payment-service/repository/model"
+	"sync"
 )
 
 // Send $ from Shipper's available balance wallet to Exgo's available balance wallet for holding
@@ -17,19 +20,44 @@ func (bus *BUS) ConfirmOrder(ctx context.Context, token modelSE.TokenInfo, info 
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
 
-	// Get shipper's wallet to validate
-	shWallet, errRs := bus.getWallet(ctx, info.ShipperID, cmEnum.ShipperRole)
-	if errRs != nil {
-		return *errRs
+	// Check Order already confirmed or not
+	ts, _ := bus.Repo.GetTranHistoryByReceiptIDAndTranType(ctx, info.ReceiptID, enum.ConfirmOrderTransactionStatus)
+	if ts != nil {
+		return res.Message(http.StatusBadRequest, "res_msg.transaction.already_confirm_receipt", bus.Locale)
 	}
+
+	wg := new(sync.WaitGroup)
+	shWallet, exWallet := &model.Wallet{}, &model.Wallet{}
+	errShWallet, errExWallet := &res.Response{}, &res.Response{}
+
+	wg.Add(2)
+	// Get shipper's wallet to validate
+	go func(wg *sync.WaitGroup) {
+		defer wg.Done()
+		shWallet, errShWallet = bus.getWallet(ctx, info.ShipperID, cmEnum.ShipperRole)
+	}(wg)
+
 	// Get EXGO's wallet to validate
-	exgoWallet, errRs := bus.getWallet(ctx, EXGO_WALLET_ID, cmEnum.AdminRole)
-	if errRs != nil {
-		return *errRs
+	go func(wg *sync.WaitGroup) {
+		defer wg.Done()
+		exWallet, errExWallet = bus.getWallet(ctx, EXGO_WALLET_ID, cmEnum.AdminRole)
+	}(wg)
+	wg.Wait()
+
+	if errShWallet != nil {
+		return *errShWallet
+	}
+	if errExWallet != nil {
+		return *errExWallet
+	}
+
+	rc := service.GetReceiptByID(bus.Token, info.ReceiptID)
+	if rc == nil {
+		return res.Message(http.StatusBadRequest, "res_msg.receipt.not_found", bus.Locale)
 	}
 
 	// Validate $ in shipper wallet
-	if shWallet.AvailableBalance < info.Receipt.Total {
+	if shWallet.AvailableBalance < rc.Data.Total {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.shipper_available_balance_not_enough", bus.Locale)
 	}
 
@@ -38,11 +66,13 @@ func (bus *BUS) ConfirmOrder(ctx context.Context, token modelSE.TokenInfo, info 
 
 	// Subtract Total price from Shipper's AVAILABLE wallet
 	params := UpdateMoneyForWalletParams{
-		BalanceType:  enum.AvailableBalanceType,
-		PayerWallet:  nil,
-		PayeeWallet:  shWallet,
-		ChangeValue:  -info.Receipt.Total,
-		ExchangeType: enum.ConfirmOrderTransactionStatus.Int(),
+		ShipperID:       &info.ShipperID,
+		ReceiptID:       &info.ReceiptID,
+		BalanceType:     enum.AvailableBalanceType,
+		PayerWallet:     nil,
+		PayeeWallet:     shWallet,
+		ChangeValue:     -rc.Data.Total,
+		TransactionType: enum.ConfirmOrderTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,
 			"res_msg.transaction.available_balance.subtract_total_from_shipper_description",
@@ -51,18 +81,18 @@ func (bus *BUS) ConfirmOrder(ctx context.Context, token modelSE.TokenInfo, info 
 			}),
 		),
 	}
-	errRs = bus.updateMoneyInWallet(ctx, tx, params)
+	errRs := bus.updateMoneyInWallet(ctx, tx, params)
 	if errRs != nil {
 		return *errRs
 	}
 
 	// Add Total price to Exgo's AVAILABLE wallet
 	params = UpdateMoneyForWalletParams{
-		BalanceType:  enum.AvailableBalanceType,
-		PayerWallet:  shWallet,
-		PayeeWallet:  exgoWallet,
-		ChangeValue:  info.Receipt.Total,
-		ExchangeType: enum.ConfirmOrderTransactionStatus.Int(),
+		BalanceType:     enum.AvailableBalanceType,
+		PayerWallet:     shWallet,
+		PayeeWallet:     exWallet,
+		ChangeValue:     rc.Data.Total,
+		TransactionType: enum.ConfirmOrderTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,
 			"res_msg.transaction.available_balance.add_total_to_exgo_description",
@@ -91,27 +121,34 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
 
+	wg := new(sync.WaitGroup)
+	drWallet, exWallet := &model.Wallet{}, &model.Wallet{}
+	errDrWallet, errExWallet := &res.Response{}, &res.Response{}
+
+	wg.Add(2)
 	// Get driver's wallet to validate
-	drWallet, errRs := bus.getWallet(ctx, info.DriverID, cmEnum.DriverRole)
-	if errRs != nil {
-		return *errRs
-	}
+	go func(wg *sync.WaitGroup) {
+		defer wg.Done()
+		drWallet, errDrWallet = bus.getWallet(ctx, info.DriverID, cmEnum.DriverRole)
+	}(wg)
+
 	// Get EXGO's wallet to validate
-	exgoWallet, errRs := bus.getWallet(ctx, EXGO_WALLET_ID, cmEnum.AdminRole)
-	if errRs != nil {
-		return *errRs
-	}
+	go func(wg *sync.WaitGroup) {
+		defer wg.Done()
+		exWallet, errExWallet = bus.getWallet(ctx, EXGO_WALLET_ID, cmEnum.AdminRole)
+	}(wg)
+	wg.Wait()
 
 	// --- Start transaction
 	tx := bus.Repo.GetDB().MustBegin()
 
 	// Subtract BookingFee for Driver from Exgo's AVAILABLE wallet
 	params := UpdateMoneyForWalletParams{
-		BalanceType:  enum.AvailableBalanceType,
-		PayerWallet:  nil, // Special case when EXGO send $ to another wallet
-		PayeeWallet:  exgoWallet,
-		ChangeValue:  -info.Receipt.BookingFee,
-		ExchangeType: enum.CompleteOrderTransactionStatus.Int(),
+		BalanceType:     enum.AvailableBalanceType,
+		PayerWallet:     nil, // Special case when EXGO send $ to another wallet
+		PayeeWallet:     exWallet,
+		ChangeValue:     -info.Receipt.BookingFee,
+		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,
 			"res_msg.transaction.available_balance.subtract_bookingfee_from_exgo_description",
@@ -120,18 +157,18 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 			}),
 		),
 	}
-	errRs = bus.updateMoneyInWallet(ctx, tx, params)
+	errRs := bus.updateMoneyInWallet(ctx, tx, params)
 	if errRs != nil {
 		return *errRs
 	}
 
 	// Add rest $ of order to Exgo's LEDGER wallet after send BookingFee to Driver
 	params = UpdateMoneyForWalletParams{
-		BalanceType:  enum.LedgerBalanceType,
-		PayerWallet:  nil, // Special case when EXGO send $ to another wallet
-		PayeeWallet:  exgoWallet,
-		ChangeValue:  round(info.Receipt.Total - info.Receipt.BookingFee),
-		ExchangeType: enum.CompleteOrderTransactionStatus.Int(),
+		BalanceType:     enum.LedgerBalanceType,
+		PayerWallet:     nil, // Special case when EXGO send $ to another wallet
+		PayeeWallet:     exWallet,
+		ChangeValue:     round(info.Receipt.Total - info.Receipt.BookingFee),
+		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,
 			"res_msg.transaction.ledger_balance.add_profits_to_exgo_description",
@@ -147,11 +184,11 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 
 	// Add BookingFee to Driver's wallet
 	params = UpdateMoneyForWalletParams{
-		BalanceType:  enum.BothBalanceType,
-		PayerWallet:  exgoWallet,
-		PayeeWallet:  drWallet,
-		ChangeValue:  info.Receipt.BookingFee,
-		ExchangeType: enum.CompleteOrderTransactionStatus.Int(),
+		BalanceType:     enum.BothBalanceType,
+		PayerWallet:     exWallet,
+		PayeeWallet:     drWallet,
+		ChangeValue:     info.Receipt.BookingFee,
+		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,
 			"res_msg.transaction.both_balance.add_bookingfee_from_exgo_description",
