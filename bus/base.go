@@ -29,7 +29,7 @@ type IBUS interface {
 	EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
 	CreateWallet(ctx context.Context, token modelSE.TokenInfo, info req.WalletInfo) res.Response
 	TopupWallet(ctx context.Context, token modelSE.TokenInfo, info req.TopupInfo) res.Response
-	ConfirmOrder(ctx context.Context, token modelSE.TokenInfo, info req.ConfirmOrder) res.Response
+	ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, info req.ConfirmReceipt) res.Response
 	CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info req.CompleteOrder) res.Response
 }
 

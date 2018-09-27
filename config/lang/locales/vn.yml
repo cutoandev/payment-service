@@ -14,6 +14,7 @@ vn:
       not_found: 'Không tìm thấy hóa đơn này'
       lock_fail: 'Khóa hóa đơn thất bại'
       lock_success: 'Hóa đơn đã khóa thành công'
+      not_owner: 'Bạn không phải là chủ của hóa đơn này'
     wallet:
       not_found: 'Không tìm thấy thông tin ví'
       not_found_for_driver: 'Không tìm thấy thông tin ví của tài xế'

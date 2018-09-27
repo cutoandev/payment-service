@@ -28,11 +28,11 @@ func NewHTTPPaymentHandler(v *echo.Group, h PaymentHandler) {
 	// Estimate cost for order
 	v.POST("/estimate", h.EstimateOrderPrice, JWTConfig)
 	// Create wallet for user
-	v.POST("/wallet", h.CreateWallet, JWTConfig)
+	v.POST("/wallet/create", h.CreateWallet, JWTConfig)
 	// Topup for wallet
 	v.PATCH("/wallet/topup", h.TopupWallet, JWTConfig)
 	// Send $ from Shipper's available balance wallet to Exgo's available balance wallet for holding
-	v.POST("/order/confirm", h.ConfirmOrder, JWTConfig)
+	v.POST("/receipt/confirm", h.ConfirmReceipt, JWTConfig)
 	// Send $ to wallet
 	v.POST("/order/complete", h.CompleteOrder, JWTConfig)
 }
@@ -203,14 +203,14 @@ func (h *PaymentHandler) CompleteOrder(c echo.Context) error {
 }
 
 // Send $ from Shipper's available balance wallet to Exgo's available balance wallet for holding
-func (h *PaymentHandler) ConfirmOrder(c echo.Context) error {
+func (h *PaymentHandler) ConfirmReceipt(c echo.Context) error {
 	locale := c.Request().Header.Get("Accept-Language")
 	h.BUS.SetLocate(locale)
 	tokenInfo := auth.DecodeToken(c.Get("user"))
 	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
 
 	// Check permission
-	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") && !tokenInfo.IsManagerUser() {
+	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") && !tokenInfo.IsShipper() && !tokenInfo.IsManagerUser() {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
 			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
@@ -218,7 +218,7 @@ func (h *PaymentHandler) ConfirmOrder(c echo.Context) error {
 	}
 
 	// Binding & validate
-	odReq := req.ConfirmOrder{}
+	odReq := req.ConfirmReceipt{}
 	if err := c.Bind(&odReq); err != nil {
 		return c.JSON(http.StatusBadRequest, res.Response{
 			Status:  http.StatusBadRequest,
@@ -240,6 +240,6 @@ func (h *PaymentHandler) ConfirmOrder(c echo.Context) error {
 		ctx = context.Background()
 	}
 
-	result := h.BUS.ConfirmOrder(ctx, tokenInfo, odReq)
+	result := h.BUS.ConfirmReceipt(ctx, tokenInfo, odReq)
 	return c.JSON(result.Status, result)
 }

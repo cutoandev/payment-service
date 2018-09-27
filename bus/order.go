@@ -16,12 +16,16 @@ import (
 )
 
 // Send $ from Shipper's available balance wallet to Exgo's available balance wallet for holding
-func (bus *BUS) ConfirmOrder(ctx context.Context, token modelSE.TokenInfo, info req.ConfirmOrder) res.Response {
+func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, info req.ConfirmReceipt) res.Response {
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
 
+	// CheckOwner
+	if token.IsShipper() && token.UserID != info.ShipperID {
+		return res.Message(http.StatusUnauthorized, "res_msg.receipt.not_owner", bus.Locale)
+	}
 	// Check Order already confirmed or not
-	ts, _ := bus.Repo.GetTranHistoryByReceiptIDAndTranType(ctx, info.ReceiptID, enum.ConfirmOrderTransactionStatus)
+	ts, _ := bus.Repo.GetTranHistoryByReceiptIDAndTranType(ctx, info.ReceiptID, enum.ConfirmReceiptTransactionStatus)
 	if ts != nil {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.already_confirm_receipt", bus.Locale)
 	}
@@ -72,7 +76,7 @@ func (bus *BUS) ConfirmOrder(ctx context.Context, token modelSE.TokenInfo, info 
 		PayerWallet:     nil,
 		PayeeWallet:     shWallet,
 		ChangeValue:     -rc.Data.Total,
-		TransactionType: enum.ConfirmOrderTransactionStatus.Int(),
+		TransactionType: enum.ConfirmReceiptTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,
 			"res_msg.transaction.available_balance.subtract_total_from_shipper_description",
@@ -92,7 +96,7 @@ func (bus *BUS) ConfirmOrder(ctx context.Context, token modelSE.TokenInfo, info 
 		PayerWallet:     shWallet,
 		PayeeWallet:     exWallet,
 		ChangeValue:     rc.Data.Total,
-		TransactionType: enum.ConfirmOrderTransactionStatus.Int(),
+		TransactionType: enum.ConfirmReceiptTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,
 			"res_msg.transaction.available_balance.add_total_to_exgo_description",

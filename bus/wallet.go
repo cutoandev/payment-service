@@ -37,7 +37,7 @@ func (bus *BUS) CreateWallet(ctx context.Context, token modelSE.TokenInfo, info 
 	defer cancel()
 
 	// Get exist wallet to validate
-	exWallet, getErr := bus.Repo.GetWalletByUserID(ctx, info.UserID, info.UserRole)
+	exWallet, getErr := bus.Repo.GetWalletByUserID(ctx, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole).Int())
 	if getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.has_error", bus.Locale)
 	}
@@ -48,7 +48,7 @@ func (bus *BUS) CreateWallet(ctx context.Context, token modelSE.TokenInfo, info 
 	newWallet := model.Wallet{
 		ID:       cuid.New(),
 		UserID:   info.UserID,
-		UserRole: info.UserRole,
+		UserRole: cmEnum.GetUserRoleEnum(info.UserRole).Int(),
 		Status:   enum.ActiveWallet.Int(),
 	}
 	if !bus.Repo.CreateWallet(ctx, nil, newWallet) {
