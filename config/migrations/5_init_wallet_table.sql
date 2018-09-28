@@ -21,6 +21,8 @@ CREATE TRIGGER set_updated_at_timestamp
 BEFORE UPDATE ON wallet
 FOR EACH ROW
 EXECUTE PROCEDURE trigger_set_timestamp();
+
+INSERT INTO public.wallet (id, user_id, user_role, status) VALUES ('exgo', 'exgo', 4, 1);
 -- +migrate StatementEnd
 
 -- +migrate Down

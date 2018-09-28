@@ -11,7 +11,7 @@ services:
       - env/dev/payment-service-db.env
       - env/dev/payment-service-token.env
     environment:
-      USER_SERVICE: https://dev.exgo.vn/user-service
+      ORDER_SERVICE: https://dev.exgo.vn/order-service
     ports:
       - "4007:3000"
     volumes:
