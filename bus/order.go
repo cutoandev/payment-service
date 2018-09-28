@@ -130,11 +130,21 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
 
+	// CheckOwner
+	if token.IsDriver() && token.UserID != info.DriverID {
+		return res.Message(http.StatusUnauthorized, "res_msg.receipt.not_owner", bus.Locale)
+	}
+	// Check Order already confirmed or not
+	ts, _ := bus.Repo.GetTranHistoryByReceiptIDAndTranType(ctx, info.ReceiptID, enum.CompleteOrderTransactionStatus)
+	if ts != nil {
+		return res.Message(http.StatusBadRequest, "res_msg.transaction.already_complete_order", bus.Locale)
+	}
+
 	wg := new(sync.WaitGroup)
-	drWallet, exWallet := &model.Wallet{}, &model.Wallet{}
+	drWallet, exWallet, rc := &model.Wallet{}, &model.Wallet{}, &svModel.Receipt{}
 	errDrWallet, errExWallet := &res.Response{}, &res.Response{}
 
-	wg.Add(2)
+	wg.Add(3)
 	// Get driver's wallet to validate
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
@@ -146,7 +156,23 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		defer wg.Done()
 		exWallet, errExWallet = bus.getWallet(ctx, EXGO_WALLET_ID, cmEnum.AdminRole)
 	}(wg)
+
+	// Call service to get receipt
+	go func(wg *sync.WaitGroup) {
+		defer wg.Done()
+		rc = service.GetReceiptByID(bus.Token, info.ReceiptID)
+	}(wg)
 	wg.Wait()
+
+	if errDrWallet != nil {
+		return *errDrWallet
+	}
+	if errExWallet != nil {
+		return *errExWallet
+	}
+	if rc == nil || rc.Data.Total == 0 || rc.Data.BookingFee == 0 {
+		return res.Message(http.StatusBadRequest, "res_msg.receipt.not_found", bus.Locale)
+	}
 
 	// --- Start transaction
 	tx := bus.Repo.GetDB().MustBegin()
@@ -156,7 +182,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		BalanceType:     enum.AvailableBalanceType,
 		PayerWallet:     nil, // Special case when EXGO send $ to another wallet
 		PayeeWallet:     exWallet,
-		ChangeValue:     -info.Receipt.BookingFee,
+		ChangeValue:     -rc.Data.BookingFee,
 		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,
@@ -176,7 +202,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		BalanceType:     enum.LedgerBalanceType,
 		PayerWallet:     nil, // Special case when EXGO send $ to another wallet
 		PayeeWallet:     exWallet,
-		ChangeValue:     round(info.Receipt.Total - info.Receipt.BookingFee),
+		ChangeValue:     round(rc.Data.Total - rc.Data.BookingFee),
 		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,
@@ -196,7 +222,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		BalanceType:     enum.BothBalanceType,
 		PayerWallet:     exWallet,
 		PayeeWallet:     drWallet,
-		ChangeValue:     info.Receipt.BookingFee,
+		ChangeValue:     rc.Data.BookingFee,
 		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,

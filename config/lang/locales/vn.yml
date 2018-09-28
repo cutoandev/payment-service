@@ -41,4 +41,5 @@ vn:
       confirm_order_description: 'EXGO tạm giữ tiền cho đơn hàng {{.order_id}}'
       shipper_available_balance_not_enough: 'Tiền khả dụng trong tài khoản của chủ hàng không đủ'
       already_confirm_receipt: 'Đã xác nhận hóa đơn này'
+      already_complete_order: 'Đã hoàn thành thanh toán cho đơn hàng này'
       create_fail: 'Tạo giao dịch thất bại'

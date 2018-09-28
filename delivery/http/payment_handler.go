@@ -168,7 +168,7 @@ func (h *PaymentHandler) CompleteOrder(c echo.Context) error {
 
 	// Check permission
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
-		!tokenInfo.IsManagerUser() {
+		!tokenInfo.IsDriver() && !tokenInfo.IsManagerUser() {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
 			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
