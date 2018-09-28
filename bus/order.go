@@ -64,7 +64,6 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 	if rc == nil {
 		return res.Message(http.StatusBadRequest, "res_msg.receipt.not_found", bus.Locale)
 	}
-	log.Warnf("---- %+v", rc)
 
 	// Validate $ in shipper wallet
 	if shWallet.AvailableBalance < rc.Data.Total {
