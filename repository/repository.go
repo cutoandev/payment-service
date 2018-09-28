@@ -3,19 +3,20 @@ package repository
 import (
 	"context"
 	"github.com/jmoiron/sqlx"
+	"payment-service/model/enum"
 	"payment-service/repository/model"
 )
 
 // IRepo defines interface funcs for order repository
 type IRepo interface {
 	GetDB() *sqlx.DB
-	GetPaymentInfoByID(ctx context.Context, id string) (info *model.VehiclePaymentInfo, getErr bool)
-	GetReceiptByID(ctx context.Context, odID string) (rc *model.Receipt, getErr bool)
-	GetReceiptByOrderID(ctx context.Context, odID string) (rc *model.Receipt, getErr bool)
+	GetVehiclePaymentInfoByID(ctx context.Context, id string) (info *model.VehiclePaymentInfo, getErr bool)
+	GetWalletByUserID(ctx context.Context, userID string, userRole int) (info *model.Wallet, getErr bool)
+	GetTranHistoryByReceiptIDAndTranType(ctx context.Context, odID string, exType enum.TransactionStatus) (rs *model.TransactionHistory, getErr bool)
 
-	CreateReceipt(ctx context.Context, tx *sqlx.Tx, receipt model.Receipt) bool
+	CreateWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet) bool
 	CreateEstimationHistory(ctx context.Context, tx *sqlx.Tx, estHistory model.EstimationHistory) bool
+	CreateTransactionHistory(ctx context.Context, tx *sqlx.Tx, ts model.TransactionHistory) bool
 
-	LockReceipt(ctx context.Context, tx *sqlx.Tx, rcID string) bool
-	RemoveReceiptByOrderID(ctx context.Context, tx *sqlx.Tx, odID string) bool
+	UpdateBalanceWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet, money float64, blType enum.BalanceType) bool
 }

@@ -10,19 +10,27 @@ import (
 	"time"
 )
 
+const EXGO_WALLET_ID = "exgo"
+
 // BUS uses for BUS
 type BUS struct {
 	Repo       repository.IRepo
 	CtxTimeout time.Duration
 	Authen     auth.JWT
 	Locale     string
+	Token      string
 }
 
 // IBUS defines interface business of order
 type IBUS interface {
 	SetLocate(locate string)
+	SetToken(token string)
+
 	EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
-	LockReceipt(ctx context.Context, token modelSE.TokenInfo, rcID string) res.Response
+	CreateWallet(ctx context.Context, token modelSE.TokenInfo, info req.WalletInfo) res.Response
+	TopupWallet(ctx context.Context, token modelSE.TokenInfo, info req.TopupInfo) res.Response
+	ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, info req.ConfirmReceipt) res.Response
+	CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info req.CompleteOrder) res.Response
 }
 
 // NewBUS init BUS for order
@@ -33,4 +41,9 @@ func NewBUS(bus BUS) IBUS {
 // SetLocate set locate from request
 func (bus *BUS) SetLocate(locate string) {
 	bus.Locale = locate
+}
+
+// SetToken set locate from request
+func (bus *BUS) SetToken(token string) {
+	bus.Token = token
 }

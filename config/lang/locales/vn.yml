@@ -1,16 +1,45 @@
 vn:
   res_msg:
-    missing_info: "Thiếu thông tin"
-    not_allow_to_access_api: "Không có quyền truy cập"
-    has_error: "Hệ thống đang gặp sự cố. Xin vui lòng thử lại sau"
+    missing_info: 'Thiếu thông tin'
+    not_allow_to_access_api: 'Không có quyền truy cập'
+    has_error: 'Dịch vụ thanh toán đang gặp sự cố. Xin vui lòng thử lại sau'
 
     payment:
-      estimate_fail: "Tính toán giá đơn hàng thất bại"
-      estimate_success: "Tính toán giá đơn hàng thành công"
-      not_found_vehicle_payment_info: "Không tìm thấy thông tin cần thiết cho loại xe này"
-      already_estimated: "Đơn hàng này đã được ước tính chi phí và đã được chấp nhận bởi chủ hàng nên không thể ước tính chi phí lại"
+      estimate_fail: 'Tính toán giá đơn hàng thất bại'
+      estimate_success: 'Tính toán giá đơn hàng thành công'
+      not_found_vehicle_payment_info: 'Không tìm thấy thông tin cần thiết cho loại xe này'
+      already_estimated: 'Đơn hàng này đã được ước tính chi phí và đã được chấp nhận bởi chủ hàng nên không thể ước tính chi phí lại'
     receipt:
-      already_locked: "Hóa đơn này đã bị khóa"
-      not_found: "Không tìm thấy hóa đơn này"
-      lock_fail: "Khóa hóa đơn thất bại"
-      lock_success: "Hóa đơn đã khóa thành công"
+      already_locked: 'Hóa đơn này đã bị khóa'
+      not_found: 'Không tìm thấy hóa đơn này'
+      lock_fail: 'Khóa hóa đơn thất bại'
+      lock_success: 'Hóa đơn đã khóa thành công'
+      not_owner: 'Bạn không phải là chủ của hóa đơn này'
+    wallet:
+      not_found: 'Không tìm thấy thông tin ví'
+      not_found_for_driver: 'Không tìm thấy thông tin ví của tài xế'
+      not_found_for_shipper: 'Không tìm thấy thông tin ví của chủ hàng'
+      already_existed: 'Người dùng này đã có ví'
+      create_success: 'Tạo ví thành công'
+      create_fail: 'Tạo ví thất bại'
+      topup_success: 'Topup thành công'
+      topup_fail: 'Topup thất bại'
+      change_balance_fail: 'Cập nhật tiền trong ví thất bại'
+    transaction:
+      available_balance:
+        subtract_bookingfee_from_exgo_description: 'Trừ tiền phí đơn hàng vào sổ khả dụng của EXGO. Mã đơn hàng: {{.order_id}}'
+        subtract_total_from_shipper_description: 'Trừ tổng tiền của đơn hàng vào tài khoản khả dụng của chủ hàng. Mã đơn hàng: {{.order_id}}'
+        add_total_to_exgo_description: 'Thêm tổng tiền của đơn hàng vào tài khoản khả dụng của EXGO. Mã đơn hàng: {{.order_id}}'
+      ledger_balance:
+        add_profits_to_exgo_description: 'Chuyển tiền lời vào tài khoản chính của EXGO. Mã đơn hàng: {{.order_id}}'
+      both_balance:
+        add_bookingfee_from_exgo_description: 'Chuyển phí đơn hàng vào cả 2 tài khoản của tài xế. Mã đơn hàng: {{.order_id}}'
+      complete_order_success: 'Chuyển tiền vào ví của tài xế thành công'
+      complete_order_fail: 'Chuyển tiền vào ví của tài xế thất bại'
+      confirm_order_success: 'Xác nhận hóa đơn cho đơn hàng thành công'
+      confirm_order_fail: 'Xác nhận hóa đơn cho đơn hàng thất bại'
+      confirm_order_description: 'EXGO tạm giữ tiền cho đơn hàng {{.order_id}}'
+      shipper_available_balance_not_enough: 'Tiền khả dụng trong tài khoản của chủ hàng không đủ'
+      already_confirm_receipt: 'Đã xác nhận hóa đơn này'
+      already_complete_order: 'Đã hoàn thành thanh toán cho đơn hàng này'
+      create_fail: 'Tạo giao dịch thất bại'

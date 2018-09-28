@@ -1,0 +1,199 @@
+package bus
+
+import (
+	"bitbucket.org/exgo-microservices/exgo-common/log"
+	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
+	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
+	"context"
+	"encoding/json"
+	"github.com/jmoiron/sqlx"
+	"github.com/lucsky/cuid"
+	"net/http"
+	"payment-service/config/lang"
+	"payment-service/model/enum"
+	"payment-service/model/req"
+	"payment-service/model/res"
+	"payment-service/repository/model"
+)
+
+type (
+	UpdateMoneyForWalletParams struct {
+		BalanceType     enum.BalanceType
+		PayerWallet     *model.Wallet
+		PayeeWallet     *model.Wallet
+		ShipperID       *string
+		DriverID        *string
+		ReceiptID       *string
+		ChangeValue     float64
+		TransactionType int
+		Description     string
+		Documents       []string
+	}
+)
+
+// CreateWallet will create wallet for user
+func (bus *BUS) CreateWallet(ctx context.Context, token modelSE.TokenInfo, info req.WalletInfo) res.Response {
+	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+	defer cancel()
+
+	// Get exist wallet to validate
+	exWallet, getErr := bus.Repo.GetWalletByUserID(ctx, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole).Int())
+	if getErr {
+		return res.Message(http.StatusBadRequest, "res_msg.has_error", bus.Locale)
+	}
+	if exWallet != nil {
+		return res.Message(http.StatusForbidden, "res_msg.wallet.already_existed", bus.Locale)
+	}
+
+	newWallet := model.Wallet{
+		ID:       cuid.New(),
+		UserID:   info.UserID,
+		UserRole: cmEnum.GetUserRoleEnum(info.UserRole).Int(),
+		Status:   enum.ActiveWallet.Int(),
+	}
+	if !bus.Repo.CreateWallet(ctx, nil, newWallet) {
+		return res.Message(http.StatusBadRequest, "res_msg.wallet.create_fail", bus.Locale)
+	}
+
+	return res.Message(http.StatusOK, "res_msg.wallet.create_success", bus.Locale)
+}
+
+// TopupWallet will topup wallet for user
+func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info req.TopupInfo) res.Response {
+	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+	defer cancel()
+
+	// Init payer's wallet info. Here is CS
+	payerWallet := &model.Wallet{
+		UserID:   info.UserID,
+		UserRole: info.UserRole,
+	}
+
+	// Get exist payee wallet to validate
+	payeeWallet, errRs := bus.getWallet(ctx, info.UserID, cmEnum.GetUserRoleEnumByInt(info.UserRole))
+	if errRs != nil {
+		return *errRs
+	}
+
+	// Start transaction
+	tx := bus.Repo.GetDB().MustBegin()
+
+	params := UpdateMoneyForWalletParams{
+		BalanceType:     enum.BothBalanceType,
+		PayerWallet:     payerWallet,
+		PayeeWallet:     payeeWallet,
+		ChangeValue:     info.Money,
+		TransactionType: enum.TopupTransactionStatus.Int(),
+		Description:     info.Description,
+	}
+	errRs = bus.updateMoneyInWallet(ctx, tx, params)
+	if errRs != nil {
+		return *errRs
+	}
+
+	// Stop transaction
+	err := tx.Commit()
+	if err != nil {
+		log.Error(err)
+		return res.Message(http.StatusBadRequest, "res_msg.wallet.topup_fail", bus.Locale)
+	}
+
+	return res.Message(http.StatusOK, "res_msg.wallet.topup_success", bus.Locale)
+}
+
+// ------- Private Funcs -------
+
+func (bus *BUS) getWallet(ctx context.Context, userID string, role cmEnum.UserRole) (wl *model.Wallet, errRes *res.Response) {
+	// Get exist wallet to validate
+	exWallet, getErr := bus.Repo.GetWalletByUserID(ctx, userID, role.Int())
+	if getErr {
+		return nil,
+			&res.Response{
+				Status:  http.StatusBadRequest,
+				Message: string(lang.I18n().T(bus.Locale, "res_msg.has_error")),
+			}
+	}
+	if exWallet == nil {
+		msg := string(lang.I18n().T(bus.Locale, "res_msg.wallet.not_found"))
+		switch role {
+		case cmEnum.DriverRole:
+			msg = string(lang.I18n().T(bus.Locale, "res_msg.wallet.not_found_for_driver"))
+		case cmEnum.ShipperRole:
+			msg = string(lang.I18n().T(bus.Locale, "res_msg.wallet.not_found_for_shipper"))
+		}
+		return exWallet, &res.Response{Status: http.StatusForbidden, Message: msg}
+	}
+	return exWallet, nil
+}
+
+func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info UpdateMoneyForWalletParams) (errRes *res.Response) {
+	payerInfo, _ := json.Marshal(
+		model.InternalPayer{},
+	)
+	if info.PayerWallet != nil {
+		payerInfo, _ = json.Marshal(
+			model.InternalPayer{
+				Info: &model.InternalPayerInfo{
+					UserID: info.PayerWallet.UserID,
+					Role:   info.PayerWallet.UserRole,
+				},
+			},
+		)
+	}
+
+	payeeInfo, _ := json.Marshal(
+		model.InternalPayee{
+			Info: model.InternalPayeeInfo{
+				UserID: info.PayeeWallet.UserID,
+				Role:   info.PayeeWallet.UserRole,
+			},
+		},
+	)
+	tempTsHistory := model.TransactionHistory{
+		ID:               cuid.New(),
+		WalletID:         info.PayeeWallet.ID,
+		ShipperID:        info.ShipperID,
+		DriverID:         info.DriverID,
+		ReceiptID:        info.ReceiptID,
+		AvailableBalance: info.PayeeWallet.AvailableBalance,
+		LedgerBalance:    info.PayeeWallet.LedgerBalance,
+		ChangeValue:      info.ChangeValue,
+		TransactionType:  info.TransactionType,
+		Description:      info.Description,
+		Payer:            string(payerInfo),
+		Payee:            string(payeeInfo),
+		Documents:        info.Documents,
+	}
+
+	switch info.BalanceType {
+	case enum.BothBalanceType:
+		tempTsHistory.AvailableBalance += info.ChangeValue
+		tempTsHistory.LedgerBalance += info.ChangeValue
+	case enum.AvailableBalanceType:
+		tempTsHistory.AvailableBalance += info.ChangeValue
+	case enum.LedgerBalanceType:
+		tempTsHistory.LedgerBalance += info.ChangeValue
+	}
+
+	if !bus.Repo.CreateTransactionHistory(ctx, tx, tempTsHistory) {
+		if err := tx.Rollback(); err != nil {
+			log.Error("Rollback CreateTransactionHistory()! Error:", err)
+		}
+		return &res.Response{
+			Status:  http.StatusBadRequest,
+			Message: string(lang.I18n().T(bus.Locale, "res_msg.transaction.create_fail")),
+		}
+	}
+
+	if !bus.Repo.UpdateBalanceWallet(ctx, tx, *info.PayeeWallet, info.ChangeValue, info.BalanceType) {
+		if err := tx.Rollback(); err != nil {
+			log.Error("Rollback UpdateBalanceWallet()! Error:", err)
+		}
+		return &res.Response{
+			Status:  http.StatusBadRequest,
+			Message: string(lang.I18n().T(bus.Locale, "res_msg.wallet.change_balance_fail")),
+		}
+	}
+
+	return nil
+}
