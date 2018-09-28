@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"io/ioutil"
 	"net/http"
-	"order-service/model/service"
 	"os"
+	"payment-service/model/service"
 	"strconv"
 	"time"
 )

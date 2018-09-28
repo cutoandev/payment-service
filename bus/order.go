@@ -11,6 +11,7 @@ import (
 	"payment-service/model/enum"
 	"payment-service/model/req"
 	"payment-service/model/res"
+	svModel "payment-service/model/service"
 	"payment-service/repository/model"
 	"sync"
 )
@@ -31,10 +32,10 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 	}
 
 	wg := new(sync.WaitGroup)
-	shWallet, exWallet := &model.Wallet{}, &model.Wallet{}
+	shWallet, exWallet, rc := &model.Wallet{}, &model.Wallet{}, &svModel.Receipt{}
 	errShWallet, errExWallet := &res.Response{}, &res.Response{}
 
-	wg.Add(2)
+	wg.Add(3)
 	// Get shipper's wallet to validate
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
@@ -46,6 +47,12 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 		defer wg.Done()
 		exWallet, errExWallet = bus.getWallet(ctx, EXGO_WALLET_ID, cmEnum.AdminRole)
 	}(wg)
+
+	// Call service to get receipt
+	go func(wg *sync.WaitGroup) {
+		defer wg.Done()
+		rc = service.GetReceiptByID(bus.Token, info.ReceiptID)
+	}(wg)
 	wg.Wait()
 
 	if errShWallet != nil {
@@ -54,11 +61,10 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 	if errExWallet != nil {
 		return *errExWallet
 	}
-
-	rc := service.GetReceiptByID(bus.Token, info.ReceiptID)
 	if rc == nil {
 		return res.Message(http.StatusBadRequest, "res_msg.receipt.not_found", bus.Locale)
 	}
+	log.Warnf("---- %+v", rc)
 
 	// Validate $ in shipper wallet
 	if shWallet.AvailableBalance < rc.Data.Total {
