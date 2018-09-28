@@ -10,5 +10,9 @@ services:
       - env/staging/payment-service-app.env
       - env/staging/payment-service-db.env
       - env/staging/payment-service-token.env
+    environment:
+      USER_SERVICE: http://user-service.staging.com:4285
     ports:
       - "4285:3000"
+    volumes:
+      - ~/exgo.vn/log_files/payment-service:/go/src/payment-service/log_files/
