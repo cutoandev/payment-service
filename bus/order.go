@@ -202,7 +202,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		BalanceType:     enum.LedgerBalanceType,
 		PayerWallet:     nil, // Special case when EXGO send $ to another wallet
 		PayeeWallet:     exWallet,
-		ChangeValue:     round(rc.Data.Total - rc.Data.BookingFee),
+		ChangeValue:     RoundUp(rc.Data.Total-rc.Data.BookingFee, 2),
 		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,

@@ -2,22 +2,31 @@ package pg
 
 import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
+	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"context"
 	"payment-service/repository/model"
 )
 
-// GetVehiclePaymentInfoByID gets vehicle payment info by id
-func (pg *pgRepo) GetVehiclePaymentInfoByID(ctx context.Context, id string) (info *model.VehiclePaymentInfo, getErr bool) {
+const FomularVesion = "20181001"
+
+// GetVehiclePaymentInfoByRole gets vehicle payment info by id
+func (pg *pgRepo) GetVehiclePaymentInfoByRole(ctx context.Context, vhType string, role cmEnum.UserRole) (info *model.VehiclePaymentInfo, getErr bool) {
 	q :=
 		`SELECT * 
-		FROM "vehicle_payment_info" vh_info
-		WHERE vh_info.ID = $1 AND vh_info.deleted_at IS NULL
+		FROM "vehicle_payment_info"
+		WHERE 
+			vehicle_type = $1 AND 
+			user_role = $2 AND 
+			version = $3 AND
+			deleted_at IS NULL
 		LIMIT 1`
 
+	log.Infof("Get vehicle payment info has vehicle type %s and role %d", vhType, role.Int())
+
 	bks := []*model.VehiclePaymentInfo{}
-	err := pg.DB.SelectContext(ctx, &bks, q, id)
+	err := pg.DB.SelectContext(ctx, &bks, q, vhType, role.Int(), FomularVesion)
 	if len(bks) == 0 && err != nil {
-		log.Error("GetVehiclePaymentInfoByID Error: ", err)
+		log.Error("GetVehiclePaymentInfoByRole Error: ", err)
 		return nil, true
 	}
 	if len(bks) > 0 {
