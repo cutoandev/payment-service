@@ -66,11 +66,11 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 	// Init payer's wallet info. Here is CS
 	payerWallet := &model.Wallet{
 		UserID:   info.UserID,
-		UserRole: info.UserRole,
+		UserRole: cmEnum.GetUserRoleEnum(info.UserRole).Int(),
 	}
 
 	// Get exist payee wallet to validate
-	payeeWallet, errRs := bus.getWallet(ctx, info.UserID, cmEnum.GetUserRoleEnumByInt(info.UserRole))
+	payeeWallet, errRs := bus.getWallet(ctx, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole))
 	if errRs != nil {
 		return *errRs
 	}
