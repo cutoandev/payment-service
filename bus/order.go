@@ -134,14 +134,14 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	if token.IsDriver() && token.UserID != info.DriverID {
 		return res.Message(http.StatusUnauthorized, "res_msg.receipt.not_owner", bus.Locale)
 	}
-	// Check Order already confirmed or not
-	ts, _ := bus.Repo.GetTranHistoryByReceiptIDAndTranType(ctx, info.ReceiptID, enum.CompleteOrderTransactionStatus)
+	// Check transaction history to see $ already change from shipper, driver's wallet
+	ts, _ := bus.Repo.GetTranHistoryByReceiptIDAndTranType(ctx, info.DriverID, enum.CompleteOrderTransactionStatus)
 	if ts != nil {
-		return res.Message(http.StatusBadRequest, "res_msg.transaction.already_complete_order", bus.Locale)
+		return res.Message(http.StatusBadRequest, "res_msg.transaction.already_complete_order_for_driver_wallet", bus.Locale)
 	}
 
 	wg := new(sync.WaitGroup)
-	drWallet, exWallet, rc := &model.Wallet{}, &model.Wallet{}, &svModel.Receipt{}
+	drWallet, exWallet, drRC := &model.Wallet{}, &model.Wallet{}, &svModel.Receipt{}
 	errDrWallet, errExWallet := &res.Response{}, &res.Response{}
 
 	wg.Add(3)
@@ -157,10 +157,10 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		exWallet, errExWallet = bus.getWallet(ctx, EXGO_WALLET_ID, cmEnum.AdminRole)
 	}(wg)
 
-	// Call service to get receipt
+	// Call service to get Driver's receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		rc = service.GetReceiptByID(bus.Token, info.ReceiptID)
+		drRC = service.GetReceiptByID(bus.Token, info.DriverID)
 	}(wg)
 	wg.Wait()
 
@@ -170,19 +170,20 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	if errExWallet != nil {
 		return *errExWallet
 	}
-	if rc == nil || rc.Data.Total == 0 || rc.Data.BookingFee == 0 {
+	if drRC == nil || drRC.Data.Total == 0 {
 		return res.Message(http.StatusBadRequest, "res_msg.receipt.not_found", bus.Locale)
 	}
 
 	// --- Start transaction
 	tx := bus.Repo.GetDB().MustBegin()
 
-	// Subtract BookingFee for Driver from Exgo's AVAILABLE wallet
+	driverReceive := RoundUp(drRC.Data.BaseFare+drRC.Data.DistanceFee+drRC.Data.RouteFee+drRC.Data.StopFee+drRC.Data.Surge+drRC.Data.WaitingFee, 2)
+	// Subtract DriverReceive for Driver from Exgo's AVAILABLE wallet
 	params := UpdateMoneyForWalletParams{
 		BalanceType:     enum.AvailableBalanceType,
 		PayerWallet:     nil, // Special case when EXGO send $ to another wallet
 		PayeeWallet:     exWallet,
-		ChangeValue:     -rc.Data.BookingFee,
+		ChangeValue:     -driverReceive,
 		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,
@@ -197,32 +198,12 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		return *errRs
 	}
 
-	// Add rest $ of order to Exgo's LEDGER wallet after send BookingFee to Driver
+	// Add DriverReceive to Driver's AVAILABLE wallet
 	params = UpdateMoneyForWalletParams{
-		BalanceType:     enum.LedgerBalanceType,
-		PayerWallet:     nil, // Special case when EXGO send $ to another wallet
-		PayeeWallet:     exWallet,
-		ChangeValue:     RoundUp(rc.Data.Total-rc.Data.BookingFee, 2),
-		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
-		Description: string(lang.I18n().T(
-			bus.Locale,
-			"res_msg.transaction.ledger_balance.add_profits_to_exgo_description",
-			map[string]interface{}{
-				"order_id": info.OrderID,
-			}),
-		),
-	}
-	errRs = bus.updateMoneyInWallet(ctx, tx, params)
-	if errRs != nil {
-		return *errRs
-	}
-
-	// Add BookingFee to Driver's wallet
-	params = UpdateMoneyForWalletParams{
-		BalanceType:     enum.BothBalanceType,
+		BalanceType:     enum.AvailableBalanceType,
 		PayerWallet:     exWallet,
 		PayeeWallet:     drWallet,
-		ChangeValue:     rc.Data.BookingFee,
+		ChangeValue:     driverReceive,
 		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,
