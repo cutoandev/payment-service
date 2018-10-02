@@ -20,22 +20,45 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
 
-	// Get payment info by vehicle id
-	paymentInfo, getErr := bus.Repo.GetVehiclePaymentInfoByRole(ctx, reqData.VehicleID, cmEnum.ShipperRole)
-	if paymentInfo == nil || getErr {
+	// Get payment info for shipper
+	pmInfoShipper, getErr := bus.Repo.GetVehiclePaymentInfoByRole(ctx, reqData.VehicleID, cmEnum.ShipperRole)
+	if pmInfoShipper == nil || getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_vehicle_payment_info", bus.Locale)
 	}
+	if !bus.createEstHistory(ctx, reqData, *pmInfoShipper) {
+		return res.Message(http.StatusBadRequest, "res_msg.payment.estimate_fail", bus.Locale)
+	}
 
+	// Get payment info for driver
+	pmInfoDriver, getErr := bus.Repo.GetVehiclePaymentInfoByRole(ctx, reqData.VehicleID, cmEnum.DriverRole)
+	if pmInfoDriver == nil || getErr {
+		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_vehicle_payment_info", bus.Locale)
+	}
+	if !bus.createEstHistory(ctx, reqData, *pmInfoDriver) {
+		return res.Message(http.StatusBadRequest, "res_msg.payment.estimate_fail", bus.Locale)
+	}
+
+	return res.Data(http.StatusOK, "res_msg.payment.estimate_success", bus.Locale,
+		map[string]interface{}{
+			"driver":  structs.Map(calculatePrice(reqData, *pmInfoDriver)),
+			"shipper": structs.Map(calculatePrice(reqData, *pmInfoShipper)),
+		},
+	)
+}
+
+// ------- Private Funcs -------
+
+func calculatePrice(reqData req.EstimateInfo, pmInfo model.VehiclePaymentInfo) res.Receipt {
 	// 1: Fare Breakdown
 	fareBreakdown := res.FareBreakdown{
-		BaseFare: paymentInfo.BaseFare, // C
+		BaseFare: pmInfo.BaseFare, // C
 		Distance: res.DistanceFee{
 			Distance:  reqData.Distance,
-			UnitPrice: paymentInfo.UnitPrice,
-			Fee:       RoundUp((reqData.Distance/1000)*paymentInfo.UnitPrice, 2), // S x a
+			UnitPrice: pmInfo.UnitPrice,
+			Fee:       RoundUp((reqData.Distance/1000)*pmInfo.UnitPrice, 2), // S x a
 		},
-		RouteFee: RoundUp(paymentInfo.Velocity*(float64(reqData.ETA)/60)*paymentInfo.UnitPrice-(reqData.Distance/1000)*paymentInfo.UnitPrice, 2), // V x T x a  - DistanceFee
-		StopFee:  RoundUp(float64(len(reqData.Schedules)-2)*paymentInfo.StopFee, 2),                                                              // (O - 2) x Đơn phí theo mỗi loại
+		RouteFee: RoundUp(pmInfo.Velocity*(float64(reqData.ETA)/60)*pmInfo.UnitPrice-(reqData.Distance/1000)*pmInfo.UnitPrice, 2), // V x T x a  - DistanceFee
+		StopFee:  RoundUp(float64(len(reqData.Schedules)-2)*pmInfo.StopFee, 2),                                                    // (O - 2) x Đơn phí theo mỗi loại
 	}
 
 	// 2: Surge
@@ -44,7 +67,11 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 	subtotal := fareBreakdown.BaseFare + fareBreakdown.Distance.Fee + fareBreakdown.RouteFee + fareBreakdown.StopFee + surge
 
 	// 3: VAT
-	vat := subtotal * 0.1
+	vat := 0.0
+	switch pmInfo.UserRole {
+	case cmEnum.ShipperRole.Int():
+		vat = subtotal * 0.1
+	}
 
 	// 4: Tip
 	moneyTips, tips := 0, []res.Tip{}
@@ -56,19 +83,13 @@ func (bus *BUS) EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo,
 		})
 	}
 
-	if !bus.createEstHistory(ctx, reqData, *paymentInfo) {
-		return res.Message(http.StatusBadRequest, "res_msg.payment.estimate_fail", bus.Locale)
+	return res.Receipt{
+		FareBreakdown: fareBreakdown,
+		Surge:         RoundUp(surge, 2),
+		VAT:           RoundUp(vat, 2),
+		Tips:          tips,
+		Total:         RoundUp(subtotal+vat+float64(moneyTips), 2),
 	}
-
-	return res.Data(http.StatusOK, "res_msg.payment.estimate_success",
-		structs.Map(res.Receipt{
-			FareBreakdown: fareBreakdown,
-			Surge:         RoundUp(surge, 2),
-			VAT:           RoundUp(vat, 2),
-			Tips:          tips,
-			Total:         RoundUp(subtotal+vat+float64(moneyTips), 2),
-		}),
-		bus.Locale)
 }
 
 // createReceiptAndEstHistory will create receipt and estimation history in DB

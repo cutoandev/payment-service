@@ -2,7 +2,7 @@ package res
 
 type (
 	Receipt struct {
-		ReceiptID     string        `json:"receipt_id" structs:"receipt_id"`
+		ReceiptID     string        `json:"receipt_id,omitempty" structs:"receipt_id,omitempty"`
 		FareBreakdown FareBreakdown `json:"fare_breakdown,omitempty" structs:"fare_breakdown,omitempty"`
 		Surge         float64       `json:"surge,omitempty" structs:"surge,omitempty"`
 		VAT           float64       `json:"vat,omitempty" structs:"vat,omitempty"`
