@@ -1,7 +1,7 @@
 package res
 
 type (
-	Receipt struct {
+	BaseReceipt struct {
 		ReceiptID     string        `json:"receipt_id,omitempty" structs:"receipt_id,omitempty"`
 		FareBreakdown FareBreakdown `json:"fare_breakdown,omitempty" structs:"fare_breakdown,omitempty"`
 		Surge         float64       `json:"surge,omitempty" structs:"surge,omitempty"`
@@ -34,5 +34,27 @@ type (
 	Tip struct {
 		Time string `json:"time,omitempty" structs:"time,omitempty"`
 		Fee  int    `json:"fee,omitempty" structs:"fee,omitempty"`
+	}
+)
+
+type (
+	ExtraReceipt struct {
+		WaitingFees     []ExtraWaitingFee `json:"waiting_fees,omitempty" structs:"waiting_fees,omitempty"`
+		WaitingFeeTotal float64           `json:"waiting_fee_total,omitempty" structs:"waiting_fee_total,omitempty"`
+		VAT             float64           `json:"vat,omitempty" structs:"vat,omitempty"`
+		OtherFees       []OtherFee        `json:"other_fees,omitempty" structs:"other_fees,omitempty"`
+		Tips            []Tip             `json:"tips,omitempty" structs:"tips,omitempty"`
+	}
+
+	ExtraWaitingFee struct {
+		ScheduleID string  `json:"schedule_id" structs:"schedule_id"`
+		StatusStr  string  `json:"status" structs:"status"`
+		Minutes    float64 `json:"minutes" structs:"minutes"`
+		Fee        float64 `json:"fee" structs:"fee"`
+	}
+
+	OtherFee struct {
+		Name string `json:"name" structs:"name"`
+		Fee  string `json:"fee" structs:"fee"`
 	}
 )

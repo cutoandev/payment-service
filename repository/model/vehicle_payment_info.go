@@ -11,6 +11,7 @@ type (
 		BaseFare                 float64 `db:"base_fare" structs:"base_fare"`
 		StopFee                  float64 `db:"stop_fee" structs:"stop_fee"`
 		WaitingFee               float64 `db:"waiting_fee" structs:"waiting_fee"`
+		MaxWaitingMinutes        float64 `db:"max_waiting_minutes" structs:"max_waiting_minutes"`
 		CancelWaitingForMatching float64 `db:"cancel_waiting_for_matching" structs:"cancel_waiting_for_matching"`
 		CancelDriverAccepted     float64 `db:"cancel_driver_accepted" structs:"cancel_driver_accepted"`
 		CancelUpcoming           float64 `db:"cancel_upcoming" structs:"cancel_upcoming"`

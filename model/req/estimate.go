@@ -19,12 +19,14 @@ type (
 	}
 
 	Schedule struct {
-		Address     string  `json:"address" structs:"address" valid:"required,length(0|255),emoji"`
-		PlaceID     string  `json:"place_id" structs:"place_id" valid:"required,length(0|255),emoji"`
-		Longitude   float64 `json:"longitude" structs:"longitude" valid:"required,checkLongitude"`
-		Latitude    float64 `json:"latitude" structs:"latitude" valid:"required,checkLatitude"`
-		CheckInStr  string  `json:"check_in" structs:"check_in" valid:"required,rfc3339"`
-		CheckOutStr string  `json:"check_out" structs:"check_out" valid:"rfc3339"`
-		StatusStr   string  `json:"status" structs:"status" valid:"required,emoji"`
+		ScheduleID     string  `json:"schedule_id" structs:"schedule_id" valid:"required,length(0|255),emoji"`
+		Address        string  `json:"address" structs:"address" valid:"required,length(0|255),emoji"`
+		PlaceID        string  `json:"place_id" structs:"place_id" valid:"required,length(0|255),emoji"`
+		Longitude      float64 `json:"longitude" structs:"longitude" valid:"required,checkLongitude"`
+		Latitude       float64 `json:"latitude" structs:"latitude" valid:"required,checkLatitude"`
+		CheckInStr     string  `json:"check_in" structs:"check_in" valid:"required,rfc3339"`
+		CheckOutStr    string  `json:"check_out" structs:"check_out" valid:"rfc3339"`
+		WaitingMinutes float64 `json:"waiting_minutes" structs:"waiting_minutes"`
+		StatusStr      string  `json:"status" structs:"status" valid:"required,emoji"`
 	}
 )

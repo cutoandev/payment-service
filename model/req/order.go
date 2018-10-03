@@ -11,7 +11,7 @@ type (
 		OrderID          string `json:"order_id" valid:"required,emoji,length(20|30)"`
 		ShipperID        string `json:"shipper_id" valid:"required,emoji,length(20|30)"`
 		DriverID         string `json:"driver_id" valid:"required,emoji,length(20|30)"`
-		DriverReceiptID  string `json:"driver_receipt_id" valid:"driver_receipt_id,emoji,length(20|30)"`
-		ShipperReceiptID string `json:"shipper_receipt_id" valid:"shipper_receipt_id,emoji,length(20|30)"`
+		DriverReceiptID  string `json:"driver_receipt_id" valid:"required,emoji,length(20|30)"`
+		ShipperReceiptID string `json:"shipper_receipt_id" valid:"required,emoji,length(20|30)"`
 	}
 )

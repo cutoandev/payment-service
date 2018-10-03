@@ -26,7 +26,8 @@ type IBUS interface {
 	SetLocate(locate string)
 	SetToken(token string)
 
-	EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
+	CalculateBaseReceipt(ctx context.Context, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
+	CalculateExtraReceipt(ctx context.Context, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
 	CreateWallet(ctx context.Context, token modelSE.TokenInfo, info req.WalletInfo) res.Response
 	TopupWallet(ctx context.Context, token modelSE.TokenInfo, info req.TopupInfo) res.Response
 	ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, info req.ConfirmReceipt) res.Response

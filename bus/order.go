@@ -160,7 +160,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	// Call service to get Driver's receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		drRC = service.GetReceiptByID(bus.Token, info.DriverID)
+		drRC = service.GetReceiptByID(bus.Token, info.DriverReceiptID)
 	}(wg)
 	wg.Wait()
 
@@ -180,6 +180,9 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	driverReceive := RoundUp(drRC.Data.BaseFare+drRC.Data.DistanceFee+drRC.Data.RouteFee+drRC.Data.StopFee+drRC.Data.Surge+drRC.Data.WaitingFee, 2)
 	// Subtract DriverReceive for Driver from Exgo's AVAILABLE wallet
 	params := UpdateMoneyForWalletParams{
+		ShipperID:       &info.ShipperID,
+		DriverID:        &info.DriverID,
+		ReceiptID:       &info.DriverReceiptID,
 		BalanceType:     enum.AvailableBalanceType,
 		PayerWallet:     nil, // Special case when EXGO send $ to another wallet
 		PayeeWallet:     exWallet,
@@ -200,6 +203,9 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 
 	// Add DriverReceive to Driver's AVAILABLE wallet
 	params = UpdateMoneyForWalletParams{
+		ShipperID:       &info.ShipperID,
+		DriverID:        &info.DriverID,
+		ReceiptID:       &info.DriverReceiptID,
 		BalanceType:     enum.AvailableBalanceType,
 		PayerWallet:     exWallet,
 		PayeeWallet:     drWallet,
