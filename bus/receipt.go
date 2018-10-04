@@ -73,8 +73,8 @@ func (bus *BUS) CalculateExtraReceipt(ctx context.Context, token modelSE.TokenIn
 
 	return res.Data(http.StatusOK, "res_msg.payment.estimate_success", bus.Locale,
 		map[string]interface{}{
-			"driver":  structs.Map(calculatePriceForBaseReceipt(reqData, *pmInfoDriver)),
-			"shipper": structs.Map(calculatePriceForBaseReceipt(reqData, *pmInfoShipper)),
+			"driver":  structs.Map(bus.calculatePriceForExtraReceipt(reqData, *pmInfoDriver)),
+			"shipper": structs.Map(bus.calculatePriceForExtraReceipt(reqData, *pmInfoShipper)),
 		},
 	)
 }
@@ -107,7 +107,7 @@ func calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo model.Vehicle
 	}
 
 	// 4: Tip
-	moneyTips, tips := 0, []res.Tip{}
+	moneyTips, tips := 0.0, []res.Tip{}
 	for _, t := range reqData.Tips {
 		moneyTips += t.Fee
 		tips = append(tips, res.Tip{
@@ -135,7 +135,7 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo m
 			fee = 0
 		}
 		waitingFeeTotal += fee
-		rs.WaitingFees = append(rs.WaitingFees, res.ExtraWaitingFee{
+		rs.WaitingFeeList = append(rs.WaitingFeeList, res.ExtraWaitingFee{
 			ScheduleID: reqData.Schedules[n].ScheduleID,
 			Minutes:    cmMath.RoundUp(reqData.Schedules[n].WaitingMinutes, 2),
 			Fee:        fee,
@@ -147,13 +147,14 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo m
 			),
 		})
 	}
+	rs.WaitingUnitPrice = pmInfo.WaitingFee
 	rs.WaitingFeeTotal = waitingFeeTotal
 
 	// 2: VAT
 	rs.VAT = waitingFeeTotal * 10.0 / 100
 
-	// 4: Tip
-	moneyTips, tips := 0, []res.Tip{}
+	// 3: Tip
+	moneyTips, tips := 0.0, []res.Tip{}
 	for _, t := range reqData.Tips {
 		moneyTips += t.Fee
 		tips = append(tips, res.Tip{
@@ -161,6 +162,10 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo m
 			Fee:  t.Fee,
 		})
 	}
+	rs.TipsFeeTotal = moneyTips
+
+	// 4: Total
+	rs.Total = RoundUp(rs.WaitingFeeTotal+rs.VAT+rs.TipsFeeTotal, 2)
 	return
 }
 

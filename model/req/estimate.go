@@ -14,8 +14,8 @@ type (
 
 	// Tip is shipper tips
 	Tip struct {
-		Time string `json:"time" structs:"time" valid:"required,rfc3339"`
-		Fee  int    `json:"fee" structs:"fee" `
+		Time string  `json:"time" structs:"time" valid:"required,rfc3339"`
+		Fee  float64 `json:"fee" structs:"fee" `
 	}
 
 	Schedule struct {
