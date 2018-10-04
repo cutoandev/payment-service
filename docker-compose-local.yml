@@ -11,6 +11,6 @@ services:
       - env/local/payment-service-db.env
       - env/local/payment-service-token.env
     environment:
-      ORDER_SERVICE: http://192.168.0.139:4004
+      ORDER_SERVICE: http://192.168.0.182:4004
     ports:
       - "4007:3000"

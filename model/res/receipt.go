@@ -6,7 +6,8 @@ type (
 		FareBreakdown FareBreakdown `json:"fare_breakdown,omitempty" structs:"fare_breakdown,omitempty"`
 		Surge         float64       `json:"surge,omitempty" structs:"surge,omitempty"`
 		VAT           float64       `json:"vat,omitempty" structs:"vat,omitempty"`
-		Tips          []Tip         `json:"tips,omitempty" structs:"tips,omitempty"`
+		TipList       []Tip         `json:"tip_list,omitempty" structs:"tip_list,omitempty"`
+		TipFeeTotal   float64       `json:"tip_fee_total,omitempty" structs:"tip_fee_total,omitempty"`
 		Total         float64       `json:"total,omitempty" structs:"total"`
 	}
 

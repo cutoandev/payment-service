@@ -81,7 +81,7 @@ func (bus *BUS) CalculateExtraReceipt(ctx context.Context, token modelSE.TokenIn
 
 // ------- Private Funcs -------
 
-func calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo model.VehiclePaymentInfo) res.BaseReceipt {
+func calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo model.VehiclePaymentInfo) (rs res.BaseReceipt) {
 	// 1: Fare Breakdown
 	fareBreakdown := res.FareBreakdown{
 		BaseFare: pmInfo.BaseFare, // C
@@ -93,36 +93,28 @@ func calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo model.Vehicle
 		RouteFee: RoundUp(pmInfo.Velocity*(float64(reqData.ETA)/60)*pmInfo.UnitPrice-(reqData.Distance/1000)*pmInfo.UnitPrice, 2), // V x T x a  - DistanceFee
 		StopFee:  RoundUp(float64(len(reqData.Schedules)-2)*pmInfo.StopFee, 2),                                                    // (O - 2) x Đơn phí theo mỗi loại
 	}
-
+	rs.FareBreakdown = fareBreakdown
 	// 2: Surge
 	// TODO: Missing Surge
-	surge := 0.0
-	subtotal := fareBreakdown.BaseFare + fareBreakdown.Distance.Fee + fareBreakdown.RouteFee + fareBreakdown.StopFee + surge
+	rs.Surge = 0.0
+	subtotal := fareBreakdown.BaseFare + fareBreakdown.Distance.Fee + fareBreakdown.RouteFee + fareBreakdown.StopFee + rs.Surge
 
 	// 3: VAT
-	vat := 0.0
 	switch pmInfo.UserRole {
 	case cmEnum.ShipperRole.Int():
-		vat = subtotal * 0.1
+		rs.VAT = subtotal * 0.1
 	}
 
 	// 4: Tip
-	moneyTips, tips := 0.0, []res.Tip{}
 	for _, t := range reqData.Tips {
-		moneyTips += t.Fee
-		tips = append(tips, res.Tip{
+		rs.TipFeeTotal += t.Fee
+		rs.TipList = append(rs.TipList, res.Tip{
 			Time: t.Time,
 			Fee:  t.Fee,
 		})
 	}
-
-	return res.BaseReceipt{
-		FareBreakdown: fareBreakdown,
-		Surge:         RoundUp(surge, 2),
-		VAT:           RoundUp(vat, 2),
-		Tips:          tips,
-		Total:         RoundUp(subtotal+vat+float64(moneyTips), 2),
-	}
+	rs.Total = RoundUp(subtotal+rs.VAT+rs.TipFeeTotal, 2)
+	return
 }
 
 func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo model.VehiclePaymentInfo) (rs res.ExtraReceipt) {
