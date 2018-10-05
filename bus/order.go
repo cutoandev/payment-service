@@ -2,6 +2,7 @@ package bus
 
 import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
+	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
@@ -177,7 +178,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	// --- Start transaction
 	tx := bus.Repo.GetDB().MustBegin()
 
-	driverReceive := RoundUp(drRC.Data.BaseFare+
+	driverReceive := cmMath.RoundUp(drRC.Data.BaseFare+
 		drRC.Data.DistanceFee+
 		drRC.Data.RouteFee+
 		drRC.Data.StopFee+

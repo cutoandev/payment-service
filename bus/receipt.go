@@ -43,8 +43,8 @@ func (bus *BUS) CalculateBaseReceipt(ctx context.Context, token modelSE.TokenInf
 
 	return res.Data(http.StatusOK, "res_msg.payment.estimate_success", bus.Locale,
 		map[string]interface{}{
-			"driver":  structs.Map(bus.calculatePriceForBaseReceipt(reqData, *pmInfoDriver)),
-			"shipper": structs.Map(bus.calculatePriceForBaseReceipt(reqData, *pmInfoShipper)),
+			"driver":  structs.Map(bus.calculatePriceForBaseReceipt(reqData, *pmInfoDriver, cmEnum.DriverRole)),
+			"shipper": structs.Map(bus.calculatePriceForBaseReceipt(reqData, *pmInfoShipper, cmEnum.ShipperRole)),
 		},
 	)
 }
@@ -82,17 +82,17 @@ func (bus *BUS) CalculateExtraReceipt(ctx context.Context, token modelSE.TokenIn
 
 // ------- Private Funcs -------
 
-func (bus *BUS) calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo model.VehiclePaymentInfo) (rs res.BaseReceipt) {
+func (bus *BUS) calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo model.VehiclePaymentInfo, role cmEnum.UserRole) (rs res.BaseReceipt) {
 	// 1: Fare Breakdown
 	fareBreakdown := res.FareBreakdown{
 		BaseFare: pmInfo.BaseFare, // C
 		Distance: res.DistanceFee{
 			Distance:  reqData.Distance,
 			UnitPrice: pmInfo.UnitPrice,
-			Fee:       RoundUp((reqData.Distance/1000)*pmInfo.UnitPrice, 2), // S x a
+			Fee:       cmMath.RoundUp((reqData.Distance/1000.0)*pmInfo.UnitPrice, 2), // S x a
 		},
-		RouteFee: RoundUp(pmInfo.Velocity*(float64(reqData.ETA)/60)*pmInfo.UnitPrice-(reqData.Distance/1000)*pmInfo.UnitPrice, 2), // V x T x a  - DistanceFee
-		StopFee:  RoundUp(float64(len(reqData.Schedules)-2)*pmInfo.StopFee, 2),                                                    // (O - 2) x Đơn phí theo mỗi loại
+		RouteFee: cmMath.RoundUp(pmInfo.Velocity*(float64(reqData.ETA)/60)*pmInfo.UnitPrice-(reqData.Distance/1000)*pmInfo.UnitPrice, 2), // V x T x a  - DistanceFee
+		StopFee:  cmMath.RoundUp(float64(len(reqData.Schedules)-2)*pmInfo.StopFee, 2),                                                    // (O - 2) x Đơn phí theo mỗi loại
 	}
 	rs.FareBreakdown = fareBreakdown
 	// 2: Surge
@@ -115,7 +115,28 @@ func (bus *BUS) calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo mo
 			Fee:  reqData.Tips[n].Fee,
 		})
 	}
-	rs.Total = RoundUp(subtotal+rs.VAT+rs.TipFeeTotal, 2)
+	rs.Total = cmMath.RoundUp(subtotal+rs.VAT+rs.TipFeeTotal, 2)
+
+	// Only estimate for driver
+	if role == cmEnum.DriverRole {
+		rs.YouReceive = cmMath.RoundUp(fareBreakdown.BaseFare+
+			fareBreakdown.Distance.Fee+
+			fareBreakdown.RouteFee+
+			fareBreakdown.StopFee+
+			rs.Surge+
+			rs.TipFeeTotal, 2)
+		rs.TruckOwnerReceive = cmMath.RoundUp((fareBreakdown.BaseFare+
+			fareBreakdown.Distance.Fee+
+			fareBreakdown.RouteFee+
+			fareBreakdown.StopFee+
+			rs.Surge)*5.0/100, 2)
+		rs.ServiceFee = cmMath.RoundUp((fareBreakdown.BaseFare+
+			fareBreakdown.Distance.Fee+
+			fareBreakdown.RouteFee+
+			fareBreakdown.StopFee+
+			rs.Surge)*10.0/100, 2)
+		rs.ExgoReceive += rs.ServiceFee
+	}
 	return
 }
 
@@ -126,7 +147,7 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo m
 	for n := 0; n < len(reqData.Schedules); n++ {
 		fee := cmMath.RoundUp((reqData.Schedules[n].WaitingMinutes-pmInfo.MaxWaitingMinutes)*pmInfo.WaitingFee, 2)
 		if fee < 0 {
-			fee = 0
+			fee = 0.0
 		}
 		waitingFeeTotal += fee
 		rs.WaitingFeeList = append(rs.WaitingFeeList, res.ExtraWaitingFee{
@@ -159,7 +180,7 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo m
 	}
 
 	// 4: Total
-	rs.Total = RoundUp(rs.WaitingFeeTotal+rs.VAT+rs.TipFeeTotal, 2)
+	rs.Total = cmMath.RoundUp(rs.WaitingFeeTotal+rs.VAT+rs.TipFeeTotal, 2)
 	return
 }
 

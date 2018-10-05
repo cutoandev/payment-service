@@ -9,6 +9,12 @@ type (
 		TipList       []Tip         `json:"tip_list,omitempty" structs:"tip_list,omitempty"`
 		TipFeeTotal   float64       `json:"tip_fee_total,omitempty" structs:"tip_fee_total,omitempty"`
 		Total         float64       `json:"total,omitempty" structs:"total"`
+
+		// Only estimate for driver
+		YouReceive        float64 `json:"you_receive" structs:"you_receive,omitempty"`
+		TruckOwnerReceive float64 `json:"truck_owner_receive" structs:"truck_owner_receive,omitempty"`
+		ServiceFee        float64 `json:"service_fee" structs:"service_fee,omitempty"`
+		ExgoReceive       float64 `json:"exgo_receive" structs:"exgo_receive,omitempty"`
 	}
 
 	FareBreakdown struct {
