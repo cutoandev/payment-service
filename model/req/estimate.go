@@ -9,7 +9,7 @@ type (
 		Distance  float64    `json:"distance" structs:"distance" valid:"required,range(1|9000000000)"`
 		ETA       float64    `json:"eta" structs:"eta" valid:"required,range(1|9000000000)"`
 		Tips      []Tip      `json:"tips" structs:"tips"`
-		Schedules []Schedule `json:"schedules" structs:"schedules" valid:"required"`
+		Schedules []Schedule `json:"schedules" structs:"schedules"`
 	}
 
 	// Tip is shipper tips
@@ -26,7 +26,7 @@ type (
 		Latitude       float64 `json:"latitude" structs:"latitude" valid:"required,checkLatitude"`
 		CheckInStr     string  `json:"check_in" structs:"check_in" valid:"required,rfc3339"`
 		CheckOutStr    string  `json:"check_out" structs:"check_out" valid:"rfc3339"`
-		WaitingMinutes float64 `json:"waiting_minutes" structs:"waiting_minutes"`
+		WaitingMinutes float64 `json:"waiting_minutes" structs:"waiting_minutes" valid:"required"`
 		StatusStr      string  `json:"status" structs:"status" valid:"required,emoji"`
 	}
 )

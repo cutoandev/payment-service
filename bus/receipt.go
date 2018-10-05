@@ -15,6 +15,7 @@ import (
 	"payment-service/model/req"
 	"payment-service/model/res"
 	"payment-service/repository/model"
+	"strconv"
 )
 
 // CalculateBaseReceipt will return receipt fee without fee
@@ -42,8 +43,8 @@ func (bus *BUS) CalculateBaseReceipt(ctx context.Context, token modelSE.TokenInf
 
 	return res.Data(http.StatusOK, "res_msg.payment.estimate_success", bus.Locale,
 		map[string]interface{}{
-			"driver":  structs.Map(calculatePriceForBaseReceipt(reqData, *pmInfoDriver)),
-			"shipper": structs.Map(calculatePriceForBaseReceipt(reqData, *pmInfoShipper)),
+			"driver":  structs.Map(bus.calculatePriceForBaseReceipt(reqData, *pmInfoDriver)),
+			"shipper": structs.Map(bus.calculatePriceForBaseReceipt(reqData, *pmInfoShipper)),
 		},
 	)
 }
@@ -81,7 +82,7 @@ func (bus *BUS) CalculateExtraReceipt(ctx context.Context, token modelSE.TokenIn
 
 // ------- Private Funcs -------
 
-func calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo model.VehiclePaymentInfo) (rs res.BaseReceipt) {
+func (bus *BUS) calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo model.VehiclePaymentInfo) (rs res.BaseReceipt) {
 	// 1: Fare Breakdown
 	fareBreakdown := res.FareBreakdown{
 		BaseFare: pmInfo.BaseFare, // C
@@ -106,11 +107,12 @@ func calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo model.Vehicle
 	}
 
 	// 4: Tip
-	for _, t := range reqData.Tips {
-		rs.TipFeeTotal += t.Fee
+	for n := 0; n < len(reqData.Tips); n++ {
+		rs.TipFeeTotal += reqData.Tips[n].Fee
 		rs.TipList = append(rs.TipList, res.Tip{
-			Time: t.Time,
-			Fee:  t.Fee,
+			Name: string(lang.I18n().T(bus.Locale, "res_msg.tip.name")) + strconv.Itoa(n+1),
+			Time: reqData.Tips[n].Time,
+			Fee:  reqData.Tips[n].Fee,
 		})
 	}
 	rs.Total = RoundUp(subtotal+rs.VAT+rs.TipFeeTotal, 2)
@@ -131,7 +133,7 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo m
 			ScheduleID: reqData.Schedules[n].ScheduleID,
 			Minutes:    cmMath.RoundUp(reqData.Schedules[n].WaitingMinutes, 2),
 			Fee:        fee,
-			StatusStr: string(
+			StatusText: string(
 				lang.I18n().T(
 					bus.Locale,
 					fmt.Sprintf("res_msg.schedule.waiting.%s", reqData.Schedules[n].StatusStr),
@@ -139,6 +141,7 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo m
 			),
 		})
 	}
+	rs.MaxWaitingMinutes = pmInfo.MaxWaitingMinutes
 	rs.WaitingUnitPrice = pmInfo.WaitingFee
 	rs.WaitingFeeTotal = waitingFeeTotal
 
@@ -146,18 +149,17 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo m
 	rs.VAT = waitingFeeTotal * 10.0 / 100
 
 	// 3: Tip
-	moneyTips, tips := 0.0, []res.Tip{}
-	for _, t := range reqData.Tips {
-		moneyTips += t.Fee
-		tips = append(tips, res.Tip{
-			Time: t.Time,
-			Fee:  t.Fee,
+	for n := 0; n < len(reqData.Tips); n++ {
+		rs.TipFeeTotal += reqData.Tips[n].Fee
+		rs.TipList = append(rs.TipList, res.Tip{
+			Name: string(lang.I18n().T(bus.Locale, "res_msg.tip.name")) + strconv.Itoa(n+1),
+			Time: reqData.Tips[n].Time,
+			Fee:  reqData.Tips[n].Fee,
 		})
 	}
-	rs.TipsFeeTotal = moneyTips
 
 	// 4: Total
-	rs.Total = RoundUp(rs.WaitingFeeTotal+rs.VAT+rs.TipsFeeTotal, 2)
+	rs.Total = RoundUp(rs.WaitingFeeTotal+rs.VAT+rs.TipFeeTotal, 2)
 	return
 }
 

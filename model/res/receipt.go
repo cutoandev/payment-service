@@ -33,6 +33,7 @@ type (
 
 	// Tip is shipper tips
 	Tip struct {
+		Name string  `json:"name,omitempty" structs:"name,omitempty"`
 		Time string  `json:"time,omitempty" structs:"time,omitempty"`
 		Fee  float64 `json:"fee,omitempty" structs:"fee,omitempty"`
 	}
@@ -40,20 +41,21 @@ type (
 
 type (
 	ExtraReceipt struct {
-		WaitingFeeList   []ExtraWaitingFee `json:"waiting_fee_list,omitempty" structs:"waiting_fee_list,omitempty"`
-		WaitingUnitPrice float64           `json:"waiting_unit_price,omitempty" structs:"waiting_unit_price,omitempty"`
-		WaitingFeeTotal  float64           `json:"waiting_fee_total,omitempty" structs:"waiting_fee_total,omitempty"`
-		OtherFeeList     []OtherFee        `json:"other_fee_list,omitempty" structs:"other_fee_list,omitempty"`
-		OtherFeeTotal    float64           `json:"other_fee_total,omitempty" structs:"other_fee_total,omitempty"`
-		Tips             []Tip             `json:"tips,omitempty,omitempty" structs:"tips,omitempty"`
-		TipsFeeTotal     float64           `json:"tips_fee_total,omitempty" structs:"tips_fee_total,omitempty"`
-		VAT              float64           `json:"vat,omitempty,omitempty" structs:"vat,omitempty"`
-		Total            float64           `json:"total,omitempty" structs:"total,omitempty"`
+		WaitingFeeList    []ExtraWaitingFee `json:"waiting_fee_list,omitempty" structs:"waiting_fee_list,omitempty"`
+		MaxWaitingMinutes float64           `json:"max_waiting_minutes,omitempty" structs:"max_waiting_minutes,omitempty"`
+		WaitingUnitPrice  float64           `json:"waiting_unit_price,omitempty" structs:"waiting_unit_price,omitempty"`
+		WaitingFeeTotal   float64           `json:"waiting_fee_total,omitempty" structs:"waiting_fee_total,omitempty"`
+		OtherFeeList      []OtherFee        `json:"other_fee_list,omitempty" structs:"other_fee_list,omitempty"`
+		OtherFeeTotal     float64           `json:"other_fee_total,omitempty" structs:"other_fee_total,omitempty"`
+		TipList           []Tip             `json:"tip_list,omitempty,omitempty" structs:"tip_list,omitempty"`
+		TipFeeTotal       float64           `json:"tip_fee_total,omitempty" structs:"tip_fee_total,omitempty"`
+		VAT               float64           `json:"vat,omitempty,omitempty" structs:"vat,omitempty"`
+		Total             float64           `json:"total,omitempty" structs:"total,omitempty"`
 	}
 
 	ExtraWaitingFee struct {
 		ScheduleID string  `json:"schedule_id" structs:"schedule_id"`
-		StatusStr  string  `json:"status" structs:"status"`
+		StatusText string  `json:"status" structs:"status"`
 		Minutes    float64 `json:"minutes" structs:"minutes"`
 		Fee        float64 `json:"fee" structs:"fee"`
 	}

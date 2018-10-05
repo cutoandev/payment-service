@@ -48,10 +48,12 @@ vn:
       create_fail: 'Tạo giao dịch thất bại'
     schedule:
       waiting:
-        GetEmptyCont: 'Chờ lấy cont rỗng'
-        ReturnEmptyCont: 'Chờ trả cont rỗng'
-        GetGoodsCont: 'Chờ lấy cont hàng'
-        LandGoodsCont: 'Chờ hạ cont hàng'
-        LoadGoods: 'Chờ đóng hàng'
-        LandGoods: 'Chờ xuống hàng'
-        ReleaseTrailer: 'Chờ cắt rơ mooc'
+        GetEmptyCont: 'Phí chờ Lấy cont rỗng'
+        ReturnEmptyCont: 'Phí chờ Trả cont rỗng'
+        GetGoodsCont: 'Phí chờ Lấy cont hàng'
+        LandGoodsCont: 'Phí chờ Hạ cont hàng'
+        LoadGoods: 'Phí chờ Đóng hàng'
+        LandGoods: 'Phí chờ Xuống hàng'
+        ReleaseTrailer: 'Phí chờ Cắt rơ mooc'
+    tip:
+      name: 'Tiền boa '

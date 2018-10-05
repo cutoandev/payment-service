@@ -70,6 +70,12 @@ func (h *PaymentHandler) CalculateBaseReceipt(c echo.Context) error {
 			Message: errVal.Error(),
 		})
 	}
+	if len(estimateReq.Schedules) < 2 {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(locale, "res_msg.missing_info")),
+		})
+	}
 
 	ctx := c.Request().Context()
 	if ctx == nil {
@@ -110,6 +116,12 @@ func (h *PaymentHandler) CalculateExtraReceipt(c echo.Context) error {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
 			Message: errVal.Error(),
+		})
+	}
+	if len(estimateReq.Schedules) < 2 {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(locale, "res_msg.missing_info")),
 		})
 	}
 
