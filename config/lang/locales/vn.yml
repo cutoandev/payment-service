@@ -28,9 +28,11 @@ vn:
       change_balance_fail: 'Cập nhật tiền trong ví thất bại'
     transaction:
       available_balance:
+        temp_subtract_from_exgo_description: 'Trừ tiền phí đơn hàng vào sổ khả dụng của EXGO. Mã đơn hàng: {{.order_id}}'
         subtract_bookingfee_from_exgo_description: 'Trừ tiền phí đơn hàng vào sổ khả dụng của EXGO. Mã đơn hàng: {{.order_id}}'
         subtract_total_from_shipper_description: 'Trừ tổng tiền của đơn hàng vào tài khoản khả dụng của chủ hàng. Mã đơn hàng: {{.order_id}}'
         add_total_to_exgo_description: 'Thêm tổng tiền của đơn hàng vào tài khoản khả dụng của EXGO. Mã đơn hàng: {{.order_id}}'
+        add_total_to_driver_description: 'Thêm tổng tiền của đơn hàng vào tài khoản khả dụng của tài xế. Mã đơn hàng: {{.order_id}}'
       ledger_balance:
         add_profits_to_exgo_description: 'Chuyển tiền lời vào tài khoản chính của EXGO. Mã đơn hàng: {{.order_id}}'
       both_balance:

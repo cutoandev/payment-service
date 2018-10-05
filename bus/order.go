@@ -177,7 +177,13 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	// --- Start transaction
 	tx := bus.Repo.GetDB().MustBegin()
 
-	driverReceive := RoundUp(drRC.Data.BaseFare+drRC.Data.DistanceFee+drRC.Data.RouteFee+drRC.Data.StopFee+drRC.Data.Surge+drRC.Data.WaitingFee, 2)
+	driverReceive := RoundUp(drRC.Data.BaseFare+
+		drRC.Data.DistanceFee+
+		drRC.Data.RouteFee+
+		drRC.Data.StopFee+
+		drRC.Data.Surge+
+		drRC.Data.WaitingFee+
+		drRC.Data.TipFeeTotal, 2)
 	// Subtract DriverReceive for Driver from Exgo's AVAILABLE wallet
 	params := UpdateMoneyForWalletParams{
 		ShipperID:       &info.ShipperID,
@@ -190,7 +196,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,
-			"res_msg.transaction.available_balance.subtract_bookingfee_from_exgo_description",
+			"res_msg.transaction.available_balance.temp_subtract_from_exgo_description",
 			map[string]interface{}{
 				"order_id": info.OrderID,
 			}),
@@ -213,7 +219,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
 		Description: string(lang.I18n().T(
 			bus.Locale,
-			"res_msg.transaction.both_balance.add_bookingfee_from_exgo_description",
+			"res_msg.transaction.available_balance.add_total_to_driver_description",
 			map[string]interface{}{
 				"order_id": info.OrderID,
 			}),

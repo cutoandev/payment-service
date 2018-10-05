@@ -12,6 +12,7 @@ type (
 			RouteFee    float64 `json:"route_fee"`
 			StopFee     float64 `json:"stop_fee"`
 			Surge       float64 `json:"surge"`
+			TipFeeTotal float64 `json:"tip_fee_total"`
 			WaitingFee  float64 `json:"waiting_fee"`
 			Total       float64 `json:"total"`
 		} `json:"data,omitempty"`
