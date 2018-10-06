@@ -29,6 +29,7 @@ type (
 		TransactionType int
 		Description     string
 		Documents       []string
+		RequestInfo     string
 	}
 )
 
@@ -63,6 +64,7 @@ func (bus *BUS) CreateWallet(ctx context.Context, token modelSE.TokenInfo, info 
 func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info req.TopupInfo) res.Response {
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
+	tokenStr := ParseTokenToStr(token)
 
 	// Init payer's wallet info. Here is CS
 	payerWallet := &model.Wallet{
@@ -85,6 +87,7 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 		PayeeWallet:     payeeWallet,
 		ChangeValue:     info.Money,
 		TransactionType: enum.TopupTransactionStatus.Int(),
+		RequestInfo:     tokenStr,
 		Description:     info.Description,
 	}
 	errRs = bus.updateMoneyInWallet(ctx, tx, params)
@@ -165,6 +168,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		Payer:            string(payerInfo),
 		Payee:            string(payeeInfo),
 		Documents:        info.Documents,
+		RequestInfo:      info.RequestInfo,
 	}
 
 	switch info.BalanceType {

@@ -14,7 +14,8 @@ CREATE TABLE transaction_history
     transaction_type INT NOT NULL DEFAULT 0, -- use enum
     description TEXT NOT NULL,
     payer JSONB NOT NULL,
-    payee jSONB NOT NULL,
+    payee JSONB NOT NULL,
+    request_info JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT "fk_transaction_history_wallet_id"

@@ -21,6 +21,7 @@ import (
 func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, info req.ConfirmReceipt) res.Response {
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
+	tokenStr := ParseTokenToStr(token)
 
 	// CheckOwner
 	if token.IsShipper() && token.UserID != info.ShipperID {
@@ -84,6 +85,7 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 		PayeeWallet:     shWallet,
 		ChangeValue:     -rc.Data.Total,
 		TransactionType: enum.ConfirmReceiptTransactionStatus.Int(),
+		RequestInfo:     tokenStr,
 		Description: string(lang.I18n().T(
 			bus.Locale,
 			"res_msg.transaction.available_balance.subtract_total_from_shipper_description",
@@ -105,6 +107,7 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 		PayeeWallet:     exWallet,
 		ChangeValue:     rc.Data.Total,
 		TransactionType: enum.ConfirmReceiptTransactionStatus.Int(),
+		RequestInfo:     tokenStr,
 		Description: string(lang.I18n().T(
 			bus.Locale,
 			"res_msg.transaction.available_balance.add_total_to_exgo_description",
@@ -132,6 +135,7 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info req.CompleteOrder) res.Response {
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
+	tokenStr := ParseTokenToStr(token)
 
 	// CheckOwner
 	if token.IsDriver() && token.UserID != info.DriverID {
@@ -198,6 +202,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		PayeeWallet:     exWallet,
 		ChangeValue:     -driverReceive,
 		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
+		RequestInfo:     tokenStr,
 		Description: string(lang.I18n().T(
 			bus.Locale,
 			"res_msg.transaction.available_balance.temp_subtract_from_exgo_description",
@@ -222,6 +227,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		PayeeWallet:     drWallet,
 		ChangeValue:     driverReceive,
 		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
+		RequestInfo:     tokenStr,
 		Description: string(lang.I18n().T(
 			bus.Locale,
 			"res_msg.transaction.available_balance.add_total_to_driver_description",

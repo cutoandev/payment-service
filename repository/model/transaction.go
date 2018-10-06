@@ -20,6 +20,7 @@ type (
 		Description      string     `db:"description" structs:"description"`
 		Payer            string     `db:"payer" structs:"payer"`
 		Payee            string     `db:"payee" structs:"payee"`
+		RequestInfo      string     `db:"request_info" structs:"request_info"`
 		Documents        []string   `db:"documents" structs:"documents"`
 		CreatedAt        *time.Time `db:"created_at" structs:"created_at"`
 	}

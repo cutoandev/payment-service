@@ -5,6 +5,7 @@ import (
 	"bitbucket.org/exgo-microservices/exgo-security/auth"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
+	"encoding/json"
 	"payment-service/model/req"
 	"payment-service/model/res"
 	"payment-service/repository"
@@ -55,4 +56,9 @@ func (bus *BUS) SetLocate(locate string) {
 // SetToken set locate from request
 func (bus *BUS) SetToken(token string) {
 	bus.Token = token
+}
+
+func ParseTokenToStr(token modelSE.TokenInfo) string {
+	info, _ := json.Marshal(map[string]interface{}{"info": token})
+	return string(info)
 }
