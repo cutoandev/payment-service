@@ -46,7 +46,7 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 	// Get EXGO's wallet to validate
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		exWallet, errExWallet = bus.getWallet(ctx, EXGO_WALLET_ID, cmEnum.AdminRole)
+		exWallet, errExWallet = bus.getWallet(ctx, ExgoWalletID, cmEnum.AdminRole)
 	}(wg)
 
 	// Call service to get receipt
@@ -77,9 +77,10 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 	// Subtract Total price from Shipper's AVAILABLE wallet
 	params := UpdateMoneyForWalletParams{
 		ShipperID:       &info.ShipperID,
+		OrderID:         &info.OrderID,
 		ReceiptID:       &info.ReceiptID,
 		BalanceType:     enum.AvailableBalanceType,
-		PayerWallet:     nil,
+		PayerWallet:     &SysWallet,
 		PayeeWallet:     shWallet,
 		ChangeValue:     -rc.Data.Total,
 		TransactionType: enum.ConfirmReceiptTransactionStatus.Int(),
@@ -98,6 +99,7 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 
 	// Add Total price to Exgo's AVAILABLE wallet
 	params = UpdateMoneyForWalletParams{
+		OrderID:         &info.OrderID,
 		BalanceType:     enum.AvailableBalanceType,
 		PayerWallet:     shWallet,
 		PayeeWallet:     exWallet,
@@ -155,7 +157,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	// Get EXGO's wallet to validate
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		exWallet, errExWallet = bus.getWallet(ctx, EXGO_WALLET_ID, cmEnum.AdminRole)
+		exWallet, errExWallet = bus.getWallet(ctx, ExgoWalletID, cmEnum.AdminRole)
 	}(wg)
 
 	// Call service to get Driver's receipt
@@ -189,9 +191,10 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	params := UpdateMoneyForWalletParams{
 		ShipperID:       &info.ShipperID,
 		DriverID:        &info.DriverID,
+		OrderID:         &info.OrderID,
 		ReceiptID:       &info.DriverReceiptID,
 		BalanceType:     enum.AvailableBalanceType,
-		PayerWallet:     nil, // Special case when EXGO send $ to another wallet
+		PayerWallet:     &SysWallet, // Special case when EXGO send $ to another wallet
 		PayeeWallet:     exWallet,
 		ChangeValue:     -driverReceive,
 		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
@@ -212,6 +215,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	params = UpdateMoneyForWalletParams{
 		ShipperID:       &info.ShipperID,
 		DriverID:        &info.DriverID,
+		OrderID:         &info.OrderID,
 		ReceiptID:       &info.DriverReceiptID,
 		BalanceType:     enum.AvailableBalanceType,
 		PayerWallet:     exWallet,

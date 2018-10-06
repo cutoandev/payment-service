@@ -6,6 +6,7 @@ CREATE TABLE transaction_history
     wallet_id TEXT NOT NULL,
     shipper_id TEXT NULL,
     driver_id TEXT NULL,
+    order_id TEXT NULL,
     receipt_id TEXT NULL,
     available_balance numeric(17,2) NOT NULL,
     ledger_balance numeric(17,2) DEFAULT 0 NOT NULL,

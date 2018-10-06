@@ -12,10 +12,12 @@ import (
 // CreateTransactionHistory will create new transaction
 func (pg *pgRepo) CreateTransactionHistory(ctx context.Context, tx *sqlx.Tx, tr model.TransactionHistory) bool {
 	q :=
-		`INSERT INTO transaction_history
-			(id, wallet_id, shipper_id, driver_id, receipt_id, available_balance, ledger_balance, change_value, transaction_type, description, payer, payee)
-		VALUES
-			(:id, :wallet_id, :shipper_id, :driver_id, :receipt_id, :available_balance, :ledger_balance, :change_value, :transaction_type, :description, :payer, :payee)`
+		`INSERT INTO transaction_history(
+			id, wallet_id, shipper_id, driver_id, order_id, receipt_id, 
+			available_balance, ledger_balance, change_value, transaction_type, description, payer, payee)
+		VALUES(
+			:id, :wallet_id, :shipper_id, :driver_id, :order_id, :receipt_id, 
+			:available_balance, :ledger_balance, :change_value, :transaction_type, :description, :payer, :payee)`
 	log.Args("Create transaction", tr)
 
 	var rs sql.Result

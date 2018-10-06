@@ -1,16 +1,24 @@
 package bus
 
 import (
+	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"bitbucket.org/exgo-microservices/exgo-security/auth"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
 	"payment-service/model/req"
 	"payment-service/model/res"
 	"payment-service/repository"
+	"payment-service/repository/model"
 	"time"
 )
 
-const EXGO_WALLET_ID = "exgo"
+const ExgoWalletID = "exgo"
+
+var SysWallet = model.Wallet{
+	ID:       "system",
+	UserID:   "system",
+	UserRole: cmEnum.AdminRole.Int(),
+}
 
 // BUS uses for BUS
 type BUS struct {

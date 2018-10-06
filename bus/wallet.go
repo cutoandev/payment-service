@@ -23,6 +23,7 @@ type (
 		PayeeWallet     *model.Wallet
 		ShipperID       *string
 		DriverID        *string
+		OrderID         *string
 		ReceiptID       *string
 		ChangeValue     float64
 		TransactionType int
