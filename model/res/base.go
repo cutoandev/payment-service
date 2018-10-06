@@ -18,7 +18,7 @@ func Message(httpCode int, path string, locale string) Response {
 }
 
 // Data return Response model with Data
-func Data(httpCode int, path string, data map[string]interface{}, locale string) Response {
+func Data(httpCode int, path string, locale string, data map[string]interface{}) Response {
 	return Response{
 		Status:  httpCode,
 		Message: string(lang.I18n().T(locale, path)),
