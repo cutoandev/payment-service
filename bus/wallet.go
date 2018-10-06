@@ -155,6 +155,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		WalletID:         info.PayeeWallet.ID,
 		ShipperID:        info.ShipperID,
 		DriverID:         info.DriverID,
+		OrderID:          info.OrderID,
 		ReceiptID:        info.ReceiptID,
 		AvailableBalance: info.PayeeWallet.AvailableBalance,
 		LedgerBalance:    info.PayeeWallet.LedgerBalance,
