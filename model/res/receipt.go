@@ -1,14 +1,20 @@
 package res
 
 type (
-	Receipt struct {
-		ReceiptID     string        `json:"receipt_id" structs:"receipt_id"`
+	BaseReceipt struct {
+		ReceiptID     string        `json:"receipt_id,omitempty" structs:"receipt_id,omitempty"`
 		FareBreakdown FareBreakdown `json:"fare_breakdown,omitempty" structs:"fare_breakdown,omitempty"`
-		ServiceFee    ServiceFee    `json:"service_fee,omitempty" structs:"service_fee,omitempty"`
-		SubTotal      float64       `json:"sub_total,omitempty" structs:"sub_total,omitempty"`
+		Surge         float64       `json:"surge,omitempty" structs:"surge,omitempty"`
 		VAT           float64       `json:"vat,omitempty" structs:"vat,omitempty"`
-		Tips          []Tip         `json:"tips,omitempty" structs:"tips,omitempty"`
+		TipList       []Tip         `json:"tip_list,omitempty" structs:"tip_list,omitempty"`
+		TipFeeTotal   float64       `json:"tip_fee_total,omitempty" structs:"tip_fee_total,omitempty"`
 		Total         float64       `json:"total,omitempty" structs:"total"`
+
+		// Only estimate for driver
+		YouReceive        float64 `json:"you_receive" structs:"you_receive,omitempty"`
+		TruckOwnerReceive float64 `json:"truck_owner_receive" structs:"truck_owner_receive,omitempty"`
+		ServiceFee        float64 `json:"service_fee" structs:"service_fee,omitempty"`
+		ExgoReceive       float64 `json:"exgo_receive" structs:"exgo_receive,omitempty"`
 	}
 
 	FareBreakdown struct {
@@ -16,7 +22,6 @@ type (
 		Distance DistanceFee `json:"distance,omitempty" structs:"distance,omitempty"`
 		RouteFee float64     `json:"route_fee,omitempty" structs:"route_fee,omitempty"`
 		StopFee  float64     `json:"stop_fee,omitempty" structs:"stop_fee,omitempty"`
-		Surge    float64     `json:"surge,omitempty" structs:"surge,omitempty"`
 		Waiting  WaitingFee  `json:"waiting,omitempty" structs:"waiting,omitempty"`
 	}
 
@@ -32,15 +37,37 @@ type (
 		Fee       float64 `json:"fee,omitempty" structs:"fee,omitempty"`
 	}
 
-	ServiceFee struct {
-		TruckOwerFee float64 `json:"truck_ower_fee,omitempty" structs:"truck_ower_fee,omitempty"`
-		BookingFee   float64 `json:"booking_fee,omitempty" structs:"booking_fee,omitempty"`
-		Promotion    float64 `json:"promotion,omitempty" structs:"promotion,omitempty"`
-	}
-
 	// Tip is shipper tips
 	Tip struct {
-		Time string `json:"time,omitempty" structs:"time,omitempty"`
-		Fee  int    `json:"fee,omitempty" structs:"fee,omitempty"`
+		Name string  `json:"name,omitempty" structs:"name,omitempty"`
+		Time string  `json:"time,omitempty" structs:"time,omitempty"`
+		Fee  float64 `json:"fee,omitempty" structs:"fee,omitempty"`
+	}
+)
+
+type (
+	ExtraReceipt struct {
+		WaitingFeeList    []ExtraWaitingFee `json:"waiting_fee_list,omitempty" structs:"waiting_fee_list,omitempty"`
+		MaxWaitingMinutes float64           `json:"max_waiting_minutes,omitempty" structs:"max_waiting_minutes,omitempty"`
+		WaitingUnitPrice  float64           `json:"waiting_unit_price,omitempty" structs:"waiting_unit_price,omitempty"`
+		WaitingFeeTotal   float64           `json:"waiting_fee_total,omitempty" structs:"waiting_fee_total,omitempty"`
+		OtherFeeList      []OtherFee        `json:"other_fee_list,omitempty" structs:"other_fee_list,omitempty"`
+		OtherFeeTotal     float64           `json:"other_fee_total,omitempty" structs:"other_fee_total,omitempty"`
+		TipList           []Tip             `json:"tip_list,omitempty,omitempty" structs:"tip_list,omitempty"`
+		TipFeeTotal       float64           `json:"tip_fee_total,omitempty" structs:"tip_fee_total,omitempty"`
+		VAT               float64           `json:"vat,omitempty,omitempty" structs:"vat,omitempty"`
+		Total             float64           `json:"total,omitempty" structs:"total,omitempty"`
+	}
+
+	ExtraWaitingFee struct {
+		ScheduleID string  `json:"schedule_id" structs:"schedule_id"`
+		StatusText string  `json:"status" structs:"status"`
+		Minutes    float64 `json:"minutes" structs:"minutes"`
+		Fee        float64 `json:"fee" structs:"fee"`
+	}
+
+	OtherFee struct {
+		Name string `json:"name" structs:"name"`
+		Fee  string `json:"fee" structs:"fee"`
 	}
 )

@@ -23,11 +23,13 @@ type (
 		PayeeWallet     *model.Wallet
 		ShipperID       *string
 		DriverID        *string
+		OrderID         *string
 		ReceiptID       *string
 		ChangeValue     float64
 		TransactionType int
 		Description     string
 		Documents       []string
+		RequestInfo     string
 	}
 )
 
@@ -62,15 +64,16 @@ func (bus *BUS) CreateWallet(ctx context.Context, token modelSE.TokenInfo, info 
 func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info req.TopupInfo) res.Response {
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
+	tokenStr := ParseTokenToStr(token)
 
 	// Init payer's wallet info. Here is CS
 	payerWallet := &model.Wallet{
 		UserID:   info.UserID,
-		UserRole: info.UserRole,
+		UserRole: cmEnum.GetUserRoleEnum(info.UserRole).Int(),
 	}
 
 	// Get exist payee wallet to validate
-	payeeWallet, errRs := bus.getWallet(ctx, info.UserID, cmEnum.GetUserRoleEnumByInt(info.UserRole))
+	payeeWallet, errRs := bus.getWallet(ctx, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole))
 	if errRs != nil {
 		return *errRs
 	}
@@ -84,6 +87,7 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 		PayeeWallet:     payeeWallet,
 		ChangeValue:     info.Money,
 		TransactionType: enum.TopupTransactionStatus.Int(),
+		RequestInfo:     tokenStr,
 		Description:     info.Description,
 	}
 	errRs = bus.updateMoneyInWallet(ctx, tx, params)
@@ -154,6 +158,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		WalletID:         info.PayeeWallet.ID,
 		ShipperID:        info.ShipperID,
 		DriverID:         info.DriverID,
+		OrderID:          info.OrderID,
 		ReceiptID:        info.ReceiptID,
 		AvailableBalance: info.PayeeWallet.AvailableBalance,
 		LedgerBalance:    info.PayeeWallet.LedgerBalance,
@@ -163,6 +168,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		Payer:            string(payerInfo),
 		Payee:            string(payeeInfo),
 		Documents:        info.Documents,
+		RequestInfo:      info.RequestInfo,
 	}
 
 	switch info.BalanceType {

@@ -6,6 +6,7 @@ vn:
 
     payment:
       estimate_fail: 'Tính toán giá đơn hàng thất bại'
+      calculate_extra_fee_fail: 'Tính giá cuối để hoàn thành đơn hàng thất bại'
       estimate_success: 'Tính toán giá đơn hàng thành công'
       not_found_vehicle_payment_info: 'Không tìm thấy thông tin cần thiết cho loại xe này'
       already_estimated: 'Đơn hàng này đã được ước tính chi phí và đã được chấp nhận bởi chủ hàng nên không thể ước tính chi phí lại'
@@ -27,9 +28,11 @@ vn:
       change_balance_fail: 'Cập nhật tiền trong ví thất bại'
     transaction:
       available_balance:
+        temp_subtract_from_exgo_description: 'Trừ tiền phí đơn hàng vào sổ khả dụng của EXGO. Mã đơn hàng: {{.order_id}}'
         subtract_bookingfee_from_exgo_description: 'Trừ tiền phí đơn hàng vào sổ khả dụng của EXGO. Mã đơn hàng: {{.order_id}}'
         subtract_total_from_shipper_description: 'Trừ tổng tiền của đơn hàng vào tài khoản khả dụng của chủ hàng. Mã đơn hàng: {{.order_id}}'
         add_total_to_exgo_description: 'Thêm tổng tiền của đơn hàng vào tài khoản khả dụng của EXGO. Mã đơn hàng: {{.order_id}}'
+        add_total_to_driver_description: 'Thêm tổng tiền của đơn hàng vào tài khoản khả dụng của tài xế. Mã đơn hàng: {{.order_id}}'
       ledger_balance:
         add_profits_to_exgo_description: 'Chuyển tiền lời vào tài khoản chính của EXGO. Mã đơn hàng: {{.order_id}}'
       both_balance:
@@ -41,5 +44,16 @@ vn:
       confirm_order_description: 'EXGO tạm giữ tiền cho đơn hàng {{.order_id}}'
       shipper_available_balance_not_enough: 'Tiền khả dụng trong tài khoản của chủ hàng không đủ'
       already_confirm_receipt: 'Đã xác nhận hóa đơn này'
-      already_complete_order: 'Đã hoàn thành thanh toán cho đơn hàng này'
+      already_complete_order_for_driver_wallet: 'Hóa đơn này đã chuyển tiền cho tài xế vì đơn hàng đã hoàn thành'
       create_fail: 'Tạo giao dịch thất bại'
+    schedule:
+      waiting:
+        GetEmptyCont: 'Phí chờ Lấy cont rỗng'
+        ReturnEmptyCont: 'Phí chờ Trả cont rỗng'
+        GetGoodsCont: 'Phí chờ Lấy cont hàng'
+        LandGoodsCont: 'Phí chờ Hạ cont hàng'
+        LoadGoods: 'Phí chờ Đóng hàng'
+        LandGoods: 'Phí chờ Xuống hàng'
+        ReleaseTrailer: 'Phí chờ Cắt rơ mooc'
+    tip:
+      name: 'Tiền boa '

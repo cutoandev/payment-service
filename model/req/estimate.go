@@ -9,22 +9,24 @@ type (
 		Distance  float64    `json:"distance" structs:"distance" valid:"required,range(1|9000000000)"`
 		ETA       float64    `json:"eta" structs:"eta" valid:"required,range(1|9000000000)"`
 		Tips      []Tip      `json:"tips" structs:"tips"`
-		Schedules []Schedule `json:"schedules" structs:"schedules" valid:"required"`
+		Schedules []Schedule `json:"schedules" structs:"schedules"`
 	}
 
 	// Tip is shipper tips
 	Tip struct {
-		Time string `json:"time" structs:"time" valid:"required,rfc3339"`
-		Fee  int    `json:"fee" structs:"fee" `
+		Time string  `json:"time" structs:"time" valid:"required,rfc3339"`
+		Fee  float64 `json:"fee" structs:"fee" valid:"required,range(10000|10000000)"`
 	}
 
 	Schedule struct {
-		Address     string  `json:"address" structs:"address" valid:"required,length(0|255),emoji"`
-		PlaceID     string  `json:"place_id" structs:"place_id" valid:"required,length(0|255),emoji"`
-		Longitude   float64 `json:"longitude" structs:"longitude" valid:"required,checkLongitude"`
-		Latitude    float64 `json:"latitude" structs:"latitude" valid:"required,checkLatitude"`
-		CheckInStr  string  `json:"check_in" structs:"check_in" valid:"required,rfc3339"`
-		CheckOutStr string  `json:"check_out" structs:"check_out" valid:"rfc3339"`
-		StatusStr   string  `json:"status" structs:"status" valid:"required,emoji"`
+		ScheduleID     string  `json:"schedule_id" structs:"schedule_id" valid:"required,length(0|255),emoji"`
+		Address        string  `json:"address" structs:"address" valid:"required,length(0|255),emoji"`
+		PlaceID        string  `json:"place_id" structs:"place_id" valid:"required,length(0|255),emoji"`
+		Longitude      float64 `json:"longitude" structs:"longitude" valid:"required,checkLongitude"`
+		Latitude       float64 `json:"latitude" structs:"latitude" valid:"required,checkLatitude"`
+		CheckInStr     string  `json:"check_in" structs:"check_in" valid:"required,rfc3339"`
+		CheckOutStr    string  `json:"check_out" structs:"check_out" valid:"rfc3339"`
+		WaitingMinutes float64 `json:"waiting_minutes" structs:"waiting_minutes" valid:"required"`
+		StatusStr      string  `json:"status" structs:"status" valid:"required,emoji"`
 	}
 )

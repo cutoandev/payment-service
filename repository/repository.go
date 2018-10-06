@@ -1,6 +1,7 @@
 package repository
 
 import (
+	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"context"
 	"github.com/jmoiron/sqlx"
 	"payment-service/model/enum"
@@ -10,7 +11,7 @@ import (
 // IRepo defines interface funcs for order repository
 type IRepo interface {
 	GetDB() *sqlx.DB
-	GetVehiclePaymentInfoByID(ctx context.Context, id string) (info *model.VehiclePaymentInfo, getErr bool)
+	GetVehiclePaymentInfoByRole(ctx context.Context, vhType string, role cmEnum.UserRole) (info *model.VehiclePaymentInfo, getErr bool)
 	GetWalletByUserID(ctx context.Context, userID string, userRole int) (info *model.Wallet, getErr bool)
 	GetTranHistoryByReceiptIDAndTranType(ctx context.Context, odID string, exType enum.TransactionStatus) (rs *model.TransactionHistory, getErr bool)
 

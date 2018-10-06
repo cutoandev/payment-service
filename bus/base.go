@@ -1,16 +1,25 @@
 package bus
 
 import (
+	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"bitbucket.org/exgo-microservices/exgo-security/auth"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
+	"encoding/json"
 	"payment-service/model/req"
 	"payment-service/model/res"
 	"payment-service/repository"
+	"payment-service/repository/model"
 	"time"
 )
 
-const EXGO_WALLET_ID = "exgo"
+const ExgoWalletID = "exgo"
+
+var SysWallet = model.Wallet{
+	ID:       "system",
+	UserID:   "system",
+	UserRole: cmEnum.AdminRole.Int(),
+}
 
 // BUS uses for BUS
 type BUS struct {
@@ -26,7 +35,8 @@ type IBUS interface {
 	SetLocate(locate string)
 	SetToken(token string)
 
-	EstimateOrderPrice(ctx context.Context, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
+	CalculateBaseReceipt(ctx context.Context, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
+	CalculateExtraReceipt(ctx context.Context, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
 	CreateWallet(ctx context.Context, token modelSE.TokenInfo, info req.WalletInfo) res.Response
 	TopupWallet(ctx context.Context, token modelSE.TokenInfo, info req.TopupInfo) res.Response
 	ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, info req.ConfirmReceipt) res.Response
@@ -46,4 +56,9 @@ func (bus *BUS) SetLocate(locate string) {
 // SetToken set locate from request
 func (bus *BUS) SetToken(token string) {
 	bus.Token = token
+}
+
+func ParseTokenToStr(token modelSE.TokenInfo) string {
+	info, _ := json.Marshal(map[string]interface{}{"info": token})
+	return string(info)
 }

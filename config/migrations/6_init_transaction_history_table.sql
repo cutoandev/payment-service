@@ -6,6 +6,7 @@ CREATE TABLE transaction_history
     wallet_id TEXT NOT NULL,
     shipper_id TEXT NULL,
     driver_id TEXT NULL,
+    order_id TEXT NULL,
     receipt_id TEXT NULL,
     available_balance numeric(17,2) NOT NULL,
     ledger_balance numeric(17,2) DEFAULT 0 NOT NULL,
@@ -13,7 +14,8 @@ CREATE TABLE transaction_history
     transaction_type INT NOT NULL DEFAULT 0, -- use enum
     description TEXT NOT NULL,
     payer JSONB NOT NULL,
-    payee jSONB NOT NULL,
+    payee JSONB NOT NULL,
+    request_info JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT "fk_transaction_history_wallet_id"
