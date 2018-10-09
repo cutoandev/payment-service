@@ -39,7 +39,6 @@ type (
 
 	// Tip is shipper tips
 	Tip struct {
-		Name string  `json:"name,omitempty" structs:"name,omitempty"`
 		Time string  `json:"time,omitempty" structs:"time,omitempty"`
 		Fee  float64 `json:"fee,omitempty" structs:"fee,omitempty"`
 	}

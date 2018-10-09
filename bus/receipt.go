@@ -15,7 +15,6 @@ import (
 	"payment-service/model/req"
 	"payment-service/model/res"
 	"payment-service/repository/model"
-	"strconv"
 )
 
 // CalculateBaseReceipt will return receipt fee without fee
@@ -110,7 +109,6 @@ func (bus *BUS) calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo mo
 	for n := 0; n < len(reqData.Tips); n++ {
 		rs.TipFeeTotal += reqData.Tips[n].Fee
 		rs.TipList = append(rs.TipList, res.Tip{
-			Name: string(lang.I18n().T(bus.Locale, "res_msg.tip.name")) + strconv.Itoa(n+1),
 			Time: reqData.Tips[n].Time,
 			Fee:  reqData.Tips[n].Fee,
 		})
@@ -173,7 +171,6 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo m
 	for n := 0; n < len(reqData.Tips); n++ {
 		rs.TipFeeTotal += reqData.Tips[n].Fee
 		rs.TipList = append(rs.TipList, res.Tip{
-			Name: string(lang.I18n().T(bus.Locale, "res_msg.tip.name")) + strconv.Itoa(n+1),
 			Time: reqData.Tips[n].Time,
 			Fee:  reqData.Tips[n].Fee,
 		})
