@@ -14,6 +14,8 @@ const (
 	ConfirmReceiptTransactionStatus TransactionStatus = 2
 	// CompleteOrderTransactionStatus uses when complete order
 	CompleteOrderTransactionStatus TransactionStatus = 3
+	// BadDebtTransactionStatus nợ xấu
+	BadDebtTransactionStatus TransactionStatus = 4
 )
 
 func (s TransactionStatus) String() string {
