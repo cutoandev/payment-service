@@ -14,8 +14,11 @@ type (
 			Surge             float64                  `json:"surge"`
 			TipFeeTotal       float64                  `json:"tip_fee_total"`
 			Total             float64                  `json:"total"`
-			ExTipFeeTotal     []TipReceipt             `json:"ex_tip_fee_total"`
-			ExWaitingFeeTotal []WaitingFeeExtraReceipt `json:"ex_waiting_fee_total"`
+			ExTipFees         []TipReceipt             `json:"ex_tip_fees"`
+			ExTipFeeTotal     float64                  `json:"ex_tip_fee_total"`
+			ExWaitingFees     []WaitingFeeExtraReceipt `json:"ex_waiting_fees"`
+			ExWaitingFeeTotal float64                  `json:"ex_waiting_fee_total"`
+			ExOtherFees       float64                  `json:"ex_other_fees"`
 			ExOtherFeeTotal   float64                  `json:"ex_other_fee_total"`
 		} `json:"data,omitempty"`
 	}
@@ -32,3 +35,17 @@ type (
 		Fee        float64 `json:"fee" structs:"fee"`
 	}
 )
+
+func (rc Receipt) ExTipFeeTotal() (total float64) {
+	for _, t := range rc.Data.ExTipFees {
+		total += t.Fee
+	}
+	return
+}
+
+func (rc Receipt) ExWaitingFeeTotal() (total float64) {
+	for _, t := range rc.Data.ExWaitingFees {
+		total += t.Fee
+	}
+	return
+}

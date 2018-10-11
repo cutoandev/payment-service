@@ -258,6 +258,12 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		ExgoWallet:    *exWallet,
 	}
 
+	// Calculate extra some total
+	paramsForExtraFee.DriverRc.Data.ExTipFeeTotal = drRc.ExTipFeeTotal()
+	paramsForExtraFee.DriverRc.Data.ExWaitingFeeTotal = drRc.ExWaitingFeeTotal()
+	paramsForExtraFee.ShipperRc.Data.ExTipFeeTotal = shRc.ExTipFeeTotal()
+	paramsForExtraFee.ShipperRc.Data.ExWaitingFeeTotal = shRc.ExWaitingFeeTotal()
+
 	// Handle bus for TotalFeeTip
 	errRs = bus.tipFeeTotalWhenCompleted(ctx, tx, paramsForExtraFee)
 	if errRs != nil {
@@ -282,17 +288,14 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		log.Error(err)
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.complete_order_fail", bus.Locale)
 	}
-
 	return res.Message(http.StatusOK, "res_msg.transaction.complete_order_success", bus.Locale)
 }
 
 // ------- Private Funcs -------
 
 func (bus *BUS) tipFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, params ParamsForHandleExtraFeeWhenCompleted) *res.Response {
-	log.Infof("1--- %+v", params.ShipperRc.Data)
 	// Trừ tổng tiền boa phát sinh thêm phải trả mà shipper thêm vào sau khi xác nhận đơn hàng
 	if params.ShipperRc.Data.ExTipFeeTotal > 0 {
-		log.Infof("2--- %+v", params.ShipperRc.Data)
 		mustPay := cmMath.RoundUp(params.ShipperRc.Data.ExTipFeeTotal, 2)
 		badDept := 0.0 // Nợ xấu
 		// Tiền khả dụng trong ví của shipper không đủ thỉ tạo 1 transaction ghi nợ

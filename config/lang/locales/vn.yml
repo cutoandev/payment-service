@@ -41,7 +41,7 @@ vn:
         exgo_add_ex_waiting_fee_total_to_driver_description: 'Exgo chuyển tổng tiền chờ của đơn hàng vào tài khoản khả dụng của tài xế'
         exgo_add_ex_other_fee_total_to_driver_description: 'Exgo chuyển tổng tổng tiền các phí khác của đơn hàng vào tài khoản khả dụng của tài xế'
         add_total_from_shipper_to_exgo_description: 'Chuyển tiền từ tài khoản khả dụng của chủ hàng vào tài khoản khả dụng của EXGO'
-        shipper_add_ex_tip_fee_total_to_exgo_description: 'Chuyển tổng tiền chờ phát sinh từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
+        shipper_add_ex_tip_fee_total_to_exgo_description: 'Chuyển tổng tiền boa phát sinh từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
         shipper_add_ex_waiting_fee_total_to_exgo_description: 'Chuyển tổng tiền chờ phát sinh từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
         shipper_add_ex_other_fee_total_to_exgo_description: 'Chuyển tổng tiền các phí khác phát sinh từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
       ledger_balance:
