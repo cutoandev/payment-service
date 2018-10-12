@@ -18,21 +18,30 @@ type (
 			ExTipFeeTotal     float64                  `json:"ex_tip_fee_total"`
 			ExWaitingFees     []WaitingFeeExtraReceipt `json:"ex_waiting_fees"`
 			ExWaitingFeeTotal float64                  `json:"ex_waiting_fee_total"`
-			ExOtherFees       float64                  `json:"ex_other_fees"`
+			ExOtherFees       []OtherFeeExtraReceipt   `json:"ex_other_fees"`
 			ExOtherFeeTotal   float64                  `json:"ex_other_fee_total"`
 		} `json:"data,omitempty"`
 	}
 
 	TipReceipt struct {
-		Fee     float64 `db:"fee" json:"fee" structs:"fee"`
-		TimeStr string  `db:"time" json:"time" structs:"time"`
+		Fee     float64 `json:"fee"`
+		TimeStr string  `json:"time"`
 	}
 
 	WaitingFeeExtraReceipt struct {
-		ScheduleID string  `json:"schedule_id" structs:"schedule_id"`
-		StatusStr  string  `json:"status" structs:"status"`
-		Minutes    float64 `json:"minutes" structs:"minutes"`
-		Fee        float64 `json:"fee" structs:"fee"`
+		ScheduleID string  `json:"schedule_id"`
+		StatusStr  string  `json:"status"`
+		Minutes    float64 `json:"minutes"`
+		Fee        float64 `json:"fee"`
+	}
+
+	OtherFeeExtraReceipt struct {
+		Type     int      `json:"type"`
+		Name     string   `json:"name"`
+		Fee      float64  `json:"fee"`
+		Note     string   `json:"note"`
+		FilesURL []string `json:"files_url"`
+		TimeStr  string   `json:"time"`
 	}
 )
 
@@ -45,6 +54,13 @@ func (rc Receipt) ExTipFeeTotal() (total float64) {
 
 func (rc Receipt) ExWaitingFeeTotal() (total float64) {
 	for _, t := range rc.Data.ExWaitingFees {
+		total += t.Fee
+	}
+	return
+}
+
+func (rc Receipt) ExOtherFeeTotal() (total float64) {
+	for _, t := range rc.Data.ExOtherFees {
 		total += t.Fee
 	}
 	return

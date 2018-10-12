@@ -109,8 +109,8 @@ func (bus *BUS) calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo mo
 	for n := 0; n < len(reqData.Tips); n++ {
 		rs.TipFeeTotal += reqData.Tips[n].Fee
 		rs.TipList = append(rs.TipList, res.Tip{
-			Time: reqData.Tips[n].Time,
-			Fee:  reqData.Tips[n].Fee,
+			TimeStr: reqData.Tips[n].Time,
+			Fee:     reqData.Tips[n].Fee,
 		})
 	}
 	rs.Total = cmMath.RoundUp(subtotal+rs.VAT+rs.TipFeeTotal, 2)
@@ -138,7 +138,7 @@ func (bus *BUS) calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo mo
 	return
 }
 
-func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo model.VehiclePaymentInfo) (rs res.ExtraReceipt) {
+func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo model.VehiclePaymentInfo) (exRc res.ExtraReceipt) {
 	// 1: Waiting fee
 	waitingFeeTotal := 0.0
 	// NOTE: reqData.Schedules must be sorted
@@ -148,7 +148,7 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo m
 			fee = 0.0
 		}
 		waitingFeeTotal += fee
-		rs.WaitingFeeList = append(rs.WaitingFeeList, res.ExtraWaitingFee{
+		exRc.WaitingFeeList = append(exRc.WaitingFeeList, res.ExtraWaitingFee{
 			ScheduleID: reqData.Schedules[n].ScheduleID,
 			Minutes:    cmMath.RoundUp(reqData.Schedules[n].WaitingMinutes, 2),
 			Fee:        fee,
@@ -160,24 +160,37 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo m
 			),
 		})
 	}
-	rs.MaxWaitingMinutes = pmInfo.MaxWaitingMinutes
-	rs.WaitingUnitPrice = pmInfo.WaitingFee
-	rs.WaitingFeeTotal = waitingFeeTotal
+	exRc.MaxWaitingMinutes = pmInfo.MaxWaitingMinutes
+	exRc.WaitingUnitPrice = pmInfo.WaitingFee
+	exRc.WaitingFeeTotal = waitingFeeTotal
 
 	// 2: VAT
-	rs.VAT = waitingFeeTotal * 10.0 / 100
+	exRc.VAT = waitingFeeTotal * 10.0 / 100
 
 	// 3: Tip
 	for n := 0; n < len(reqData.Tips); n++ {
-		rs.TipFeeTotal += reqData.Tips[n].Fee
-		rs.TipList = append(rs.TipList, res.Tip{
-			Time: reqData.Tips[n].Time,
-			Fee:  reqData.Tips[n].Fee,
+		exRc.TipFeeTotal += reqData.Tips[n].Fee
+		exRc.TipList = append(exRc.TipList, res.Tip{
+			TimeStr: reqData.Tips[n].Time,
+			Fee:     reqData.Tips[n].Fee,
 		})
 	}
 
-	// 4: Total
-	rs.Total = cmMath.RoundUp(rs.WaitingFeeTotal+rs.VAT+rs.TipFeeTotal, 2)
+	// 4: Other fee
+	for n := 0; n < len(reqData.OtherFees); n++ {
+		exRc.OtherFeeTotal += reqData.OtherFees[n].Fee
+		exRc.OtherFeeList = append(exRc.OtherFeeList, res.ExtraOtherFee{
+			Type:     reqData.OtherFees[n].Type,
+			Name:     reqData.OtherFees[n].Name,
+			Fee:      reqData.OtherFees[n].Fee,
+			Note:     reqData.OtherFees[n].Note,
+			FilesURL: reqData.OtherFees[n].FilesURL,
+			TimeStr:  reqData.OtherFees[n].TimeStr,
+		})
+	}
+
+	// 5: Total
+	exRc.Total = cmMath.RoundUp(exRc.WaitingFeeTotal+exRc.VAT+exRc.TipFeeTotal+exRc.OtherFeeTotal, 2)
 	return
 }
 

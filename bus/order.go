@@ -261,8 +261,11 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	// Calculate extra some total
 	paramsForExtraFee.DriverRc.Data.ExTipFeeTotal = drRc.ExTipFeeTotal()
 	paramsForExtraFee.DriverRc.Data.ExWaitingFeeTotal = drRc.ExWaitingFeeTotal()
+	paramsForExtraFee.DriverRc.Data.ExOtherFeeTotal = drRc.ExOtherFeeTotal()
+
 	paramsForExtraFee.ShipperRc.Data.ExTipFeeTotal = shRc.ExTipFeeTotal()
 	paramsForExtraFee.ShipperRc.Data.ExWaitingFeeTotal = shRc.ExWaitingFeeTotal()
+	paramsForExtraFee.ShipperRc.Data.ExOtherFeeTotal = shRc.ExOtherFeeTotal()
 
 	// Handle bus for TotalFeeTip
 	errRs = bus.tipFeeTotalWhenCompleted(ctx, tx, paramsForExtraFee)

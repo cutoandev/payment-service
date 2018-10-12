@@ -39,8 +39,8 @@ type (
 
 	// Tip is shipper tips
 	Tip struct {
-		Time string  `json:"time,omitempty" structs:"time,omitempty"`
-		Fee  float64 `json:"fee,omitempty" structs:"fee,omitempty"`
+		TimeStr string  `json:"time,omitempty" structs:"time,omitempty"`
+		Fee     float64 `json:"fee,omitempty" structs:"fee,omitempty"`
 	}
 )
 
@@ -50,7 +50,7 @@ type (
 		MaxWaitingMinutes float64           `json:"max_waiting_minutes,omitempty" structs:"max_waiting_minutes,omitempty"`
 		WaitingUnitPrice  float64           `json:"waiting_unit_price,omitempty" structs:"waiting_unit_price,omitempty"`
 		WaitingFeeTotal   float64           `json:"waiting_fee_total,omitempty" structs:"waiting_fee_total,omitempty"`
-		OtherFeeList      []OtherFee        `json:"other_fee_list,omitempty" structs:"other_fee_list,omitempty"`
+		OtherFeeList      []ExtraOtherFee   `json:"other_fee_list,omitempty" structs:"other_fee_list,omitempty"`
 		OtherFeeTotal     float64           `json:"other_fee_total,omitempty" structs:"other_fee_total,omitempty"`
 		TipList           []Tip             `json:"tip_list,omitempty,omitempty" structs:"tip_list,omitempty"`
 		TipFeeTotal       float64           `json:"tip_fee_total,omitempty" structs:"tip_fee_total,omitempty"`
@@ -65,8 +65,12 @@ type (
 		Fee        float64 `json:"fee" structs:"fee"`
 	}
 
-	OtherFee struct {
-		Name string `json:"name" structs:"name"`
-		Fee  string `json:"fee" structs:"fee"`
+	ExtraOtherFee struct {
+		Type     int      `json:"type" structs:"type"`
+		Name     string   `json:"name" structs:"name"`
+		Fee      float64  `json:"fee" structs:"fee"`
+		Note     string   `json:"note" structs:"note"`
+		FilesURL []string `json:"files_url" structs:"files_url"`
+		TimeStr  string   `json:"time" structs:"time"`
 	}
 )
