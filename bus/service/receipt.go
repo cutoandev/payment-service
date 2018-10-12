@@ -19,7 +19,9 @@ func GetReceiptByID(token string, id string) *service.Receipt {
 	ctx, cncl := context.WithTimeout(context.Background(), time.Duration(timeout)*time.Second)
 	defer cncl()
 
-	serviceURL := fmt.Sprintf("%s/v1/receipt/%s?fields=id,base_fare,distance_fee,route_fee,stop_fee,surge,waiting_fee_total,tip_fee_total,total", os.Getenv("ORDER_SERVICE"), id)
+	serviceURL := fmt.Sprintf(
+		"%s/v1/receipt/%s?fields=id,base_fare,distance_fee,route_fee,stop_fee,surge,tip_fee_total,total,ex_tip_fees,ex_waiting_fees,ex_other_fees",
+		os.Getenv("ORDER_SERVICE"), id)
 	req, err := http.NewRequest(http.MethodGet, serviceURL, nil)
 
 	if err != nil {
