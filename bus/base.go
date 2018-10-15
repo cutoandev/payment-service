@@ -41,6 +41,7 @@ type IBUS interface {
 	TopupWallet(ctx context.Context, token modelSE.TokenInfo, info req.TopupInfo) res.Response
 	ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, info req.ConfirmReceipt) res.Response
 	CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info req.CompleteOrder) res.Response
+	GetListTransactionOfUser(ctx context.Context, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response
 }
 
 // NewBUS init BUS for order

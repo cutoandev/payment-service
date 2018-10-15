@@ -14,6 +14,7 @@ type IRepo interface {
 	GetVehiclePaymentInfoByRole(ctx context.Context, vhType string, role cmEnum.UserRole) (info *model.VehiclePaymentInfo, getErr bool)
 	GetWalletByUserID(ctx context.Context, userID string, userRole int) (info *model.Wallet, getErr bool)
 	GetTranHistoryByReceiptIDAndTranType(ctx context.Context, odID string, exType enum.TransactionStatus) (rs *model.TransactionHistory, getErr bool)
+	GetTransHistoriesOfUser(ctx context.Context, usID string, role cmEnum.UserRole) (rs []*model.TransactionHistory, getErr bool)
 
 	CreateWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet) bool
 	CreateEstimationHistory(ctx context.Context, tx *sqlx.Tx, estHistory model.EstimationHistory) bool

@@ -1,6 +1,7 @@
 package model
 
 import (
+	"payment-service/model/enum"
 	"time"
 )
 
@@ -25,3 +26,7 @@ type (
 		CreatedAt        *time.Time `db:"created_at" structs:"created_at"`
 	}
 )
+
+func (ts TransactionHistory) TransactionTypeStr() string {
+	return enum.GetTransactionStatusEnumByInt(ts.TransactionType).String()
+}

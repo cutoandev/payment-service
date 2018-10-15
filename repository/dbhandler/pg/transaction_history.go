@@ -2,8 +2,10 @@ package pg
 
 import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
+	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"context"
 	"database/sql"
+	"fmt"
 	"github.com/jmoiron/sqlx"
 	"payment-service/model/enum"
 	"payment-service/repository/model"
@@ -70,6 +72,57 @@ func (pg *pgRepo) GetTranHistoryByReceiptIDAndTranType(ctx context.Context, rcID
 	}
 	if len(tsHs) > 0 {
 		return tsHs[0], false
+	}
+	return nil, false
+}
+
+// GetTransHistoriesOfUser gets transaction histories by user id and role
+func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, role cmEnum.UserRole) (rs []*model.TransactionHistory, getErr bool) {
+	args := map[string]interface{}{
+		"user_id": usID,
+		"except_statuses": []int{
+			enum.SysTransactionStatus.Int(),
+		},
+	}
+	q :=
+		`SELECT * 
+		FROM transaction_history 
+		WHERE %s AND
+			transaction_type NOT IN (:except_statuses)
+		ORDER BY created_at DESC`
+	log.Args("Get transaction histories of user", args)
+
+	switch role {
+	case cmEnum.DriverRole:
+		q = fmt.Sprintf(q, "driver_id=:user_id")
+	case cmEnum.ShipperRole:
+		q = fmt.Sprintf(q, "shipper_id=:user_id")
+	default:
+		return nil, true
+	}
+
+	// Prepare query
+	query, argsTemp, err := sqlx.Named(q, args)
+	if err != nil {
+		log.Error("Named Error: ", err)
+		return nil, true
+	}
+	query, argsTemp, err = sqlx.In(query, argsTemp...)
+	if err != nil {
+		log.Error("SQLX.In() get Error: ", err)
+		return nil, true
+	}
+	query = pg.DB.Rebind(query)
+
+	// Select data
+	tsHises := []*model.TransactionHistory{}
+	err = pg.DB.SelectContext(ctx, &tsHises, query, argsTemp...)
+	if len(tsHises) == 0 && err != nil {
+		log.Error("Select GetTransHistoriesOfUser Error: ", err)
+		return nil, true
+	}
+	if len(tsHises) > 0 {
+		return tsHises, false
 	}
 	return nil, false
 }
