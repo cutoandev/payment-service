@@ -27,6 +27,7 @@ type (
 	}
 )
 
+// ------- copier -------
 func (ts TransactionHistory) TransactionTypeStr() string {
 	return enum.GetTransactionStatusEnumByInt(ts.TransactionType).String()
 }

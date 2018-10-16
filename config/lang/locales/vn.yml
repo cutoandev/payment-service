@@ -26,6 +26,7 @@ vn:
       topup_success: 'Topup thành công'
       topup_fail: 'Topup thất bại'
       change_balance_fail: 'Cập nhật tiền trong ví thất bại'
+      get_info_success: 'Lấy thông tin ví thành công'
     transaction:
       available_balance:
         sys_subtract_total_from_exgo_description: 'Hệ thống trừ tiền phí đơn hàng vào sổ khả dụng của EXGO để thực hiện gia dịch trung gian'

@@ -40,8 +40,8 @@ func (pg *pgRepo) CreateWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet
 	return true
 }
 
-// GetWalletByUserID gets wallet by user id
-func (pg *pgRepo) GetWalletByUserID(ctx context.Context, usID string, usRole int) (info *model.Wallet, getErr bool) {
+// GetWalletByUser gets wallet by user id
+func (pg *pgRepo) GetWalletByUser(ctx context.Context, usID string, usRole int) (info *model.Wallet, getErr bool) {
 	q :=
 		`SELECT * 
 		FROM wallet
@@ -55,7 +55,7 @@ func (pg *pgRepo) GetWalletByUserID(ctx context.Context, usID string, usRole int
 	wls := []*model.Wallet{}
 	err := pg.DB.SelectContext(ctx, &wls, q, usID, usRole)
 	if len(wls) == 0 && err != nil {
-		log.Error("GetWalletByUserID Error: ", err)
+		log.Error("GetWalletByUser Error: ", err)
 		return nil, true
 	}
 	if len(wls) > 0 {

@@ -6,9 +6,11 @@ import (
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
 	"encoding/json"
+	"github.com/fatih/structs"
 	"github.com/jmoiron/sqlx"
 	"github.com/lucsky/cuid"
 	"net/http"
+	"notify-service/helper/copier"
 	"payment-service/config/lang"
 	"payment-service/model/enum"
 	"payment-service/model/req"
@@ -39,7 +41,7 @@ func (bus *BUS) CreateWallet(ctx context.Context, token modelSE.TokenInfo, info 
 	defer cancel()
 
 	// Get exist wallet to validate
-	exWallet, getErr := bus.Repo.GetWalletByUserID(ctx, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole).Int())
+	exWallet, getErr := bus.Repo.GetWalletByUser(ctx, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole).Int())
 	if getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.has_error", bus.Locale)
 	}
@@ -105,11 +107,25 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 	return res.Message(http.StatusOK, "res_msg.wallet.topup_success", bus.Locale)
 }
 
+// GetWalletInfo will return wallet info of user
+func (bus *BUS) GetWalletInfo(ctx context.Context, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response {
+	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+	defer cancel()
+
+	usWallet, errRs := bus.getWallet(ctx, usID, role)
+	if errRs != nil {
+		return *errRs
+	}
+	wlRs := &res.Wallet{}
+	copier.Copy(wlRs, usWallet)
+	return res.Data(http.StatusOK, "res_msg.wallet.get_info_success", bus.Locale, structs.Map(wlRs))
+}
+
 // ------- Private Funcs -------
 
 func (bus *BUS) getWallet(ctx context.Context, userID string, role cmEnum.UserRole) (wl *model.Wallet, errRes *res.Response) {
 	// Get exist wallet to validate
-	exWallet, getErr := bus.Repo.GetWalletByUserID(ctx, userID, role.Int())
+	exWallet, getErr := bus.Repo.GetWalletByUser(ctx, userID, role.Int())
 	if getErr {
 		return nil,
 			&res.Response{

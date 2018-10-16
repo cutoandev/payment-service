@@ -39,6 +39,8 @@ func NewHTTPPaymentHandler(v *echo.Group, h PaymentHandler) {
 	v.POST("/order/complete", h.CompleteOrder, JWTConfig)
 	// Get transaction histories of user
 	v.GET("/transacion/history", h.GetTransactionHistories, JWTConfig)
+	// Get wallet info
+	v.GET("/wallet", h.GetWalletInfo, JWTConfig)
 }
 
 // CalculateBaseReceipt will return cost of order
@@ -341,5 +343,43 @@ func (h *PaymentHandler) GetTransactionHistories(c echo.Context) error {
 	}
 
 	result := h.BUS.GetListTransactionOfUser(ctx, tokenInfo, userId, enum.GetUserRoleEnum(userRole))
+	return c.JSON(result.Status, result)
+}
+
+// Get wallet info
+func (h *PaymentHandler) GetWalletInfo(c echo.Context) error {
+	locale := c.Request().Header.Get("Accept-Language")
+	h.BUS.SetLocate(locale)
+	tokenInfo := auth.DecodeToken(c.Get("user"))
+	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
+	userId := c.QueryParam("user_id")
+	userRole := c.QueryParam("user_role")
+
+	// Check permission
+	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
+		!tokenInfo.IsManagerUser() &&
+		!ability.CanAccess(tokenInfo, enum.ShipperRole.String(), "Payment_GetWalletInfo") {
+		return c.JSON(http.StatusUnauthorized, res.Response{
+			Status:  http.StatusUnauthorized,
+			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+		})
+	}
+	if tokenInfo.IsManagerUser() && (userId != "" || userRole != "") {
+		return c.JSON(http.StatusUnauthorized, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(locale, "res_msg.missing_info")),
+		})
+	}
+	if tokenInfo.IsShipper() {
+		userId = tokenInfo.UserID
+		userRole = enum.ShipperRole.String()
+	}
+
+	ctx := c.Request().Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result := h.BUS.GetWalletInfo(ctx, tokenInfo, userId, enum.GetUserRoleEnum(userRole))
 	return c.JSON(result.Status, result)
 }
