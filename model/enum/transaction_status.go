@@ -18,6 +18,8 @@ const (
 	BadDebtTransactionStatus TransactionStatus = 4
 	// SysTransactionStatus temporary transaction of system
 	SysTransactionStatus TransactionStatus = 5
+	// CancelOrderTransactionStatus uses when cancel order
+	CancelOrderTransactionStatus TransactionStatus = 6
 )
 
 func (s TransactionStatus) String() string {
@@ -32,6 +34,8 @@ func (s TransactionStatus) String() string {
 		return "BadDebtTransaction"
 	case SysTransactionStatus:
 		return "SysTransaction"
+	case CancelOrderTransactionStatus:
+		return "CancelOrderTransaction"
 	default:
 		return ""
 	}
@@ -50,6 +54,8 @@ func (s TransactionStatus) Int() int {
 		return int(BadDebtTransactionStatus)
 	case SysTransactionStatus:
 		return int(SysTransactionStatus)
+	case CancelOrderTransactionStatus:
+		return int(CancelOrderTransactionStatus)
 	default:
 		return int(UnknownTransactionStatus)
 	}
@@ -68,6 +74,8 @@ func GetTransactionStatusEnum(s string) TransactionStatus {
 		return BadDebtTransactionStatus
 	case strings.ToLower(SysTransactionStatus.String()):
 		return SysTransactionStatus
+	case strings.ToLower(CancelOrderTransactionStatus.String()):
+		return CancelOrderTransactionStatus
 	default:
 		return UnknownTransactionStatus
 	}
@@ -86,6 +94,8 @@ func GetTransactionStatusEnumByInt(index int) TransactionStatus {
 		return BadDebtTransactionStatus
 	case 5:
 		return SysTransactionStatus
+	case 6:
+		return CancelOrderTransactionStatus
 	default:
 		return UnknownTransactionStatus
 	}

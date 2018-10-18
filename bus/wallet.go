@@ -46,7 +46,7 @@ func (bus *BUS) CreateWallet(ctx context.Context, token modelSE.TokenInfo, info 
 		return res.Message(http.StatusBadRequest, "res_msg.has_error", bus.Locale)
 	}
 	if exWallet != nil {
-		return res.Message(http.StatusForbidden, "res_msg.wallet.already_existed", bus.Locale)
+		return res.Message(http.StatusOK, "res_msg.wallet.already_existed", bus.Locale)
 	}
 
 	newWallet := model.Wallet{

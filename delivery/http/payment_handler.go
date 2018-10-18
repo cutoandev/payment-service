@@ -37,6 +37,8 @@ func NewHTTPPaymentHandler(v *echo.Group, h PaymentHandler) {
 	v.POST("/receipt/confirm", h.ConfirmReceipt, JWTConfig)
 	// Send $ to wallet
 	v.POST("/order/complete", h.CompleteOrder, JWTConfig)
+	// Send $ back to shipper wallet
+	v.POST("/order/cancel", h.CancelOrder, JWTConfig)
 	// Get transaction histories of user
 	v.GET("/transacion/history", h.GetTransactionHistories, JWTConfig)
 	// Get wallet info
@@ -263,6 +265,49 @@ func (h *PaymentHandler) CompleteOrder(c echo.Context) error {
 	}
 
 	result := h.BUS.CompleteOrder(ctx, tokenInfo, odReq)
+	return c.JSON(result.Status, result)
+}
+
+// CancelOrder will send $ back to shipper
+func (h *PaymentHandler) CancelOrder(c echo.Context) error {
+	locale := c.Request().Header.Get("Accept-Language")
+	h.BUS.SetLocate(locale)
+	tokenInfo := auth.DecodeToken(c.Get("user"))
+	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
+
+	// Check permission
+	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
+		!tokenInfo.IsDriver() && !tokenInfo.IsManagerUser() {
+		return c.JSON(http.StatusUnauthorized, res.Response{
+			Status:  http.StatusUnauthorized,
+			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+		})
+	}
+
+	// Binding & validate
+	odReq := req.CancelOrder{}
+	if err := c.Bind(&odReq); err != nil {
+		return c.JSON(http.StatusBadRequest, res.Response{
+			Status:  http.StatusBadRequest,
+			Message: err.Error(),
+		})
+	}
+
+	// Validate request data
+	_, errVal := govalidator.ValidateStruct(odReq)
+	if errVal != nil {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: errVal.Error(),
+		})
+	}
+
+	ctx := c.Request().Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result := h.BUS.CancelOrder(ctx, tokenInfo, odReq)
 	return c.JSON(result.Status, result)
 }
 

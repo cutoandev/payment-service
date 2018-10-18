@@ -136,6 +136,108 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 	return res.Message(http.StatusOK, "res_msg.transaction.confirm_order_success", bus.Locale)
 }
 
+// Send $ back from Exgo's available balance wallet back to shipper's available balance wallet for holding
+func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, infoReq req.CancelOrder) res.Response {
+	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+	defer cancel()
+	tokenStr := ParseTokenToStr(token)
+
+	// CheckOwner
+	if token.IsShipper() && token.UserID != infoReq.ShipperID {
+		return res.Message(http.StatusUnauthorized, "res_msg.receipt.not_owner", bus.Locale)
+	}
+	// Check receipt of order already canceled or not
+	ts, _ := bus.Repo.GetTranHistoryByReceiptIDAndTranType(ctx, infoReq.ReceiptID, enum.CancelOrderTransactionStatus)
+	if ts != nil {
+		return res.Message(http.StatusBadRequest, "res_msg.transaction.already_cancel_receipt", bus.Locale)
+	}
+
+	wg := new(sync.WaitGroup)
+	shWallet, exWallet, shipperRc := &model.Wallet{}, &model.Wallet{}, &svModel.Receipt{}
+	errShWallet, errExWallet := &res.Response{}, &res.Response{}
+
+	wg.Add(3)
+	// Get shipper's wallet to validate
+	go func(wg *sync.WaitGroup) {
+		defer wg.Done()
+		shWallet, errShWallet = bus.getWallet(ctx, infoReq.ShipperID, cmEnum.ShipperRole)
+	}(wg)
+
+	// Get EXGO's wallet to validate
+	go func(wg *sync.WaitGroup) {
+		defer wg.Done()
+		exWallet, errExWallet = bus.getWallet(ctx, ExgoWalletID, cmEnum.AdminRole)
+	}(wg)
+
+	// Call service to get receipt
+	go func(wg *sync.WaitGroup) {
+		defer wg.Done()
+		shipperRc = service.GetReceiptByID(bus.Token, infoReq.ReceiptID)
+	}(wg)
+	wg.Wait()
+
+	if errShWallet != nil {
+		return *errShWallet
+	}
+	if errExWallet != nil {
+		return *errExWallet
+	}
+	if shipperRc == nil {
+		return res.Message(http.StatusBadRequest, "res_msg.receipt.not_found", bus.Locale)
+	}
+
+	// --- Start transaction
+	tx := bus.Repo.GetDB().MustBegin()
+
+	// Subtract Total price from Exgo's AVAILABLE wallet
+	params := UpdateMoneyForWalletParams{
+		ShipperID:       &infoReq.ShipperID,
+		OrderID:         &infoReq.OrderID,
+		ReceiptID:       &infoReq.ReceiptID,
+		BalanceType:     enum.AvailableBalanceType,
+		PayerWallet:     &SysWallet,
+		PayeeWallet:     exWallet,
+		ChangeValue:     -shipperRc.Data.Total,
+		TransactionType: enum.SysTransactionStatus.Int(),
+		RequestInfo:     tokenStr,
+		Description: string(lang.I18n().T(
+			bus.Locale,
+			"res_msg.transaction.available_balance.sys_subtract_total_from_exgo_description"),
+		),
+	}
+	errRs := bus.updateMoneyInWallet(ctx, tx, params)
+	if errRs != nil {
+		return *errRs
+	}
+
+	// Add Total price to Shipper's AVAILABLE wallet
+	params = UpdateMoneyForWalletParams{
+		OrderID:         &infoReq.OrderID,
+		BalanceType:     enum.AvailableBalanceType,
+		PayerWallet:     exWallet,
+		PayeeWallet:     shWallet,
+		ChangeValue:     shipperRc.Data.Total,
+		TransactionType: enum.CancelOrderTransactionStatus.Int(),
+		RequestInfo:     tokenStr,
+		Description: string(lang.I18n().T(
+			bus.Locale,
+			"res_msg.transaction.available_balance.exgo_add_total_to_shipper_description"),
+		),
+	}
+	errRs = bus.updateMoneyInWallet(ctx, tx, params)
+	if errRs != nil {
+		return *errRs
+	}
+
+	// --- Stop transaction
+	err := tx.Commit()
+	if err != nil {
+		log.Error(err)
+		return res.Message(http.StatusBadRequest, "res_msg.transaction.cancel_order_fail", bus.Locale)
+	}
+	return res.Message(http.StatusOK, "res_msg.transaction.cancel_order_success", bus.Locale)
+}
+
 // CompleteOrder will handle for complete order
 func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info req.CompleteOrder) res.Response {
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
