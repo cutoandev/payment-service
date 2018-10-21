@@ -109,7 +109,9 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 
 	// Add Total price to Exgo's AVAILABLE wallet
 	params = UpdateMoneyForWalletParams{
+		ShipperID:       &info.ShipperID,
 		OrderID:         &info.OrderID,
+		ReceiptID:       &info.ReceiptID,
 		BalanceType:     enum.AvailableBalanceType,
 		PayerWallet:     shWallet,
 		PayeeWallet:     exWallet,
@@ -147,7 +149,7 @@ func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, infoRe
 		return res.Message(http.StatusUnauthorized, "res_msg.receipt.not_owner", bus.Locale)
 	}
 	// Check receipt of order already canceled or not
-	ts, _ := bus.Repo.GetTranHistoryByReceiptIDAndTranType(ctx, infoReq.ReceiptID, enum.CancelOrderTransactionStatus)
+	ts, _ := bus.Repo.GetTranHistoryByReceiptIDAndTranType(ctx, infoReq.ShipperReceiptID, enum.CancelOrderTransactionStatus)
 	if ts != nil {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.already_cancel_receipt", bus.Locale)
 	}
@@ -172,7 +174,7 @@ func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, infoRe
 	// Call service to get receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		shipperRc = service.GetReceiptByID(bus.Token, infoReq.ReceiptID)
+		shipperRc = service.GetReceiptByID(bus.Token, infoReq.ShipperReceiptID)
 	}(wg)
 	wg.Wait()
 
@@ -192,8 +194,9 @@ func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, infoRe
 	// Subtract Total price from Exgo's AVAILABLE wallet
 	params := UpdateMoneyForWalletParams{
 		ShipperID:       &infoReq.ShipperID,
+		DriverID:        &infoReq.DriverID,
 		OrderID:         &infoReq.OrderID,
-		ReceiptID:       &infoReq.ReceiptID,
+		ReceiptID:       &infoReq.ShipperReceiptID,
 		BalanceType:     enum.AvailableBalanceType,
 		PayerWallet:     &SysWallet,
 		PayeeWallet:     exWallet,
@@ -212,7 +215,10 @@ func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, infoRe
 
 	// Add Total price to Shipper's AVAILABLE wallet
 	params = UpdateMoneyForWalletParams{
+		ShipperID:       &infoReq.ShipperID,
+		DriverID:        &infoReq.DriverID,
 		OrderID:         &infoReq.OrderID,
+		ReceiptID:       &infoReq.ShipperReceiptID,
 		BalanceType:     enum.AvailableBalanceType,
 		PayerWallet:     exWallet,
 		PayeeWallet:     shWallet,
