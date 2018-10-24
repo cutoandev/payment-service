@@ -1,0 +1,46 @@
+package bus
+
+import (
+	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
+	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
+	"context"
+	"fmt"
+	"github.com/jinzhu/copier"
+	"net/http"
+	"payment-service/config/lang"
+	"payment-service/model/enum"
+	"payment-service/model/res"
+)
+
+// GetListTransactionOfUser return transactions of user
+func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response {
+	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+	defer cancel()
+
+	// Get transaction history list for user
+	tsHistories, getErr := bus.Repo.GetTransHistoriesOfUser(ctx, usID, role)
+	if tsHistories == nil || getErr {
+		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", bus.Locale)
+	}
+
+	tsHistoriesRs := []res.TransactionHistory{}
+	for _, ts := range tsHistories {
+		tempRs := res.TransactionHistory{}
+		copier.Copy(&tempRs, &ts)
+		tempRs.Name = string(lang.I18n().T(bus.Locale,
+			fmt.Sprintf("res_msg.transaction_history.%s", enum.GetTransactionStatusEnumByInt(ts.TransactionType).String()),
+			map[string]interface{}{
+				"order_id": ts.OrderID,
+			}))
+		if ts.CreatedAt != nil {
+			tempRs.CreatedAtStr = fmt.Sprintf("%02d/%02d/%02d", ts.CreatedAt.Day(), ts.CreatedAt.Month(), ts.CreatedAt.Year())
+		}
+		tsHistoriesRs = append(tsHistoriesRs, tempRs)
+	}
+
+	return res.Data(http.StatusOK, "res_msg.history.get_list_success", bus.Locale,
+		map[string]interface{}{
+			"transaction_histories": tsHistoriesRs,
+		},
+	)
+}

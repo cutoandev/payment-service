@@ -10,6 +10,7 @@ services:
       - env/pro/payment-service-app.env
       - env/pro/payment-service-db.env
       - env/pro/payment-service-token.env
+      - env/pro/payment-service-setting.env
     environment:
       ORDER_SERVICE: http://order-service.production.com:4285
     ports:

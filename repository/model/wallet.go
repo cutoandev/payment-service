@@ -1,5 +1,7 @@
 package model
 
+import "payment-service/model/enum"
+
 type (
 	// Wallet is table in DB
 	Wallet struct {
@@ -12,3 +14,8 @@ type (
 		BaseModel        `structs:"base_model"`
 	}
 )
+
+// ------- copier -------
+func (wl Wallet) StatusStr() string {
+	return enum.GetWalletStatusEnumByInt(wl.Status).String()
+}

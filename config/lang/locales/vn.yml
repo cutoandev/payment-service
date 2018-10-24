@@ -26,10 +26,13 @@ vn:
       topup_success: 'Topup thành công'
       topup_fail: 'Topup thất bại'
       change_balance_fail: 'Cập nhật tiền trong ví thất bại'
+      get_info_success: 'Lấy thông tin ví thành công'
     transaction:
       available_balance:
         sys_subtract_total_from_exgo_description: 'Hệ thống trừ tiền phí đơn hàng vào sổ khả dụng của EXGO để thực hiện gia dịch trung gian'
-        sys_subtract_total_from_shipper_description: 'Trừ tổng tiền của đơn hàng vào tài khoản khả dụng của chủ hàng'
+        sys_subtract_total_from_shipper_description: 'Hệ thống trừ tổng tiền của đơn hàng vào tài khoản khả dụng của chủ hàng'
+        sys_subtract_fine_fee_from_exgo_description: 'Hệ thống trừ tiền phạt vào tài khoản khả dụng của EXGO'
+        sys_subtract_fine_fee_from_shipper_description: 'Hệ thống trừ tiền phạt vào tài khoản khả dụng của chủ hàng'
         sys_subtract_ex_tip_fee_total_from_exgo_description: 'Hệ thống trừ tổng tiền boa của đơn hàng vào sổ khả dụng của EXGO để thực hiện giao dịch trung gian'
         sys_subtract_ex_tip_fee_total_from_shipper_description: 'Hệ thống trừ tổng tiền boa của đơn hàng vào sổ khả dụng của chủ hàng để thực hiện giao dịch trung gian'
         sys_subtract_ex_waiting_fee_total_from_exgo_description: 'Hệ thống trừ tổng tiền chờ của đơn hàng vào sổ khả dụng của EXGO để thực hiện giao dịch trung gian'
@@ -37,24 +40,33 @@ vn:
         sys_subtract_bad_dept_from_shipper_description: 'Hệ thống thêm nợ xấu vào ví khả dụng của chủ hàng để thực hiện giao dịch trung gian'
         shipper_get_bad_dept_from_exgo_description: 'Chủ hàng ghi nợ và chuyển tiền vào sổ khả dụng của EXGO vì không đủ tiền trong tài khoản'
         exgo_add_total_to_driver_description: 'Exgo chuyển tiền của đơn hàng vào tài khoản khả dụng của tài xế'
+        exgo_add_total_to_shipper_description: 'Exgo chuyển tiền của đơn hàng vào lại tài khoản khả dụng của chủ hàng'
         exgo_add_ex_tip_fee_total_to_driver_description: 'Exgo chuyển tổng tiền boa của đơn hàng vào tài khoản khả dụng của tài xế'
         exgo_add_ex_waiting_fee_total_to_driver_description: 'Exgo chuyển tổng tiền chờ của đơn hàng vào tài khoản khả dụng của tài xế'
         exgo_add_ex_other_fee_total_to_driver_description: 'Exgo chuyển tổng tổng tiền các phí khác của đơn hàng vào tài khoản khả dụng của tài xế'
+        exgo_add_fine_fee_to_driver_description: 'Exgo chuyển tiền phạt vào tài khoản khả dụng của tài xế'
         add_total_from_shipper_to_exgo_description: 'Chuyển tiền từ tài khoản khả dụng của chủ hàng vào tài khoản khả dụng của EXGO'
         shipper_add_ex_tip_fee_total_to_exgo_description: 'Chuyển tổng tiền boa phát sinh từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
         shipper_add_ex_waiting_fee_total_to_exgo_description: 'Chuyển tổng tiền chờ phát sinh từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
         shipper_add_ex_other_fee_total_to_exgo_description: 'Chuyển tổng tiền các phí khác phát sinh từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
+        shipper_add_fine_fee_to_exgo_description: 'Chuyển tiền phạt từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
       ledger_balance:
       both_balance:
       complete_order_success: 'Chuyển tiền vào ví của tài xế thành công'
       complete_order_fail: 'Chuyển tiền vào ví của tài xế thất bại'
       confirm_order_success: 'Xác nhận hóa đơn cho đơn hàng thành công'
       confirm_order_fail: 'Xác nhận hóa đơn cho đơn hàng thất bại'
+      cancel_order_success: 'Hủy hóa đơn cho đơn hàng thành công'
+      cancel_order_fail: 'Hủy hóa đơn cho đơn hàng thất bại'
       confirm_order_description: 'EXGO tạm giữ tiền cho đơn hàng {{.order_id}}'
       shipper_available_balance_not_enough: 'Tiền khả dụng trong tài khoản của chủ hàng không đủ'
       already_confirm_receipt: 'Đã xác nhận hóa đơn này'
+      already_cancel_receipt: 'Đã hủy hóa đơn này'
       already_complete_order_for_driver_wallet: 'Hóa đơn này đã chuyển tiền cho tài xế vì đơn hàng đã hoàn thành'
       create_fail: 'Tạo giao dịch thất bại'
+      history:
+        not_found_list: 'Không tìm thấy lịch sử giao dịch nào'
+        get_list_success: 'Lấy danh sách lịch sử giao dịch thành công'
     schedule:
       waiting:
         GetEmptyCont: 'Phí chờ Lấy cont rỗng'
@@ -66,3 +78,9 @@ vn:
         ReleaseTrailer: 'Phí chờ Cắt rơ mooc'
     tip:
       name: 'Tiền boa '
+    transaction_history:
+      TopupTransaction: 'Nạp tiền vào ví'
+      ConfirmReceiptTransaction: 'Tạm khóa tiền đơn hàng - {{.order_id}}'
+      CompleteOrderTransaction: 'Thanh toán đơn hàng - {{.order_id}}'
+      CancelOrderTransaction: 'Hoàn tiền đơn hàng đã hủy - {{.order_id}}'
+      BadDebtTransactionStatus: 'Tạm ứng từ Exgo'
