@@ -40,7 +40,7 @@ func NewHTTPPaymentHandler(v *echo.Group, h PaymentHandler) {
 	// Send $ back to shipper wallet
 	v.POST("/order/cancel", h.CancelOrder, JWTConfig)
 	// Get transaction histories of user
-	v.GET("/transacion/history", h.GetTransactionHistories, JWTConfig)
+	v.GET("/transaction/history", h.GetTransactionHistories, JWTConfig)
 	// Get wallet info
 	v.GET("/wallet", h.GetWalletInfo, JWTConfig)
 }
@@ -275,8 +275,8 @@ func (h *PaymentHandler) CancelOrder(c echo.Context) error {
 	tokenInfo := auth.DecodeToken(c.Get("user"))
 	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
 
-	// Check permission
-	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
+	// Only for internal call
+	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") ||
 		!tokenInfo.IsShipper() && !tokenInfo.IsManagerUser() {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,

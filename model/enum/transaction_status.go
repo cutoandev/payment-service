@@ -14,12 +14,10 @@ const (
 	ConfirmReceiptTransactionStatus TransactionStatus = 2
 	// CompleteOrderTransactionStatus uses when complete order
 	CompleteOrderTransactionStatus TransactionStatus = 3
-	// BadDebtTransactionStatus nợ xấu
-	BadDebtTransactionStatus TransactionStatus = 4
 	// SysTransactionStatus temporary transaction of system
-	SysTransactionStatus TransactionStatus = 5
+	SysTransactionStatus TransactionStatus = 4
 	// CancelOrderTransactionStatus uses when cancel order
-	CancelOrderTransactionStatus TransactionStatus = 6
+	CancelOrderTransactionStatus TransactionStatus = 5
 )
 
 func (s TransactionStatus) String() string {
@@ -30,8 +28,6 @@ func (s TransactionStatus) String() string {
 		return "ConfirmReceiptTransaction"
 	case CompleteOrderTransactionStatus:
 		return "CompleteOrderTransaction"
-	case BadDebtTransactionStatus:
-		return "BadDebtTransaction"
 	case SysTransactionStatus:
 		return "SysTransaction"
 	case CancelOrderTransactionStatus:
@@ -50,8 +46,6 @@ func (s TransactionStatus) Int() int {
 		return int(ConfirmReceiptTransactionStatus)
 	case CompleteOrderTransactionStatus:
 		return int(CompleteOrderTransactionStatus)
-	case BadDebtTransactionStatus:
-		return int(BadDebtTransactionStatus)
 	case SysTransactionStatus:
 		return int(SysTransactionStatus)
 	case CancelOrderTransactionStatus:
@@ -70,8 +64,6 @@ func GetTransactionStatusEnum(s string) TransactionStatus {
 		return ConfirmReceiptTransactionStatus
 	case strings.ToLower(CompleteOrderTransactionStatus.String()):
 		return CompleteOrderTransactionStatus
-	case strings.ToLower(BadDebtTransactionStatus.String()):
-		return BadDebtTransactionStatus
 	case strings.ToLower(SysTransactionStatus.String()):
 		return SysTransactionStatus
 	case strings.ToLower(CancelOrderTransactionStatus.String()):
@@ -90,8 +82,6 @@ func GetTransactionStatusEnumByInt(index int) TransactionStatus {
 		return ConfirmReceiptTransactionStatus
 	case 3:
 		return CompleteOrderTransactionStatus
-	case 4:
-		return BadDebtTransactionStatus
 	case 5:
 		return SysTransactionStatus
 	case 6:

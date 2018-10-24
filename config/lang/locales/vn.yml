@@ -30,7 +30,9 @@ vn:
     transaction:
       available_balance:
         sys_subtract_total_from_exgo_description: 'Hệ thống trừ tiền phí đơn hàng vào sổ khả dụng của EXGO để thực hiện gia dịch trung gian'
-        sys_subtract_total_from_shipper_description: 'Trừ tổng tiền của đơn hàng vào tài khoản khả dụng của chủ hàng'
+        sys_subtract_total_from_shipper_description: 'Hệ thống trừ tổng tiền của đơn hàng vào tài khoản khả dụng của chủ hàng'
+        sys_subtract_fine_fee_from_exgo_description: 'Hệ thống trừ tiền phạt vào tài khoản khả dụng của EXGO'
+        sys_subtract_fine_fee_from_shipper_description: 'Hệ thống trừ tiền phạt vào tài khoản khả dụng của chủ hàng'
         sys_subtract_ex_tip_fee_total_from_exgo_description: 'Hệ thống trừ tổng tiền boa của đơn hàng vào sổ khả dụng của EXGO để thực hiện giao dịch trung gian'
         sys_subtract_ex_tip_fee_total_from_shipper_description: 'Hệ thống trừ tổng tiền boa của đơn hàng vào sổ khả dụng của chủ hàng để thực hiện giao dịch trung gian'
         sys_subtract_ex_waiting_fee_total_from_exgo_description: 'Hệ thống trừ tổng tiền chờ của đơn hàng vào sổ khả dụng của EXGO để thực hiện giao dịch trung gian'
@@ -42,10 +44,12 @@ vn:
         exgo_add_ex_tip_fee_total_to_driver_description: 'Exgo chuyển tổng tiền boa của đơn hàng vào tài khoản khả dụng của tài xế'
         exgo_add_ex_waiting_fee_total_to_driver_description: 'Exgo chuyển tổng tiền chờ của đơn hàng vào tài khoản khả dụng của tài xế'
         exgo_add_ex_other_fee_total_to_driver_description: 'Exgo chuyển tổng tổng tiền các phí khác của đơn hàng vào tài khoản khả dụng của tài xế'
+        exgo_add_fine_fee_to_driver_description: 'Exgo chuyển tiền phạt vào tài khoản khả dụng của tài xế'
         add_total_from_shipper_to_exgo_description: 'Chuyển tiền từ tài khoản khả dụng của chủ hàng vào tài khoản khả dụng của EXGO'
         shipper_add_ex_tip_fee_total_to_exgo_description: 'Chuyển tổng tiền boa phát sinh từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
         shipper_add_ex_waiting_fee_total_to_exgo_description: 'Chuyển tổng tiền chờ phát sinh từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
         shipper_add_ex_other_fee_total_to_exgo_description: 'Chuyển tổng tiền các phí khác phát sinh từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
+        shipper_add_fine_fee_to_exgo_description: 'Chuyển tiền phạt từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
       ledger_balance:
       both_balance:
       complete_order_success: 'Chuyển tiền vào ví của tài xế thành công'
