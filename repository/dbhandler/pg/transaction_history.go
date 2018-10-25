@@ -6,8 +6,10 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"github.com/fatih/structs"
 	"github.com/jmoiron/sqlx"
 	"payment-service/model/enum"
+	"payment-service/model/req"
 	"payment-service/repository/model"
 )
 
@@ -119,6 +121,65 @@ func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, role
 	err = pg.DB.SelectContext(ctx, &tsHises, query, argsTemp...)
 	if len(tsHises) == 0 && err != nil {
 		log.Error("Select GetTransHistoriesOfUser Error: ", err)
+		return nil, true
+	}
+	if len(tsHises) > 0 {
+		return tsHises, false
+	}
+	return nil, false
+}
+
+// GetTopupTransHistoriesByFilter gets transaction histories by filter
+func (pg *pgRepo) GetTopupTransHistoriesByFilter(ctx context.Context, paramsReq req.FilterParams) (rs []*model.TopupTransactionHistory, getErr bool) {
+	args := structs.Map(paramsReq)
+	args["statuses"] = []int{
+		enum.TopupTransactionStatus.Int(),
+	}
+
+	q :=
+		`SELECT payee->'payee'->>'user_id' payee_id, 
+       			payer->'payer'->>'user_id' payer_id, 
+       			payer->'payer'->>'user_name' payer_name, 
+       			documents, change_value, created_at
+		FROM transaction_history 
+		WHERE transaction_type IN (:statuses) %s
+		ORDER BY %s
+		OFFSET :page
+      	LIMIT :page_size`
+	log.Args("Get transaction histories of user", args)
+
+	// Where Condition
+	whereConditions := ""
+	if paramsReq.StartDate != nil {
+		whereConditions += "AND created_at >= :start_date "
+	}
+	if paramsReq.EndDate != nil {
+		whereConditions += "AND created_at <= :end_date "
+	}
+
+	// Order by condition
+	orderByConditions := paramsReq.SortBy + " " + paramsReq.SortType
+
+	q = fmt.Sprintf(q, whereConditions, orderByConditions)
+
+	// Prepare query
+	query, argsTemp, err := sqlx.Named(q, args)
+	if err != nil {
+		log.Error("Named Error: ", err)
+		return nil, true
+	}
+	query, argsTemp, err = sqlx.In(query, argsTemp...)
+	if err != nil {
+		log.Error("SQLX.In() get Error: ", err)
+		return nil, true
+	}
+	query = pg.DB.Rebind(query)
+
+	// Select data
+	tsHises := []*model.TopupTransactionHistory{}
+	err = pg.DB.SelectContext(ctx, &tsHises, query, argsTemp...)
+	if len(tsHises) == 0 && err != nil {
+		log.Error("Select GetTopupTransHistoriesByFilter Error: ", err)
 		return nil, true
 	}
 	if len(tsHises) > 0 {

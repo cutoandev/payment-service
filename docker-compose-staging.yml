@@ -12,6 +12,7 @@ services:
       - env/staging/payment-service-token.env
       - env/staging/payment-service-setting.env
     environment:
+      USER_SERVICE: http://user-service.staging.com:4285
       ORDER_SERVICE: http://order-service.staging.com:4285
     ports:
       - "4285:3000"

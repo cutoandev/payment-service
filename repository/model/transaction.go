@@ -1,6 +1,8 @@
 package model
 
 import (
+	"bitbucket.org/exgo-microservices/exgo-common/log"
+	"encoding/json"
 	"payment-service/model/enum"
 	"time"
 )
@@ -22,12 +24,36 @@ type (
 		Payer            string     `db:"payer" structs:"payer"`
 		Payee            string     `db:"payee" structs:"payee"`
 		RequestInfo      string     `db:"request_info" structs:"request_info"`
-		Documents        []string   `db:"documents" structs:"documents"`
+		Documents        string     `db:"documents" structs:"documents"`
 		CreatedAt        *time.Time `db:"created_at" structs:"created_at"`
+	}
+
+	// TopupTransactionHistory is customize which using for storing result from DB
+	TopupTransactionHistory struct {
+		PayeeID      string     `db:"payee_id" structs:"payee_id"`
+		PayerID      string     `db:"payer_id" structs:"payer_id"`
+		PayerName    string     `db:"payer_name" structs:"payer_name"`
+		DocumentsStr string     `db:"documents" structs:"documents"`
+		ChangeValue  float64    `db:"change_value" structs:"change_value"`
+		CreatedAt    *time.Time `db:"created_at" structs:"created_at"`
+	}
+
+	DocumentList struct {
+		List []string `json:"documents,omitempty" structs:"documents,omitempty"`
 	}
 )
 
 // ------- copier -------
 func (ts TransactionHistory) TransactionTypeStr() string {
 	return enum.GetTransactionStatusEnumByInt(ts.TransactionType).String()
+}
+
+func (ts TopupTransactionHistory) Documents() []string {
+	temp := DocumentList{}
+	err := json.Unmarshal([]byte(ts.DocumentsStr), &temp)
+	if err != nil {
+		log.Errorf("Fail! ParseOtherFeeListStr. Data: %s . Error: %+v", ts.DocumentsStr, err)
+		return []string{}
+	}
+	return temp.List
 }

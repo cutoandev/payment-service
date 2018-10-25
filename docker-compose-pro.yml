@@ -12,6 +12,7 @@ services:
       - env/pro/payment-service-token.env
       - env/pro/payment-service-setting.env
     environment:
+      USER_SERVICE: http://user-service.production.com:4285
       ORDER_SERVICE: http://order-service.production.com:4285
     ports:
       - "4285:3000"

@@ -2,14 +2,18 @@ package bus
 
 import (
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
+	"bitbucket.org/exgo-microservices/exgo-common/slice"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
 	"fmt"
 	"github.com/jinzhu/copier"
 	"net/http"
+	"payment-service/bus/service"
 	"payment-service/config/lang"
 	"payment-service/model/enum"
+	"payment-service/model/req"
 	"payment-service/model/res"
+	"payment-service/repository/model"
 )
 
 // GetListTransactionOfUser return transactions of user
@@ -43,4 +47,71 @@ func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.Toke
 			"transaction_histories": tsHistoriesRs,
 		},
 	)
+}
+
+// GetListTransactionOfUser return transactions of user
+func (bus *BUS) GetTopupTransactionHistoriesByFilter(ctx context.Context, token modelSE.TokenInfo, paramsReq req.FilterParams) res.Response {
+	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+	defer cancel()
+
+	if paramsReq.SortBy == "" {
+		paramsReq.SortBy = "created_at"
+	}
+	if paramsReq.SortType == "" {
+		paramsReq.SortType = "DESC"
+	}
+
+	// Set to in one day if another filter date nil
+	if paramsReq.StartDate != nil || paramsReq.EndDate != nil {
+		if paramsReq.StartDate == nil {
+			paramsReq.StartDate = paramsReq.EndDate
+		} else if paramsReq.EndDate == nil {
+			paramsReq.EndDate = paramsReq.StartDate
+		}
+	}
+
+	// Get transaction history list for user
+	tsHistories, getErr := bus.Repo.GetTopupTransHistoriesByFilter(ctx, paramsReq)
+	if tsHistories == nil || getErr {
+		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", bus.Locale)
+	}
+
+	// Call user-service to update data for Payee (Shipper)
+	payeeIDs := getPayeeIDsFromTopupTransaction(tsHistories)
+	ok, shippersRs := service.GetShippersByIDs(bus.Token, payeeIDs)
+	if !ok {
+		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.get_list_user_fail", bus.Locale)
+	}
+
+	tsHistoriesRs := []res.TopupTransactionHistory{}
+	for _, ts := range tsHistories {
+		tempRs := res.TopupTransactionHistory{}
+		copier.Copy(&tempRs, &ts)
+		if ts.CreatedAt != nil {
+			tempRs.CreatedAtStr = fmt.Sprintf("%02d/%02d/%02d", ts.CreatedAt.Day(), ts.CreatedAt.Month(), ts.CreatedAt.Year())
+		}
+		for _, sh := range shippersRs.Data.Shippers {
+			if ts.PayeeID == sh.ID {
+				tempRs.PayeeName = sh.Name
+				tempRs.PayeeAvatarURL = sh.AvatarURL
+				tempRs.PayeePhone = sh.Phone
+				break
+			}
+		}
+		tsHistoriesRs = append(tsHistoriesRs, tempRs)
+	}
+
+	return res.Data(http.StatusOK, "res_msg.history.get_list_success", bus.Locale,
+		map[string]interface{}{
+			"transaction_histories": tsHistoriesRs,
+		},
+	)
+}
+
+// ------- Private Funcs -------
+func getPayeeIDsFromTopupTransaction(tses []*model.TopupTransactionHistory) (ids []string) {
+	for _, ts := range tses {
+		ids = append(ids, ts.PayeeID)
+	}
+	return slice.Unique(ids)
 }

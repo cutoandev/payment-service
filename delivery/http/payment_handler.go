@@ -5,6 +5,7 @@ import (
 	"bitbucket.org/exgo-microservices/exgo-security/ability"
 	"bitbucket.org/exgo-microservices/exgo-security/auth"
 	"context"
+	"encoding/json"
 	"github.com/asaskevich/govalidator"
 	"github.com/dgrijalva/jwt-go"
 	"github.com/labstack/echo"
@@ -14,6 +15,7 @@ import (
 	"payment-service/config/lang"
 	"payment-service/model/req"
 	"payment-service/model/res"
+	"strconv"
 )
 
 // PaymentHandler : Is struct was used for payment handler
@@ -40,7 +42,9 @@ func NewHTTPPaymentHandler(v *echo.Group, h PaymentHandler) {
 	// Send $ back to shipper wallet
 	v.POST("/order/cancel", h.CancelOrder, JWTConfig)
 	// Get transaction histories of user
-	v.GET("/transaction/history", h.GetTransactionHistories, JWTConfig)
+	v.GET("/transaction/history", h.GetTransactionHistoriesOfUser, JWTConfig)
+	// Get transaction histories of user
+	v.GET("/transaction/history/topup", h.GetTopupTransactionHistoriesByFilter, JWTConfig)
 	// Get wallet info
 	v.GET("/wallet", h.GetWalletInfo, JWTConfig)
 }
@@ -354,7 +358,7 @@ func (h *PaymentHandler) ConfirmReceipt(c echo.Context) error {
 }
 
 // Get transaction histories of user
-func (h *PaymentHandler) GetTransactionHistories(c echo.Context) error {
+func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 	locale := c.Request().Header.Get("Accept-Language")
 	h.BUS.SetLocate(locale)
 	tokenInfo := auth.DecodeToken(c.Get("user"))
@@ -388,6 +392,51 @@ func (h *PaymentHandler) GetTransactionHistories(c echo.Context) error {
 	}
 
 	result := h.BUS.GetListTransactionOfUser(ctx, tokenInfo, userId, enum.GetUserRoleEnum(userRole))
+	return c.JSON(result.Status, result)
+}
+
+// Get all transaction histories by filter
+func (h *PaymentHandler) GetTopupTransactionHistoriesByFilter(c echo.Context) error {
+	locale := c.Request().Header.Get("Accept-Language")
+	h.BUS.SetLocate(locale)
+	tokenInfo := auth.DecodeToken(c.Get("user"))
+	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
+
+	// Check permission
+	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") && !tokenInfo.IsManagerUser() {
+		return c.JSON(http.StatusUnauthorized, res.Response{
+			Status:  http.StatusUnauthorized,
+			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+		})
+	}
+
+	// Get params from URL
+	page, _ := strconv.Atoi(c.QueryParam("page"))
+	pageSize, _ := strconv.Atoi(c.QueryParam("page_size"))
+	sortBy := c.QueryParam("sort_by")
+	sortType := c.QueryParam("sort_type")
+	searchText := c.QueryParam("search_text")
+
+	filtersJson := c.QueryParam("filters")
+	filters := req.TransactionHistoriesFilter{}
+	json.Unmarshal([]byte(filtersJson), &filters)
+
+	paramsReq := req.FilterParams{
+		Page:       page,
+		PageSize:   pageSize,
+		SortBy:     sortBy,
+		SortType:   sortType,
+		SearchText: searchText,
+		StartDate:  filters.StartDate,
+		EndDate:    filters.EndDate,
+	}
+
+	ctx := c.Request().Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
+
+	result := h.BUS.GetTopupTransactionHistoriesByFilter(ctx, tokenInfo, paramsReq)
 	return c.JSON(result.Status, result)
 }
 

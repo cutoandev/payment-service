@@ -70,8 +70,9 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 
 	// Init payer's wallet info. Here is CS
 	payerWallet := &model.Wallet{
-		UserID:   info.UserID,
-		UserRole: cmEnum.GetUserRoleEnum(info.UserRole).Int(),
+		UserID:   token.UserID,
+		UserName: token.Name,
+		UserRole: cmEnum.GetUserRoleEnum(token.GetRole()).Int(),
 	}
 
 	// Get exist payee wallet to validate
@@ -154,8 +155,9 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		payerInfo, _ = json.Marshal(
 			model.InternalPayer{
 				Info: &model.InternalPayerInfo{
-					UserID: info.PayerWallet.UserID,
-					Role:   info.PayerWallet.UserRole,
+					UserID:   info.PayerWallet.UserID,
+					UserName: info.PayerWallet.UserName,
+					Role:     info.PayerWallet.UserRole,
 				},
 			},
 		)
@@ -164,8 +166,9 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 	payeeInfo, _ := json.Marshal(
 		model.InternalPayee{
 			Info: model.InternalPayeeInfo{
-				UserID: info.PayeeWallet.UserID,
-				Role:   info.PayeeWallet.UserRole,
+				UserID:   info.PayeeWallet.UserID,
+				UserName: info.PayeeWallet.UserName,
+				Role:     info.PayeeWallet.UserRole,
 			},
 		},
 	)
@@ -183,7 +186,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		Description:      info.Description,
 		Payer:            string(payerInfo),
 		Payee:            string(payeeInfo),
-		Documents:        info.Documents,
+		Documents:        ParseDocumentsToStr(info.Documents),
 		RequestInfo:      info.RequestInfo,
 	}
 
