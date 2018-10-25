@@ -7,6 +7,7 @@ type (
 	Wallet struct {
 		ID               string  `db:"id" structs:"id"`
 		UserID           string  `db:"user_id" structs:"user_id"`
+		UserName         string  `db:"-" structs:"user_name"`
 		UserRole         int     `db:"user_role" structs:"user_role"`
 		Status           int     `db:"status" structs:"status"`
 		AvailableBalance float64 `db:"available_balance" structs:"available_balance"`

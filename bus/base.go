@@ -43,6 +43,7 @@ type IBUS interface {
 	CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info req.CompleteOrder) res.Response
 	CancelOrder(ctx context.Context, token modelSE.TokenInfo, infoReq req.CancelOrder) res.Response
 	GetListTransactionOfUser(ctx context.Context, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response
+	GetTopupTransactionHistoriesByFilter(ctx context.Context, token modelSE.TokenInfo, paramsReq req.FilterParams) res.Response
 	GetWalletInfo(ctx context.Context, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response
 }
 
@@ -63,5 +64,10 @@ func (bus *BUS) SetToken(token string) {
 
 func ParseTokenToStr(token modelSE.TokenInfo) string {
 	info, _ := json.Marshal(map[string]interface{}{"info": token})
+	return string(info)
+}
+
+func ParseDocumentsToStr(docs []string) string {
+	info, _ := json.Marshal(map[string]interface{}{"documents": docs})
 	return string(info)
 }

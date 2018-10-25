@@ -82,5 +82,4 @@ vn:
       TopupTransaction: 'Nạp tiền vào ví'
       ConfirmReceiptTransaction: 'Tạm khóa tiền đơn hàng - {{.order_id}}'
       CompleteOrderTransaction: 'Thanh toán đơn hàng - {{.order_id}}'
-      CancelOrderTransaction: 'Hoàn tiền đơn hàng đã hủy - {{.order_id}}'
-      BadDebtTransactionStatus: 'Tạm ứng từ Exgo'
+      CancelOrderTransaction: 'Tiền đơn hàng đã hủy - {{.order_id}}'

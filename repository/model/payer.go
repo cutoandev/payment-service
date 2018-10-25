@@ -7,8 +7,9 @@ type (
 		Info *InternalPayerInfo `json:"payer" structs:"payer"`
 	}
 	InternalPayerInfo struct {
-		UserID string `json:"user_id" structs:"user_id"`
-		Role   int    `json:"role" structs:"role"`
+		UserID   string `json:"user_id" structs:"user_id"`
+		UserName string `json:"user_name" structs:"user_name"`
+		Role     int    `json:"role" structs:"role"`
 	}
 
 	// ExternalPayer use to marshal JSON to store in DB

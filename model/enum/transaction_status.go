@@ -82,9 +82,9 @@ func GetTransactionStatusEnumByInt(index int) TransactionStatus {
 		return ConfirmReceiptTransactionStatus
 	case 3:
 		return CompleteOrderTransactionStatus
-	case 5:
+	case 4:
 		return SysTransactionStatus
-	case 6:
+	case 5:
 		return CancelOrderTransactionStatus
 	default:
 		return UnknownTransactionStatus
