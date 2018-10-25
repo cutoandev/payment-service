@@ -92,6 +92,7 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 		TransactionType: enum.TopupTransactionStatus.Int(),
 		RequestInfo:     tokenStr,
 		Description:     info.Description,
+		Documents:       info.Documents,
 	}
 	errRs = bus.updateMoneyInWallet(ctx, tx, params)
 	if errRs != nil {
