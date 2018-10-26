@@ -32,7 +32,7 @@ type (
 	TopupTransactionHistory struct {
 		PayeeID      string     `db:"payee_id" structs:"payee_id"`
 		PayerID      string     `db:"payer_id" structs:"payer_id"`
-		PayerName    string     `db:"payer_name" structs:"payer_name"`
+		PayerName    *string    `db:"payer_name" structs:"payer_name"`
 		DocumentsStr string     `db:"documents" structs:"documents"`
 		ChangeValue  float64    `db:"change_value" structs:"change_value"`
 		CreatedAt    *time.Time `db:"created_at" structs:"created_at"`

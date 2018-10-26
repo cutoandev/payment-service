@@ -19,6 +19,7 @@ var SysWallet = model.Wallet{
 	ID:       "system",
 	UserID:   "system",
 	UserRole: cmEnum.AdminRole.Int(),
+	UserName: "System",
 }
 
 // BUS uses for BUS

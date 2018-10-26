@@ -80,6 +80,7 @@ func (pg *pgRepo) GetTranHistoryByReceiptIDAndTranType(ctx context.Context, rcID
 // GetTransHistoriesOfUser gets transaction histories by user id and role
 func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, paramsReq req.FilterParams) (rs []*model.TransactionHistory, getErr bool) {
 	args := structs.Map(paramsReq)
+	args["page"] = paramsReq.Page * paramsReq.PageSize
 	args["except_statuses"] = []int{enum.SysTransactionStatus.Int()}
 	args["user_id"] = usID
 
@@ -136,6 +137,7 @@ func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, para
 // GetTopupTransHistoriesByFilter gets transaction histories by filter
 func (pg *pgRepo) GetTopupTransHistoriesByFilter(ctx context.Context, paramsReq req.FilterParams) (rs []*model.TopupTransactionHistory, getErr bool) {
 	args := structs.Map(paramsReq)
+	args["page"] = paramsReq.Page * paramsReq.PageSize
 	args["statuses"] = []int{
 		enum.TopupTransactionStatus.Int(),
 	}
