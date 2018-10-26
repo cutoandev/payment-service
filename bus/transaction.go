@@ -23,8 +23,15 @@ func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.Toke
 
 	// Get transaction history list for user
 	tsHistories, getErr := bus.Repo.GetTransHistoriesOfUser(ctx, usID, role)
-	if tsHistories == nil || getErr {
+	if getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", bus.Locale)
+	}
+	if tsHistories == nil {
+		return res.Data(http.StatusOK, "res_msg.history.get_list_success", bus.Locale,
+			map[string]interface{}{
+				"transaction_histories": []model.TransactionHistory{},
+			},
+		)
 	}
 
 	tsHistoriesRs := []res.TransactionHistory{}
