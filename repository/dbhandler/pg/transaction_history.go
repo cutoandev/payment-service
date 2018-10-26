@@ -2,7 +2,6 @@ package pg
 
 import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
-	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"context"
 	"database/sql"
 	"fmt"
@@ -79,7 +78,7 @@ func (pg *pgRepo) GetTranHistoryByReceiptIDAndTranType(ctx context.Context, rcID
 }
 
 // GetTransHistoriesOfUser gets transaction histories by user id and role
-func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, role cmEnum.UserRole, paramsReq req.FilterParams) (rs []*model.TransactionHistory, getErr bool) {
+func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, paramsReq req.FilterParams) (rs []*model.TransactionHistory, getErr bool) {
 	args := structs.Map(paramsReq)
 	args["except_statuses"] = []int{enum.SysTransactionStatus.Int()}
 	args["user_id"] = usID
@@ -94,17 +93,8 @@ func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, role
       	LIMIT :page_size`
 	log.Args("Get transaction histories of user", args)
 
-	whereConditions := ""
-	switch role {
-	case cmEnum.DriverRole:
-		whereConditions += "driver_id=:user_id "
-	case cmEnum.ShipperRole:
-		whereConditions += "shipper_id=:user_id "
-	default:
-		return nil, true
-	}
-
 	// Where Condition
+	whereConditions := "payee->'payee'->>'user_id'=:user_id "
 	if paramsReq.StartDate != nil {
 		whereConditions += "AND created_at >= :start_date "
 	}
@@ -116,8 +106,6 @@ func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, role
 	orderByConditions := paramsReq.SortBy + " " + paramsReq.SortType
 
 	q = fmt.Sprintf(q, whereConditions, orderByConditions)
-
-	log.Infof("---- %s", q)
 
 	// Prepare query
 	query, argsTemp, err := sqlx.Named(q, args)

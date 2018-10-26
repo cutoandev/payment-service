@@ -1,7 +1,6 @@
 package bus
 
 import (
-	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"bitbucket.org/exgo-microservices/exgo-common/slice"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
@@ -17,7 +16,7 @@ import (
 )
 
 // GetListTransactionOfUser return transactions of user
-func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.TokenInfo, usID string, role cmEnum.UserRole, paramsReq req.FilterParams) res.Response {
+func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.TokenInfo, usID string, paramsReq req.FilterParams) res.Response {
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
 
@@ -38,7 +37,7 @@ func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.Toke
 	}
 
 	// Get transaction history list for user
-	tsHistories, getErr := bus.Repo.GetTransHistoriesOfUser(ctx, usID, role, paramsReq)
+	tsHistories, getErr := bus.Repo.GetTransHistoriesOfUser(ctx, usID, paramsReq)
 	if getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", bus.Locale)
 	}
