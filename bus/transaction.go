@@ -17,12 +17,28 @@ import (
 )
 
 // GetListTransactionOfUser return transactions of user
-func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response {
+func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.TokenInfo, usID string, role cmEnum.UserRole, paramsReq req.FilterParams) res.Response {
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
 
+	if paramsReq.SortBy == "" {
+		paramsReq.SortBy = "created_at"
+	}
+	if paramsReq.SortType == "" {
+		paramsReq.SortType = "DESC"
+	}
+
+	// Set to in one day if another filter date nil
+	if paramsReq.StartDate != nil || paramsReq.EndDate != nil {
+		if paramsReq.StartDate == nil {
+			paramsReq.StartDate = paramsReq.EndDate
+		} else if paramsReq.EndDate == nil {
+			paramsReq.EndDate = paramsReq.StartDate
+		}
+	}
+
 	// Get transaction history list for user
-	tsHistories, getErr := bus.Repo.GetTransHistoriesOfUser(ctx, usID, role)
+	tsHistories, getErr := bus.Repo.GetTransHistoriesOfUser(ctx, usID, role, paramsReq)
 	if getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", bus.Locale)
 	}

@@ -79,29 +79,45 @@ func (pg *pgRepo) GetTranHistoryByReceiptIDAndTranType(ctx context.Context, rcID
 }
 
 // GetTransHistoriesOfUser gets transaction histories by user id and role
-func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, role cmEnum.UserRole) (rs []*model.TransactionHistory, getErr bool) {
-	args := map[string]interface{}{
-		"user_id": usID,
-		"except_statuses": []int{
-			enum.SysTransactionStatus.Int(),
-		},
-	}
+func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, role cmEnum.UserRole, paramsReq req.FilterParams) (rs []*model.TransactionHistory, getErr bool) {
+	args := structs.Map(paramsReq)
+	args["except_statuses"] = []int{enum.SysTransactionStatus.Int()}
+	args["user_id"] = usID
+
 	q :=
 		`SELECT * 
 		FROM transaction_history 
 		WHERE %s AND
 			transaction_type NOT IN (:except_statuses)
-		ORDER BY created_at DESC`
+		ORDER BY %s
+		OFFSET :page
+      	LIMIT :page_size`
 	log.Args("Get transaction histories of user", args)
 
+	whereConditions := ""
 	switch role {
 	case cmEnum.DriverRole:
-		q = fmt.Sprintf(q, "driver_id=:user_id")
+		whereConditions += "driver_id=:user_id "
 	case cmEnum.ShipperRole:
-		q = fmt.Sprintf(q, "shipper_id=:user_id")
+		whereConditions += "shipper_id=:user_id "
 	default:
 		return nil, true
 	}
+
+	// Where Condition
+	if paramsReq.StartDate != nil {
+		whereConditions += "AND created_at >= :start_date "
+	}
+	if paramsReq.EndDate != nil {
+		whereConditions += "AND created_at <= :end_date "
+	}
+
+	// Order by condition
+	orderByConditions := paramsReq.SortBy + " " + paramsReq.SortType
+
+	q = fmt.Sprintf(q, whereConditions, orderByConditions)
+
+	log.Infof("---- %s", q)
 
 	// Prepare query
 	query, argsTemp, err := sqlx.Named(q, args)

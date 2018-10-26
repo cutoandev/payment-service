@@ -386,12 +386,29 @@ func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 		userRole = enum.ShipperRole.String()
 	}
 
+	// Get params from URL
+	page, _ := strconv.Atoi(c.QueryParam("page"))
+	pageSize, _ := strconv.Atoi(c.QueryParam("page_size"))
+	sortType := c.QueryParam("sort_type")
+
+	filtersJson := c.QueryParam("filters")
+	filters := req.TransactionHistoriesFilter{}
+	json.Unmarshal([]byte(filtersJson), &filters)
+
+	paramsReq := req.FilterParams{
+		Page:      page,
+		PageSize:  pageSize,
+		SortType:  sortType,
+		StartDate: filters.StartDate,
+		EndDate:   filters.EndDate,
+	}
+
 	ctx := c.Request().Context()
 	if ctx == nil {
 		ctx = context.Background()
 	}
 
-	result := h.BUS.GetListTransactionOfUser(ctx, tokenInfo, userId, enum.GetUserRoleEnum(userRole))
+	result := h.BUS.GetListTransactionOfUser(ctx, tokenInfo, userId, enum.GetUserRoleEnum(userRole), paramsReq)
 	return c.JSON(result.Status, result)
 }
 

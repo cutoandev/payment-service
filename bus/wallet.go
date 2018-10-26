@@ -94,6 +94,14 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 		Description:     info.Description,
 		Documents:       info.Documents,
 	}
+
+	switch cmEnum.GetUserRoleEnum(info.UserRole) {
+	case cmEnum.DriverRole:
+		params.DriverID = &info.UserID
+	case cmEnum.ShipperRole:
+		params.ShipperID = &info.UserID
+	}
+
 	errRs = bus.updateMoneyInWallet(ctx, tx, params)
 	if errRs != nil {
 		return *errRs
