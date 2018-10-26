@@ -375,7 +375,7 @@ func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
 		})
 	}
-	if tokenInfo.IsManagerUser() && (userId != "" || userRole != "") {
+	if tokenInfo.IsManagerUser() && (userId == "" || userRole == "") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusNotAcceptable,
 			Message: string(lang.I18n().T(locale, "res_msg.missing_info")),
