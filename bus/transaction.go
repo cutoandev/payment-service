@@ -58,9 +58,6 @@ func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.Toke
 			map[string]interface{}{
 				"order_id": ts.OrderID,
 			}))
-		if ts.CreatedAt != nil {
-			tempRs.CreatedAtStr = fmt.Sprintf("%02d/%02d/%02d", ts.CreatedAt.Day(), ts.CreatedAt.Month(), ts.CreatedAt.Year())
-		}
 		tsHistoriesRs = append(tsHistoriesRs, tempRs)
 	}
 
