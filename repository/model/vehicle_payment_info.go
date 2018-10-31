@@ -5,7 +5,7 @@ type (
 	VehiclePaymentInfo struct {
 		ID                       int     `db:"id" structs:"id"`
 		VehicleType              string  `db:"vehicle_type" structs:"vehicle_type"`
-		UserRole                 int     `db:"user_role" structs:"user_role"`
+		UserRole                 string  `db:"user_role" structs:"user_role"`
 		Velocity                 float64 `db:"velocity" structs:"velocity"`
 		UnitPrice                float64 `db:"unit_price" structs:"unit_price"`
 		BaseFare                 float64 `db:"base_fare" structs:"base_fare"`

@@ -2,71 +2,49 @@ package enum
 
 import "strings"
 
-// TransactionStatus uses for Wallet struct
-type TransactionStatus int
+type TransactionType int
 
 const (
 	// UnknownTransactionStatus is default status
-	UnknownTransactionStatus TransactionStatus = 0
+	UnknownTransactionStatus TransactionType = iota
 	// TopupTransactionStatus uses when wallet is active
-	TopupTransactionStatus TransactionStatus = 1
+	TopupTransactionStatus
 	// ConfirmReceiptTransactionStatus uses when complete order
-	ConfirmReceiptTransactionStatus TransactionStatus = 2
+	ConfirmReceiptTransactionStatus
 	// CompleteOrderTransactionStatus uses when complete order
-	CompleteOrderTransactionStatus TransactionStatus = 3
+	CompleteOrderTransactionStatus
 	// SysTransactionStatus temporary transaction of system
-	SysTransactionStatus TransactionStatus = 4
+	SysTransactionStatus
 	// CancelOrderTransactionStatus uses when cancel order
-	CancelOrderTransactionStatus TransactionStatus = 5
+	CancelOrderTransactionStatus
 )
 
-func (s TransactionStatus) String() string {
-	switch s {
-	case TopupTransactionStatus:
-		return "TopupTransaction"
-	case ConfirmReceiptTransactionStatus:
-		return "ConfirmReceiptTransaction"
-	case CompleteOrderTransactionStatus:
-		return "CompleteOrderTransaction"
-	case SysTransactionStatus:
-		return "SysTransaction"
-	case CancelOrderTransactionStatus:
-		return "CancelOrderTransaction"
-	default:
-		return ""
-	}
+func (s TransactionType) Str() string {
+	return []string{"",
+		"Topup",
+		"ConfirmReceipt",
+		"CompleteOrder",
+		"System",
+		"CancelOrder"}[s]
 }
 
 // Int parses enum to int
-func (s TransactionStatus) Int() int {
-	switch s {
-	case TopupTransactionStatus:
-		return int(TopupTransactionStatus)
-	case ConfirmReceiptTransactionStatus:
-		return int(ConfirmReceiptTransactionStatus)
-	case CompleteOrderTransactionStatus:
-		return int(CompleteOrderTransactionStatus)
-	case SysTransactionStatus:
-		return int(SysTransactionStatus)
-	case CancelOrderTransactionStatus:
-		return int(CancelOrderTransactionStatus)
-	default:
-		return int(UnknownTransactionStatus)
-	}
+func (s TransactionType) Int() int {
+	return int(s)
 }
 
 // GetTransactionStatusEnum : return const by id
-func GetTransactionStatusEnum(s string) TransactionStatus {
+func GetTransactionStatusEnum(s string) TransactionType {
 	switch strings.ToLower(s) {
-	case strings.ToLower(TopupTransactionStatus.String()):
+	case strings.ToLower(TopupTransactionStatus.Str()):
 		return TopupTransactionStatus
-	case strings.ToLower(ConfirmReceiptTransactionStatus.String()):
+	case strings.ToLower(ConfirmReceiptTransactionStatus.Str()):
 		return ConfirmReceiptTransactionStatus
-	case strings.ToLower(CompleteOrderTransactionStatus.String()):
+	case strings.ToLower(CompleteOrderTransactionStatus.Str()):
 		return CompleteOrderTransactionStatus
-	case strings.ToLower(SysTransactionStatus.String()):
+	case strings.ToLower(SysTransactionStatus.Str()):
 		return SysTransactionStatus
-	case strings.ToLower(CancelOrderTransactionStatus.String()):
+	case strings.ToLower(CancelOrderTransactionStatus.Str()):
 		return CancelOrderTransactionStatus
 	default:
 		return UnknownTransactionStatus
@@ -74,19 +52,12 @@ func GetTransactionStatusEnum(s string) TransactionStatus {
 }
 
 // GetTransactionStatusEnumByInt : return const by id
-func GetTransactionStatusEnumByInt(index int) TransactionStatus {
-	switch index {
-	case 1:
-		return TopupTransactionStatus
-	case 2:
-		return ConfirmReceiptTransactionStatus
-	case 3:
-		return CompleteOrderTransactionStatus
-	case 4:
-		return SysTransactionStatus
-	case 5:
-		return CancelOrderTransactionStatus
-	default:
-		return UnknownTransactionStatus
-	}
+func GetTransactionStatusEnumByInt(index int) TransactionType {
+	return []TransactionType{
+		UnknownTransactionStatus,
+		TopupTransactionStatus,
+		ConfirmReceiptTransactionStatus,
+		CompleteOrderTransactionStatus,
+		SysTransactionStatus,
+		CancelOrderTransactionStatus}[index]
 }

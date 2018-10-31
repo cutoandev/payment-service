@@ -7,50 +7,32 @@ type WalletStatus int
 
 const (
 	// UnknownWallet is default status
-	UnknownWallet WalletStatus = 0
+	UnknownWallet WalletStatus = iota
 	// ActiveWallet uses when wallet is active
-	ActiveWallet WalletStatus = 1
+	ActiveWallet
 	// InactiveWallet uses when wallet is inactive
-	InactiveWallet WalletStatus = 2
+	InactiveWallet
 	// LockedWallet uses when wallet is blocked
-	LockedWallet WalletStatus = 3
+	LockedWallet
 )
 
-func (s WalletStatus) String() string {
-	switch s {
-	case ActiveWallet:
-		return "Active"
-	case InactiveWallet:
-		return "Inactive"
-	case LockedWallet:
-		return "Locked"
-	default:
-		return ""
-	}
+func (s WalletStatus) Str() string {
+	return []string{"", "Active", "Inactive", "Locked"}[s]
 }
 
 // Int parses enum to int
 func (s WalletStatus) Int() int {
-	switch s {
-	case ActiveWallet:
-		return int(ActiveWallet)
-	case InactiveWallet:
-		return int(InactiveWallet)
-	case LockedWallet:
-		return int(LockedWallet)
-	default:
-		return int(UnknownWallet)
-	}
+	return int(s)
 }
 
 // GetWalletStatusEnum : return const by id
 func GetWalletStatusEnum(s string) WalletStatus {
 	switch strings.ToLower(s) {
-	case strings.ToLower(ActiveWallet.String()):
+	case strings.ToLower(ActiveWallet.Str()):
 		return ActiveWallet
-	case strings.ToLower(InactiveWallet.String()):
+	case strings.ToLower(InactiveWallet.Str()):
 		return InactiveWallet
-	case strings.ToLower(LockedWallet.String()):
+	case strings.ToLower(LockedWallet.Str()):
 		return LockedWallet
 	default:
 		return UnknownWallet
@@ -69,4 +51,9 @@ func GetWalletStatusEnumByInt(index int) WalletStatus {
 	default:
 		return UnknownWallet
 	}
+	return []WalletStatus{
+		UnknownWallet,
+		ActiveWallet,
+		InactiveWallet,
+		LockedWallet}[index]
 }

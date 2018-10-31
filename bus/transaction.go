@@ -54,7 +54,7 @@ func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.Toke
 		tempRs := res.TransactionHistory{}
 		copier.Copy(&tempRs, &ts)
 		tempRs.Name = string(lang.I18n().T(bus.Locale,
-			fmt.Sprintf("res_msg.transaction_history.%s", enum.GetTransactionStatusEnumByInt(ts.TransactionType).String()),
+			fmt.Sprintf("res_msg.transaction_history.%s", enum.GetTransactionStatusEnum(ts.TransactionType).Str()),
 			map[string]interface{}{
 				"order_id": ts.OrderID,
 			}))

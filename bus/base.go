@@ -18,7 +18,7 @@ const ExgoWalletID = "exgo"
 var SysWallet = model.Wallet{
 	ID:       "system",
 	UserID:   "system",
-	UserRole: cmEnum.AdminRole.Int(),
+	UserRole: cmEnum.AdminRole.Str(),
 	UserName: "System",
 }
 

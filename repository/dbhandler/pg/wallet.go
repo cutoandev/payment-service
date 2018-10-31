@@ -41,19 +41,31 @@ func (pg *pgRepo) CreateWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet
 }
 
 // GetWalletByUser gets wallet by user id
-func (pg *pgRepo) GetWalletByUser(ctx context.Context, usID string, usRole int) (info *model.Wallet, getErr bool) {
+func (pg *pgRepo) GetWalletByUser(ctx context.Context, usID string, usRole string) (info *model.Wallet, getErr bool) {
+	args := map[string]interface{}{
+		"user_id":   usID,
+		"user_role": usRole,
+		"status":    enum.ActiveWallet.Str(),
+	}
 	q :=
 		`SELECT * 
 		FROM wallet
 		WHERE 
-			user_id = $1 AND 
-			user_role = $2 AND
-			deleted_at IS NULL
+			user_id = :user_id AND 
+			user_role = :user_role AND
+			deleted_at IS NULL AND
+			status = :status
 		LIMIT 1`
-	log.Infof("Get wallet has user_id: %s , user_role: %d", usID, usRole)
+	log.Infof("Get wallet has user_id: %s , user_role: %s", usID, usRole)
+
+	nstmt, err := pg.DB.PrepareNamed(q)
+	if err != nil {
+		log.Error("PrepareNamed Error: ", err)
+		return nil, true
+	}
 
 	wls := []*model.Wallet{}
-	err := pg.DB.SelectContext(ctx, &wls, q, usID, usRole)
+	err = nstmt.SelectContext(ctx, &wls, args)
 	if len(wls) == 0 && err != nil {
 		log.Error("GetWalletByUser Error: ", err)
 		return nil, true
@@ -69,8 +81,8 @@ func (pg *pgRepo) UpdateBalanceWallet(ctx context.Context, tx *sqlx.Tx, wl model
 	args := map[string]interface{}{
 		"id":                  wl.ID,
 		"money":               money,
-		"allow_status":        enum.ActiveWallet.Int(),
-		"balance_wallet_type": blType.String(),
+		"allow_status":        enum.ActiveWallet.Str(),
+		"balance_wallet_type": blType.Str(),
 	}
 	q :=
 		`UPDATE wallet

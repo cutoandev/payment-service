@@ -45,10 +45,10 @@ func (pg *pgRepo) CreateTransactionHistory(ctx context.Context, tx *sqlx.Tx, tr 
 }
 
 // GetTranHistoryByReceiptIDAndTranType gets transaction history by order_id and transaction_type
-func (pg *pgRepo) GetTranHistoryByReceiptIDAndTranType(ctx context.Context, rcID string, exType enum.TransactionStatus) (rs *model.TransactionHistory, getErr bool) {
+func (pg *pgRepo) GetTranHistoryByReceiptIDAndTranType(ctx context.Context, rcID string, exType enum.TransactionType) (rs *model.TransactionHistory, getErr bool) {
 	args := map[string]interface{}{
 		"receipt_id":       rcID,
-		"transaction_type": exType.Int(),
+		"transaction_type": exType.Str(),
 	}
 	q :=
 		`SELECT * 
@@ -81,7 +81,7 @@ func (pg *pgRepo) GetTranHistoryByReceiptIDAndTranType(ctx context.Context, rcID
 func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, paramsReq req.FilterParams) (rs []*model.TransactionHistory, getErr bool) {
 	args := structs.Map(paramsReq)
 	args["page"] = paramsReq.Page * paramsReq.PageSize
-	args["except_statuses"] = []int{enum.SysTransactionStatus.Int()}
+	args["except_statuses"] = []string{enum.SysTransactionStatus.Str()}
 	args["user_id"] = usID
 
 	q :=
@@ -138,8 +138,8 @@ func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, para
 func (pg *pgRepo) GetTopupTransHistoriesByFilter(ctx context.Context, paramsReq req.FilterParams) (rs []*model.TopupTransactionHistory, getErr bool) {
 	args := structs.Map(paramsReq)
 	args["page"] = paramsReq.Page * paramsReq.PageSize
-	args["statuses"] = []int{
-		enum.TopupTransactionStatus.Int(),
+	args["statuses"] = []string{
+		enum.TopupTransactionStatus.Str(),
 	}
 
 	q :=

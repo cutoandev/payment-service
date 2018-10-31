@@ -4,8 +4,8 @@ CREATE TABLE wallet
 (
     id TEXT PRIMARY KEY NOT NULL,
     user_id TEXT NOT NULL UNIQUE,
-    user_role INT NOT NULL,
-    status INT NOT NULL DEFAULT 0,
+    user_role TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 0,
     available_balance numeric(17,2) DEFAULT 0 NOT NULL,
     ledger_balance numeric(17,2) DEFAULT 0 NOT NULL,
 
@@ -22,7 +22,7 @@ BEFORE UPDATE ON wallet
 FOR EACH ROW
 EXECUTE PROCEDURE trigger_set_timestamp();
 
-INSERT INTO public.wallet (id, user_id, user_role, status) VALUES ('exgo', 'exgo', 4, 1);
+INSERT INTO public.wallet (id, user_id, user_role, status) VALUES ('exgo', 'exgo', 'Admin', 'Active');
 -- +migrate StatementEnd
 
 -- +migrate Down

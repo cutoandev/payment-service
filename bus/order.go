@@ -108,7 +108,7 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 		PayerWallet:     &SysWallet,
 		PayeeWallet:     shWallet,
 		ChangeValue:     -rc.Data.Total,
-		TransactionType: enum.SysTransactionStatus.Int(),
+		TransactionType: enum.SysTransactionStatus.Str(),
 		RequestInfo:     tokenStr,
 		Description: string(lang.I18n().T(
 			bus.Locale,
@@ -129,7 +129,7 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 		PayerWallet:     shWallet,
 		PayeeWallet:     exWallet,
 		ChangeValue:     rc.Data.Total,
-		TransactionType: enum.ConfirmReceiptTransactionStatus.Int(),
+		TransactionType: enum.ConfirmReceiptTransactionStatus.Str(),
 		RequestInfo:     tokenStr,
 		Description: string(lang.I18n().T(
 			bus.Locale,
@@ -222,7 +222,7 @@ func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, infoRe
 		PayerWallet:     &SysWallet,
 		PayeeWallet:     exWallet,
 		ChangeValue:     -shipperRc.Data.Total,
-		TransactionType: enum.SysTransactionStatus.Int(),
+		TransactionType: enum.SysTransactionStatus.Str(),
 		RequestInfo:     tokenStr,
 		Description: string(lang.I18n().T(
 			bus.Locale,
@@ -244,7 +244,7 @@ func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, infoRe
 		PayerWallet:     exWallet,
 		PayeeWallet:     shWallet,
 		ChangeValue:     shipperRc.Data.Total,
-		TransactionType: enum.CancelOrderTransactionStatus.Int(),
+		TransactionType: enum.CancelOrderTransactionStatus.Str(),
 		RequestInfo:     tokenStr,
 		Description: string(lang.I18n().T(
 			bus.Locale,
@@ -355,7 +355,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		PayerWallet:     &SysWallet, // Special case when EXGO send $ to another wallet
 		PayeeWallet:     exWallet,
 		ChangeValue:     -cmMath.RoundUp(drRc.Data.Total, 2),
-		TransactionType: enum.SysTransactionStatus.Int(),
+		TransactionType: enum.SysTransactionStatus.Str(),
 		RequestInfo:     tokenStr,
 		Description: string(lang.I18n().T(
 			bus.Locale,
@@ -377,7 +377,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		PayerWallet:     exWallet,
 		PayeeWallet:     drWallet,
 		ChangeValue:     cmMath.RoundUp(drRc.Data.Total, 2),
-		TransactionType: enum.CompleteOrderTransactionStatus.Int(),
+		TransactionType: enum.CompleteOrderTransactionStatus.Str(),
 		RequestInfo:     tokenStr,
 		Description: string(lang.I18n().T(
 			bus.Locale,
@@ -451,7 +451,7 @@ func (bus *BUS) tipFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, param
 			PayerWallet:     &SysWallet,
 			PayeeWallet:     &params.ShipperWallet,
 			ChangeValue:     -params.ShipperRc.Data.ExTipFeeTotal,
-			TransactionType: enum.SysTransactionStatus.Int(),
+			TransactionType: enum.SysTransactionStatus.Str(),
 			RequestInfo:     params.TokenStr,
 			Description: string(lang.I18n().T(
 				bus.Locale,
@@ -473,7 +473,7 @@ func (bus *BUS) tipFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, param
 			PayerWallet:     &params.ShipperWallet,
 			PayeeWallet:     &params.ExgoWallet,
 			ChangeValue:     params.ShipperRc.Data.ExTipFeeTotal,
-			TransactionType: enum.CompleteOrderTransactionStatus.Int(),
+			TransactionType: enum.CompleteOrderTransactionStatus.Str(),
 			RequestInfo:     params.TokenStr,
 			Description: string(lang.I18n().T(
 				bus.Locale,
@@ -499,7 +499,7 @@ func (bus *BUS) tipFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, param
 			PayerWallet:     &SysWallet, // Special case when EXGO send $ to another wallet
 			PayeeWallet:     &params.ExgoWallet,
 			ChangeValue:     -cmMath.RoundUp(params.DriverRc.Data.ExTipFeeTotal, 2),
-			TransactionType: enum.SysTransactionStatus.Int(),
+			TransactionType: enum.SysTransactionStatus.Str(),
 			RequestInfo:     params.TokenStr,
 			Description: string(lang.I18n().T(
 				bus.Locale,
@@ -521,7 +521,7 @@ func (bus *BUS) tipFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, param
 			PayerWallet:     &params.ExgoWallet,
 			PayeeWallet:     &params.DriverWallet,
 			ChangeValue:     cmMath.RoundUp(params.DriverRc.Data.ExTipFeeTotal, 2),
-			TransactionType: enum.CompleteOrderTransactionStatus.Int(),
+			TransactionType: enum.CompleteOrderTransactionStatus.Str(),
 			RequestInfo:     params.TokenStr,
 			Description: string(lang.I18n().T(
 				bus.Locale,
@@ -550,7 +550,7 @@ func (bus *BUS) waitingFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, p
 			PayerWallet:     &SysWallet,
 			PayeeWallet:     &params.ShipperWallet,
 			ChangeValue:     -params.ShipperRc.Data.ExWaitingFeeTotal,
-			TransactionType: enum.SysTransactionStatus.Int(),
+			TransactionType: enum.SysTransactionStatus.Str(),
 			RequestInfo:     params.TokenStr,
 			Description: string(lang.I18n().T(
 				bus.Locale,
@@ -572,7 +572,7 @@ func (bus *BUS) waitingFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, p
 			PayerWallet:     &params.ShipperWallet,
 			PayeeWallet:     &params.ExgoWallet,
 			ChangeValue:     params.ShipperRc.Data.ExWaitingFeeTotal,
-			TransactionType: enum.CompleteOrderTransactionStatus.Int(),
+			TransactionType: enum.CompleteOrderTransactionStatus.Str(),
 			RequestInfo:     params.TokenStr,
 			Description: string(lang.I18n().T(
 				bus.Locale,
@@ -598,7 +598,7 @@ func (bus *BUS) waitingFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, p
 			PayerWallet:     &SysWallet, // Special case when EXGO send $ to another wallet
 			PayeeWallet:     &params.ExgoWallet,
 			ChangeValue:     -cmMath.RoundUp(params.DriverRc.Data.ExWaitingFeeTotal, 2),
-			TransactionType: enum.SysTransactionStatus.Int(),
+			TransactionType: enum.SysTransactionStatus.Str(),
 			RequestInfo:     params.TokenStr,
 			Description: string(lang.I18n().T(
 				bus.Locale,
@@ -620,7 +620,7 @@ func (bus *BUS) waitingFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, p
 			PayerWallet:     &params.ExgoWallet,
 			PayeeWallet:     &params.DriverWallet,
 			ChangeValue:     cmMath.RoundUp(params.DriverRc.Data.ExWaitingFeeTotal, 2),
-			TransactionType: enum.CompleteOrderTransactionStatus.Int(),
+			TransactionType: enum.CompleteOrderTransactionStatus.Str(),
 			RequestInfo:     params.TokenStr,
 			Description: string(lang.I18n().T(
 				bus.Locale,
@@ -650,7 +650,7 @@ func (bus *BUS) otherFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, par
 			PayerWallet:     &SysWallet,
 			PayeeWallet:     &params.ShipperWallet,
 			ChangeValue:     -params.ShipperRc.Data.ExOtherFeeTotal,
-			TransactionType: enum.SysTransactionStatus.Int(),
+			TransactionType: enum.SysTransactionStatus.Str(),
 			RequestInfo:     params.TokenStr,
 			Description: string(lang.I18n().T(
 				bus.Locale,
@@ -672,7 +672,7 @@ func (bus *BUS) otherFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, par
 			PayerWallet:     &params.ShipperWallet,
 			PayeeWallet:     &params.ExgoWallet,
 			ChangeValue:     params.ShipperRc.Data.ExOtherFeeTotal,
-			TransactionType: enum.CompleteOrderTransactionStatus.Int(),
+			TransactionType: enum.CompleteOrderTransactionStatus.Str(),
 			RequestInfo:     params.TokenStr,
 			Description: string(lang.I18n().T(
 				bus.Locale,
@@ -698,7 +698,7 @@ func (bus *BUS) otherFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, par
 			PayerWallet:     &SysWallet, // Special case when EXGO send $ to another wallet
 			PayeeWallet:     &params.ExgoWallet,
 			ChangeValue:     -cmMath.RoundUp(params.DriverRc.Data.ExOtherFeeTotal, 2),
-			TransactionType: enum.SysTransactionStatus.Int(),
+			TransactionType: enum.SysTransactionStatus.Str(),
 			RequestInfo:     params.TokenStr,
 			Description: string(lang.I18n().T(
 				bus.Locale,
@@ -720,7 +720,7 @@ func (bus *BUS) otherFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, par
 			PayerWallet:     &params.ExgoWallet,
 			PayeeWallet:     &params.DriverWallet,
 			ChangeValue:     cmMath.RoundUp(params.DriverRc.Data.ExOtherFeeTotal, 2),
-			TransactionType: enum.CompleteOrderTransactionStatus.Int(),
+			TransactionType: enum.CompleteOrderTransactionStatus.Str(),
 			RequestInfo:     params.TokenStr,
 			Description: string(lang.I18n().T(
 				bus.Locale,
@@ -737,7 +737,7 @@ func (bus *BUS) otherFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, par
 
 func (bus *BUS) fineFeeWhenCancelOrder(ctx context.Context, tx *sqlx.Tx, params ParamsForHandleCanceledOrder) *res.Response {
 	// Validate vehicleId
-	vehicleId := cmEnum.ContainerVehicleType.String()
+	vehicleId := cmEnum.ContainerVehicleType.Str()
 	if cmEnum.GetTransportTypeEnum(params.ReqInfo.Order.TransportType) == cmEnum.VanOrder {
 		vehicleId = params.ReqInfo.Order.VehicleID
 	}
@@ -763,7 +763,7 @@ func (bus *BUS) fineFeeWhenCancelOrder(ctx context.Context, tx *sqlx.Tx, params 
 		PayerWallet:     &SysWallet,
 		PayeeWallet:     params.ShipperWallet,
 		ChangeValue:     -fineFee,
-		TransactionType: enum.SysTransactionStatus.Int(),
+		TransactionType: enum.SysTransactionStatus.Str(),
 		RequestInfo:     params.TokenStr,
 		Description: string(lang.I18n().T(
 			bus.Locale,
@@ -785,7 +785,7 @@ func (bus *BUS) fineFeeWhenCancelOrder(ctx context.Context, tx *sqlx.Tx, params 
 		PayerWallet:     params.ShipperWallet,
 		PayeeWallet:     params.ExgoWallet,
 		ChangeValue:     fineFee,
-		TransactionType: enum.CancelOrderTransactionStatus.Int(),
+		TransactionType: enum.CancelOrderTransactionStatus.Str(),
 		RequestInfo:     params.TokenStr,
 		Description: string(lang.I18n().T(
 			bus.Locale,
@@ -809,7 +809,7 @@ func (bus *BUS) fineFeeWhenCancelOrder(ctx context.Context, tx *sqlx.Tx, params 
 			PayerWallet:     &SysWallet,
 			PayeeWallet:     params.ExgoWallet,
 			ChangeValue:     -fineFee,
-			TransactionType: enum.SysTransactionStatus.Int(),
+			TransactionType: enum.SysTransactionStatus.Str(),
 			RequestInfo:     params.TokenStr,
 			Description: string(lang.I18n().T(
 				bus.Locale,
@@ -831,7 +831,7 @@ func (bus *BUS) fineFeeWhenCancelOrder(ctx context.Context, tx *sqlx.Tx, params 
 			PayerWallet:     params.ExgoWallet,
 			PayeeWallet:     params.DriverWallet,
 			ChangeValue:     fineFee,
-			TransactionType: enum.CancelOrderTransactionStatus.Int(),
+			TransactionType: enum.CancelOrderTransactionStatus.Str(),
 			RequestInfo:     params.TokenStr,
 			Description: string(lang.I18n().T(
 				bus.Locale,

@@ -4,7 +4,6 @@ import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	timeUtil "bitbucket.org/exgo-microservices/exgo-common/time"
 	"encoding/json"
-	"payment-service/model/enum"
 	"time"
 )
 
@@ -20,7 +19,7 @@ type (
 		AvailableBalance float64    `db:"available_balance" structs:"available_balance"`
 		LedgerBalance    float64    `db:"ledger_balance" structs:"ledger_balance"`
 		ChangeValue      float64    `db:"change_value" structs:"change_value"`
-		TransactionType  int        `db:"transaction_type" structs:"transaction_type"`
+		TransactionType  string     `db:"transaction_type" structs:"transaction_type"`
 		Description      string     `db:"description" structs:"description"`
 		Payer            string     `db:"payer" structs:"payer"`
 		Payee            string     `db:"payee" structs:"payee"`
@@ -46,10 +45,6 @@ type (
 )
 
 // ------- copier -------
-func (ts TransactionHistory) TransactionTypeStr() string {
-	return enum.GetTransactionStatusEnumByInt(ts.TransactionType).String()
-}
-
 func (ts TransactionHistory) CreatedAtStr() string {
 	if ts.CreatedAt != nil {
 		createdAt, _ := timeUtil.ParseTimeLoc(ts.CreatedAt)
