@@ -109,9 +109,6 @@ func (bus *BUS) GetTopupTransactionHistoriesByFilter(ctx context.Context, token 
 	for _, ts := range tsHistories {
 		tempRs := res.TopupTransactionHistory{}
 		copier.Copy(&tempRs, &ts)
-		if ts.CreatedAt != nil {
-			tempRs.CreatedAtStr = fmt.Sprintf("%02d/%02d/%02d", ts.CreatedAt.Day(), ts.CreatedAt.Month(), ts.CreatedAt.Year())
-		}
 		for _, sh := range shippersRs.Data.Shippers {
 			if ts.PayeeID == sh.ID {
 				tempRs.PayeeName = sh.Name

@@ -2,6 +2,7 @@ package model
 
 import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
+	timeUtil "bitbucket.org/exgo-microservices/exgo-common/time"
 	"encoding/json"
 	"payment-service/model/enum"
 	"time"
@@ -56,4 +57,12 @@ func (ts TopupTransactionHistory) Documents() []string {
 		return []string{}
 	}
 	return temp.List
+}
+
+func (ts TopupTransactionHistory) CreatedAtStr() string {
+	if ts.CreatedAt != nil {
+		createdAt, _ := timeUtil.ParseTimeLoc(ts.CreatedAt)
+		return createdAt.Format(time.RFC3339)
+	}
+	return ""
 }
