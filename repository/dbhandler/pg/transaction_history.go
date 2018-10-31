@@ -146,7 +146,7 @@ func (pg *pgRepo) GetTopupTransHistoriesByFilter(ctx context.Context, paramsReq 
 		`SELECT payee->'payee'->>'user_id' payee_id, 
        			payer->'payer'->>'user_id' payer_id, 
        			payer->'payer'->>'user_name' payer_name, 
-       			documents, change_value, created_at
+       			documents, description, change_value, created_at
 		FROM transaction_history 
 		WHERE transaction_type IN (:statuses) %s
 		ORDER BY %s

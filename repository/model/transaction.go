@@ -35,6 +35,7 @@ type (
 		PayerID      string     `db:"payer_id" structs:"payer_id"`
 		PayerName    *string    `db:"payer_name" structs:"payer_name"`
 		DocumentsStr string     `db:"documents" structs:"documents"`
+		Description  string     `db:"description" structs:"description"`
 		ChangeValue  float64    `db:"change_value" structs:"change_value"`
 		CreatedAt    *time.Time `db:"created_at" structs:"created_at"`
 	}
@@ -47,6 +48,14 @@ type (
 // ------- copier -------
 func (ts TransactionHistory) TransactionTypeStr() string {
 	return enum.GetTransactionStatusEnumByInt(ts.TransactionType).String()
+}
+
+func (ts TransactionHistory) CreatedAtStr() string {
+	if ts.CreatedAt != nil {
+		createdAt, _ := timeUtil.ParseTimeLoc(ts.CreatedAt)
+		return createdAt.Format(time.RFC3339)
+	}
+	return ""
 }
 
 func (ts TopupTransactionHistory) Documents() []string {
