@@ -41,16 +41,6 @@ func GetWalletStatusEnum(s string) WalletStatus {
 
 // GetWalletStatusEnumByInt : return const by id
 func GetWalletStatusEnumByInt(index int) WalletStatus {
-	switch index {
-	case 1:
-		return ActiveWallet
-	case 2:
-		return InactiveWallet
-	case 3:
-		return LockedWallet
-	default:
-		return UnknownWallet
-	}
 	return []WalletStatus{
 		UnknownWallet,
 		ActiveWallet,

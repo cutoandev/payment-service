@@ -80,7 +80,7 @@ vn:
     tip:
       name: 'Tiền boa '
     transaction_history:
-      TopupTransaction: 'Nạp tiền vào ví'
-      ConfirmReceiptTransaction: 'Tạm khóa tiền đơn hàng - {{.order_id}}'
-      CompleteOrderTransaction: 'Thanh toán đơn hàng - {{.order_id}}'
-      CancelOrderTransaction: 'Tiền đơn hàng đã hủy - {{.order_id}}'
+      Topup: 'Nạp tiền vào ví'
+      ConfirmReceipt: 'Tạm khóa tiền đơn hàng - {{.order_id}}'
+      CompleteOrder: 'Thanh toán đơn hàng - {{.order_id}}'
+      CancelOrder: 'Tiền đơn hàng đã hủy - {{.order_id}}'

@@ -95,7 +95,7 @@ func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, para
 	log.Args("Get transaction histories of user", args)
 
 	// Where Condition
-	whereConditions := "payee->'payee'->>'user_id'=:user_id "
+	whereConditions := "(payee->'payee'->>'user_id'=:user_id OR payer->'payer'->>'user_id'=:user_id)"
 	if paramsReq.StartDate != nil {
 		whereConditions += "AND created_at >= :start_date "
 	}
