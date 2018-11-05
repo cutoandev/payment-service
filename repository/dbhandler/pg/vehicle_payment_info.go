@@ -21,10 +21,10 @@ func (pg *pgRepo) GetVehiclePaymentInfoByRole(ctx context.Context, vhType string
 			deleted_at IS NULL
 		LIMIT 1`
 
-	log.Infof("Get vehicle payment info has vehicle type %s and role %d", vhType, role.Int())
+	log.Infof("Get vehicle payment info has vehicle type %s and role %s", vhType, role.Str())
 
 	bks := []*model.VehiclePaymentInfo{}
-	err := pg.DB.SelectContext(ctx, &bks, q, vhType, role.Int(), FomularVesion)
+	err := pg.DB.SelectContext(ctx, &bks, q, vhType, role.Str(), FomularVesion)
 	if len(bks) == 0 && err != nil {
 		log.Error("GetVehiclePaymentInfoByRole Error: ", err)
 		return nil, true

@@ -2,7 +2,6 @@ package pg
 
 import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
-	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"context"
 	"database/sql"
 	"fmt"
@@ -46,10 +45,10 @@ func (pg *pgRepo) CreateTransactionHistory(ctx context.Context, tx *sqlx.Tx, tr 
 }
 
 // GetTranHistoryByReceiptIDAndTranType gets transaction history by order_id and transaction_type
-func (pg *pgRepo) GetTranHistoryByReceiptIDAndTranType(ctx context.Context, rcID string, exType enum.TransactionStatus) (rs *model.TransactionHistory, getErr bool) {
+func (pg *pgRepo) GetTranHistoryByReceiptIDAndTranType(ctx context.Context, rcID string, exType enum.TransactionType) (rs *model.TransactionHistory, getErr bool) {
 	args := map[string]interface{}{
 		"receipt_id":       rcID,
-		"transaction_type": exType.Int(),
+		"transaction_type": exType.Str(),
 	}
 	q :=
 		`SELECT * 
@@ -79,29 +78,35 @@ func (pg *pgRepo) GetTranHistoryByReceiptIDAndTranType(ctx context.Context, rcID
 }
 
 // GetTransHistoriesOfUser gets transaction histories by user id and role
-func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, role cmEnum.UserRole) (rs []*model.TransactionHistory, getErr bool) {
-	args := map[string]interface{}{
-		"user_id": usID,
-		"except_statuses": []int{
-			enum.SysTransactionStatus.Int(),
-		},
-	}
+func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, paramsReq req.FilterParams) (rs []*model.TransactionHistory, getErr bool) {
+	args := structs.Map(paramsReq)
+	args["page"] = paramsReq.Page * paramsReq.PageSize
+	args["except_statuses"] = []string{enum.SysTransactionStatus.Str()}
+	args["user_id"] = usID
+
 	q :=
 		`SELECT * 
 		FROM transaction_history 
 		WHERE %s AND
 			transaction_type NOT IN (:except_statuses)
-		ORDER BY created_at DESC`
+		ORDER BY %s
+		OFFSET :page
+      	LIMIT :page_size`
 	log.Args("Get transaction histories of user", args)
 
-	switch role {
-	case cmEnum.DriverRole:
-		q = fmt.Sprintf(q, "driver_id=:user_id")
-	case cmEnum.ShipperRole:
-		q = fmt.Sprintf(q, "shipper_id=:user_id")
-	default:
-		return nil, true
+	// Where Condition
+	whereConditions := "(payee->'payee'->>'user_id'=:user_id OR payer->'payer'->>'user_id'=:user_id)"
+	if paramsReq.StartDate != nil {
+		whereConditions += "AND created_at >= :start_date "
 	}
+	if paramsReq.EndDate != nil {
+		whereConditions += "AND created_at <= :end_date "
+	}
+
+	// Order by condition
+	orderByConditions := paramsReq.SortBy + " " + paramsReq.SortType
+
+	q = fmt.Sprintf(q, whereConditions, orderByConditions)
 
 	// Prepare query
 	query, argsTemp, err := sqlx.Named(q, args)
@@ -132,15 +137,16 @@ func (pg *pgRepo) GetTransHistoriesOfUser(ctx context.Context, usID string, role
 // GetTopupTransHistoriesByFilter gets transaction histories by filter
 func (pg *pgRepo) GetTopupTransHistoriesByFilter(ctx context.Context, paramsReq req.FilterParams) (rs []*model.TopupTransactionHistory, getErr bool) {
 	args := structs.Map(paramsReq)
-	args["statuses"] = []int{
-		enum.TopupTransactionStatus.Int(),
+	args["page"] = paramsReq.Page * paramsReq.PageSize
+	args["statuses"] = []string{
+		enum.TopupTransactionStatus.Str(),
 	}
 
 	q :=
 		`SELECT payee->'payee'->>'user_id' payee_id, 
        			payer->'payer'->>'user_id' payer_id, 
        			payer->'payer'->>'user_name' payer_name, 
-       			documents, change_value, created_at
+       			documents, description, change_value, created_at
 		FROM transaction_history 
 		WHERE transaction_type IN (:statuses) %s
 		ORDER BY %s

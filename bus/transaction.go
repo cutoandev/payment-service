@@ -1,7 +1,6 @@
 package bus
 
 import (
-	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"bitbucket.org/exgo-microservices/exgo-common/slice"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
@@ -17,14 +16,37 @@ import (
 )
 
 // GetListTransactionOfUser return transactions of user
-func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response {
+func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.TokenInfo, usID string, paramsReq req.FilterParams) res.Response {
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
 
+	if paramsReq.SortBy == "" {
+		paramsReq.SortBy = "created_at"
+	}
+	if paramsReq.SortType == "" {
+		paramsReq.SortType = "DESC"
+	}
+
+	// Set to in one day if another filter date nil
+	if paramsReq.StartDate != nil || paramsReq.EndDate != nil {
+		if paramsReq.StartDate == nil {
+			paramsReq.StartDate = paramsReq.EndDate
+		} else if paramsReq.EndDate == nil {
+			paramsReq.EndDate = paramsReq.StartDate
+		}
+	}
+
 	// Get transaction history list for user
-	tsHistories, getErr := bus.Repo.GetTransHistoriesOfUser(ctx, usID, role)
-	if tsHistories == nil || getErr {
+	tsHistories, getErr := bus.Repo.GetTransHistoriesOfUser(ctx, usID, paramsReq)
+	if getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", bus.Locale)
+	}
+	if tsHistories == nil {
+		return res.Data(http.StatusOK, "res_msg.history.get_list_success", bus.Locale,
+			map[string]interface{}{
+				"transaction_histories": []model.TransactionHistory{},
+			},
+		)
 	}
 
 	tsHistoriesRs := []res.TransactionHistory{}
@@ -32,13 +54,10 @@ func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.Toke
 		tempRs := res.TransactionHistory{}
 		copier.Copy(&tempRs, &ts)
 		tempRs.Name = string(lang.I18n().T(bus.Locale,
-			fmt.Sprintf("res_msg.transaction_history.%s", enum.GetTransactionStatusEnumByInt(ts.TransactionType).String()),
+			fmt.Sprintf("res_msg.transaction_history.%s", enum.GetTransactionStatusEnum(ts.TransactionType).Str()),
 			map[string]interface{}{
 				"order_id": ts.OrderID,
 			}))
-		if ts.CreatedAt != nil {
-			tempRs.CreatedAtStr = fmt.Sprintf("%02d/%02d/%02d", ts.CreatedAt.Day(), ts.CreatedAt.Month(), ts.CreatedAt.Year())
-		}
 		tsHistoriesRs = append(tsHistoriesRs, tempRs)
 	}
 
@@ -87,9 +106,6 @@ func (bus *BUS) GetTopupTransactionHistoriesByFilter(ctx context.Context, token 
 	for _, ts := range tsHistories {
 		tempRs := res.TopupTransactionHistory{}
 		copier.Copy(&tempRs, &ts)
-		if ts.CreatedAt != nil {
-			tempRs.CreatedAtStr = fmt.Sprintf("%02d/%02d/%02d", ts.CreatedAt.Day(), ts.CreatedAt.Month(), ts.CreatedAt.Year())
-		}
 		for _, sh := range shippersRs.Data.Shippers {
 			if ts.PayeeID == sh.ID {
 				tempRs.PayeeName = sh.Name

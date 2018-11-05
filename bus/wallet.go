@@ -28,7 +28,7 @@ type (
 		OrderID         *string
 		ReceiptID       *string
 		ChangeValue     float64
-		TransactionType int
+		TransactionType string
 		Description     string
 		Documents       []string
 		RequestInfo     string
@@ -41,7 +41,7 @@ func (bus *BUS) CreateWallet(ctx context.Context, token modelSE.TokenInfo, info 
 	defer cancel()
 
 	// Get exist wallet to validate
-	exWallet, getErr := bus.Repo.GetWalletByUser(ctx, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole).Int())
+	exWallet, getErr := bus.Repo.GetWalletByUser(ctx, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole).Str())
 	if getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.has_error", bus.Locale)
 	}
@@ -52,8 +52,8 @@ func (bus *BUS) CreateWallet(ctx context.Context, token modelSE.TokenInfo, info 
 	newWallet := model.Wallet{
 		ID:       cuid.New(),
 		UserID:   info.UserID,
-		UserRole: cmEnum.GetUserRoleEnum(info.UserRole).Int(),
-		Status:   enum.ActiveWallet.Int(),
+		UserRole: cmEnum.GetUserRoleEnum(info.UserRole).Str(),
+		Status:   enum.ActiveWallet.Str(),
 	}
 	if !bus.Repo.CreateWallet(ctx, nil, newWallet) {
 		return res.Message(http.StatusBadRequest, "res_msg.wallet.create_fail", bus.Locale)
@@ -72,7 +72,7 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 	payerWallet := &model.Wallet{
 		UserID:   token.UserID,
 		UserName: token.Name,
-		UserRole: cmEnum.GetUserRoleEnum(token.GetRole()).Int(),
+		UserRole: cmEnum.GetUserRoleEnum(token.GetRole()).Str(),
 	}
 
 	// Get exist payee wallet to validate
@@ -89,11 +89,19 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 		PayerWallet:     payerWallet,
 		PayeeWallet:     payeeWallet,
 		ChangeValue:     info.Money,
-		TransactionType: enum.TopupTransactionStatus.Int(),
+		TransactionType: enum.TopupTransactionStatus.Str(),
 		RequestInfo:     tokenStr,
 		Description:     info.Description,
 		Documents:       info.Documents,
 	}
+
+	switch cmEnum.GetUserRoleEnum(info.UserRole) {
+	case cmEnum.DriverRole:
+		params.DriverID = &info.UserID
+	case cmEnum.ShipperRole:
+		params.ShipperID = &info.UserID
+	}
+
 	errRs = bus.updateMoneyInWallet(ctx, tx, params)
 	if errRs != nil {
 		return *errRs
@@ -127,7 +135,7 @@ func (bus *BUS) GetWalletInfo(ctx context.Context, token modelSE.TokenInfo, usID
 
 func (bus *BUS) getWallet(ctx context.Context, userID string, role cmEnum.UserRole) (wl *model.Wallet, errRes *res.Response) {
 	// Get exist wallet to validate
-	exWallet, getErr := bus.Repo.GetWalletByUser(ctx, userID, role.Int())
+	exWallet, getErr := bus.Repo.GetWalletByUser(ctx, userID, role.Str())
 	if getErr {
 		return nil,
 			&res.Response{

@@ -4,7 +4,7 @@ CREATE TABLE vehicle_payment_info
 (
     id  SERIAL PRIMARY KEY,
     vehicle_type TEXT NOT NULL,
-    user_role INT NOT NULL,
+    user_role TEXT NOT NULL,
     velocity DOUBLE PRECISION DEFAULT 0.75,
     unit_price NUMERIC(17,2) DEFAULT 0,
     base_fare NUMERIC(17,2) DEFAULT 0,

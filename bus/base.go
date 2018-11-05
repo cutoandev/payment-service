@@ -18,7 +18,8 @@ const ExgoWalletID = "exgo"
 var SysWallet = model.Wallet{
 	ID:       "system",
 	UserID:   "system",
-	UserRole: cmEnum.AdminRole.Int(),
+	UserRole: cmEnum.AdminRole.Str(),
+	UserName: "System",
 }
 
 // BUS uses for BUS
@@ -42,7 +43,7 @@ type IBUS interface {
 	ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, info req.ConfirmReceipt) res.Response
 	CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info req.CompleteOrder) res.Response
 	CancelOrder(ctx context.Context, token modelSE.TokenInfo, infoReq req.CancelOrder) res.Response
-	GetListTransactionOfUser(ctx context.Context, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response
+	GetListTransactionOfUser(ctx context.Context, token modelSE.TokenInfo, usID string, paramsReq req.FilterParams) res.Response
 	GetTopupTransactionHistoriesByFilter(ctx context.Context, token modelSE.TokenInfo, paramsReq req.FilterParams) res.Response
 	GetWalletInfo(ctx context.Context, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response
 }

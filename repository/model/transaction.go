@@ -2,8 +2,8 @@ package model
 
 import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
+	timeUtil "bitbucket.org/exgo-microservices/exgo-common/time"
 	"encoding/json"
-	"payment-service/model/enum"
 	"time"
 )
 
@@ -19,7 +19,7 @@ type (
 		AvailableBalance float64    `db:"available_balance" structs:"available_balance"`
 		LedgerBalance    float64    `db:"ledger_balance" structs:"ledger_balance"`
 		ChangeValue      float64    `db:"change_value" structs:"change_value"`
-		TransactionType  int        `db:"transaction_type" structs:"transaction_type"`
+		TransactionType  string     `db:"transaction_type" structs:"transaction_type"`
 		Description      string     `db:"description" structs:"description"`
 		Payer            string     `db:"payer" structs:"payer"`
 		Payee            string     `db:"payee" structs:"payee"`
@@ -32,8 +32,9 @@ type (
 	TopupTransactionHistory struct {
 		PayeeID      string     `db:"payee_id" structs:"payee_id"`
 		PayerID      string     `db:"payer_id" structs:"payer_id"`
-		PayerName    string     `db:"payer_name" structs:"payer_name"`
+		PayerName    *string    `db:"payer_name" structs:"payer_name"`
 		DocumentsStr string     `db:"documents" structs:"documents"`
+		Description  string     `db:"description" structs:"description"`
 		ChangeValue  float64    `db:"change_value" structs:"change_value"`
 		CreatedAt    *time.Time `db:"created_at" structs:"created_at"`
 	}
@@ -44,8 +45,12 @@ type (
 )
 
 // ------- copier -------
-func (ts TransactionHistory) TransactionTypeStr() string {
-	return enum.GetTransactionStatusEnumByInt(ts.TransactionType).String()
+func (ts TransactionHistory) CreatedAtStr() string {
+	if ts.CreatedAt != nil {
+		createdAt, _ := timeUtil.ParseTimeLoc(ts.CreatedAt)
+		return createdAt.Format(time.RFC3339)
+	}
+	return ""
 }
 
 func (ts TopupTransactionHistory) Documents() []string {
@@ -56,4 +61,12 @@ func (ts TopupTransactionHistory) Documents() []string {
 		return []string{}
 	}
 	return temp.List
+}
+
+func (ts TopupTransactionHistory) CreatedAtStr() string {
+	if ts.CreatedAt != nil {
+		createdAt, _ := timeUtil.ParseTimeLoc(ts.CreatedAt)
+		return createdAt.Format(time.RFC3339)
+	}
+	return ""
 }

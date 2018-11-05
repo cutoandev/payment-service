@@ -2,7 +2,7 @@
 -- +migrate StatementBegin
 CREATE TABLE transaction_history
 (
-    id text PRIMARY KEY NOT NULL,
+    id TEXT PRIMARY KEY NOT NULL,
     wallet_id TEXT NOT NULL,
     shipper_id TEXT NULL,
     driver_id TEXT NULL,
@@ -11,7 +11,7 @@ CREATE TABLE transaction_history
     available_balance numeric(17,2) NOT NULL,
     ledger_balance numeric(17,2) DEFAULT 0 NOT NULL,
     change_value numeric(17,2) NOT NULL,
-    transaction_type INT NOT NULL DEFAULT 0, -- use enum
+    transaction_type TEXT NOT NULL DEFAULT 0, -- use enum
     description TEXT NOT NULL,
     payer JSONB NOT NULL,
     payee JSONB NOT NULL,

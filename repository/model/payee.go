@@ -9,6 +9,6 @@ type (
 	InternalPayeeInfo struct {
 		UserID   string `json:"user_id" structs:"user_id"`
 		UserName string `json:"user_name" structs:"user_name"`
-		Role     int    `json:"role" structs:"role"`
+		Role     string `json:"role" structs:"role"`
 	}
 )

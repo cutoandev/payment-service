@@ -100,8 +100,8 @@ func (bus *BUS) calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo mo
 	subtotal := fareBreakdown.BaseFare + fareBreakdown.Distance.Fee + fareBreakdown.RouteFee + fareBreakdown.StopFee + rs.Surge
 
 	// 3: VAT
-	switch pmInfo.UserRole {
-	case cmEnum.ShipperRole.Int():
+	switch cmEnum.GetUserRoleEnum(pmInfo.UserRole) {
+	case cmEnum.ShipperRole:
 		rs.VAT = subtotal * 0.1
 	}
 
@@ -155,7 +155,7 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo m
 			StatusText: string(
 				lang.I18n().T(
 					bus.Locale,
-					fmt.Sprintf("res_msg.schedule.waiting.%s", reqData.Schedules[n].StatusStr),
+					fmt.Sprintf("res_msg.schedule.waiting.%s", reqData.Schedules[n].Status),
 				),
 			),
 		})

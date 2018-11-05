@@ -56,7 +56,7 @@ func (h *PaymentHandler) CalculateBaseReceipt(c echo.Context) error {
 	tokenInfo := auth.DecodeToken(c.Get("user"))
 	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
 
-	if !ability.CanAccess(tokenInfo, enum.ShipperRole.String(), "Payment_CalculateBaseReceipt") {
+	if !ability.CanAccess(tokenInfo, enum.ShipperRole.Str(), "Payment_CalculateBaseReceipt") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
 			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
@@ -103,7 +103,7 @@ func (h *PaymentHandler) CalculateExtraReceipt(c echo.Context) error {
 	tokenInfo := auth.DecodeToken(c.Get("user"))
 	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
 
-	if !ability.CanAccess(tokenInfo, enum.DriverRole.String(), "Payment_CalculateExtraReceipt") &&
+	if !ability.CanAccess(tokenInfo, enum.DriverRole.Str(), "Payment_CalculateExtraReceipt") &&
 		tokenInfo.IsManagerUser() {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
@@ -364,18 +364,17 @@ func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 	tokenInfo := auth.DecodeToken(c.Get("user"))
 	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
 	userId := c.QueryParam("user_id")
-	userRole := c.QueryParam("user_role")
 
 	// Check permission
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
 		!tokenInfo.IsManagerUser() &&
-		!ability.CanAccess(tokenInfo, enum.ShipperRole.String(), "Payment_GetTransactionHistories") {
+		!ability.CanAccess(tokenInfo, enum.ShipperRole.Str(), "Payment_GetTransactionHistories") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
 			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
 		})
 	}
-	if tokenInfo.IsManagerUser() && (userId != "" || userRole != "") {
+	if tokenInfo.IsManagerUser() && (userId == "") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusNotAcceptable,
 			Message: string(lang.I18n().T(locale, "res_msg.missing_info")),
@@ -383,7 +382,23 @@ func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 	}
 	if tokenInfo.IsShipper() {
 		userId = tokenInfo.UserID
-		userRole = enum.ShipperRole.String()
+	}
+
+	// Get params from URL
+	page, _ := strconv.Atoi(c.QueryParam("page"))
+	pageSize, _ := strconv.Atoi(c.QueryParam("page_size"))
+	sortType := c.QueryParam("sort_type")
+
+	filtersJson := c.QueryParam("filters")
+	filters := req.TransactionHistoriesFilter{}
+	json.Unmarshal([]byte(filtersJson), &filters)
+
+	paramsReq := req.FilterParams{
+		Page:      page,
+		PageSize:  pageSize,
+		SortType:  sortType,
+		StartDate: filters.StartDate,
+		EndDate:   filters.EndDate,
 	}
 
 	ctx := c.Request().Context()
@@ -391,7 +406,7 @@ func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 		ctx = context.Background()
 	}
 
-	result := h.BUS.GetListTransactionOfUser(ctx, tokenInfo, userId, enum.GetUserRoleEnum(userRole))
+	result := h.BUS.GetListTransactionOfUser(ctx, tokenInfo, userId, paramsReq)
 	return c.JSON(result.Status, result)
 }
 
@@ -452,7 +467,7 @@ func (h *PaymentHandler) GetWalletInfo(c echo.Context) error {
 	// Check permission
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
 		!tokenInfo.IsManagerUser() &&
-		!ability.CanAccess(tokenInfo, enum.ShipperRole.String(), "Payment_GetWalletInfo") {
+		!ability.CanAccess(tokenInfo, enum.ShipperRole.Str(), "Payment_GetWalletInfo") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
 			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
@@ -466,7 +481,7 @@ func (h *PaymentHandler) GetWalletInfo(c echo.Context) error {
 	}
 	if tokenInfo.IsShipper() {
 		userId = tokenInfo.UserID
-		userRole = enum.ShipperRole.String()
+		userRole = enum.ShipperRole.Str()
 	}
 
 	ctx := c.Request().Context()

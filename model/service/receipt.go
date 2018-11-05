@@ -30,13 +30,13 @@ type (
 
 	WaitingFeeExtraReceipt struct {
 		ScheduleID string  `json:"schedule_id"`
-		StatusStr  string  `json:"status"`
+		Status     string  `json:"status"`
 		Minutes    float64 `json:"minutes"`
 		Fee        float64 `json:"fee"`
 	}
 
 	OtherFeeExtraReceipt struct {
-		Type     int      `json:"type"`
+		Type     string   `json:"type"`
 		Name     string   `json:"name"`
 		Fee      float64  `json:"fee"`
 		Note     string   `json:"note"`

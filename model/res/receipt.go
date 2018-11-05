@@ -66,7 +66,7 @@ type (
 	}
 
 	ExtraOtherFee struct {
-		Type     int      `json:"type" structs:"type"`
+		Type     string   `json:"type" structs:"type"`
 		Name     string   `json:"name" structs:"name"`
 		Fee      float64  `json:"fee" structs:"fee"`
 		Note     string   `json:"note" structs:"note"`

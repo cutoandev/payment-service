@@ -6,42 +6,28 @@ type BalanceType int
 
 const (
 	// BothBalanceType is available + ledger balance
-	BothBalanceType BalanceType = 0
+	BothBalanceType BalanceType = iota
 	// AvailableBalanceType is available balance
-	AvailableBalanceType BalanceType = 1
+	AvailableBalanceType
 	// LedgerBalanceType is ledger balance
-	LedgerBalanceType BalanceType = 2
+	LedgerBalanceType
 )
 
-func (s BalanceType) String() string {
-	switch s {
-	case AvailableBalanceType:
-		return "AvailableBalance"
-	case LedgerBalanceType:
-		return "LedgerBalance"
-	default:
-		return "BothBalance"
-	}
+func (s BalanceType) Str() string {
+	return []string{"BothBalance", "AvailableBalance", "LedgerBalance"}[s]
 }
 
 // Int parses enum to int
 func (s BalanceType) Int() int {
-	switch s {
-	case AvailableBalanceType:
-		return int(AvailableBalanceType)
-	case LedgerBalanceType:
-		return int(LedgerBalanceType)
-	default:
-		return int(BothBalanceType)
-	}
+	return int(s)
 }
 
 // GetBalanceTypeEnum : return const by id
 func GetBalanceTypeEnum(s string) BalanceType {
 	switch strings.ToLower(s) {
-	case strings.ToLower(AvailableBalanceType.String()):
+	case strings.ToLower(AvailableBalanceType.Str()):
 		return AvailableBalanceType
-	case strings.ToLower(LedgerBalanceType.String()):
+	case strings.ToLower(LedgerBalanceType.Str()):
 		return LedgerBalanceType
 	default:
 		return BothBalanceType
@@ -50,12 +36,5 @@ func GetBalanceTypeEnum(s string) BalanceType {
 
 // GetBalanceTypeEnumByInt : return const by id
 func GetBalanceTypeEnumByInt(index int) BalanceType {
-	switch index {
-	case 1:
-		return AvailableBalanceType
-	case 2:
-		return LedgerBalanceType
-	default:
-		return BothBalanceType
-	}
+	return []BalanceType{BothBalanceType, AvailableBalanceType, LedgerBalanceType}[index]
 }
