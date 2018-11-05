@@ -49,8 +49,7 @@ func registerHandler(v *echo.Group) {
 // RequestID middleware adds request ID
 func RequestID(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
-		rid := random.String(32)
-		c.Request().Header.Set(echo.HeaderXRequestID, rid)
+		c.Request().Header.Set(echo.HeaderXRequestID, random.String(32))
 		return next(c)
 	}
 }
@@ -59,7 +58,6 @@ func RequestID(next echo.HandlerFunc) echo.HandlerFunc {
 func InitServer() {
 	Server = echo.New()
 	Server.Use(RequestID)
-
 	Server.Use(middleware.SecureWithConfig(middleware.SecureConfig{
 		HSTSMaxAge: 3600,
 	}))
