@@ -1,6 +1,7 @@
 package config
 
 import (
+	"github.com/labstack/gommon/random"
 	"net/http"
 	"os"
 	paymentBUS "payment-service/bus"
@@ -45,9 +46,20 @@ func registerHandler(v *echo.Group) {
 	deliveryHTTP.NewHTTPPaymentHandler(v, httpCompanyHandler)
 }
 
+// RequestID middleware adds request ID
+func RequestID(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		rid := random.String(32)
+		c.Request().Header.Set(echo.HeaderXRequestID, rid)
+		return next(c)
+	}
+}
+
 // InitServer echo web server
 func InitServer() {
 	Server = echo.New()
+	Server.Use(RequestID)
+
 	Server.Use(middleware.SecureWithConfig(middleware.SecureConfig{
 		HSTSMaxAge: 3600,
 	}))
