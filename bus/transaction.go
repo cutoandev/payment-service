@@ -1,6 +1,7 @@
 package bus
 
 import (
+	"bitbucket.org/exgo-microservices/exgo-common/lang"
 	"bitbucket.org/exgo-microservices/exgo-common/slice"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
@@ -8,7 +9,6 @@ import (
 	"github.com/jinzhu/copier"
 	"net/http"
 	"payment-service/bus/service"
-	"payment-service/config/lang"
 	"payment-service/model/enum"
 	"payment-service/model/req"
 	"payment-service/model/res"

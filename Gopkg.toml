@@ -41,10 +41,6 @@
   name = "github.com/labstack/gommon"
   version = "0.2.6"
 
-[[constraint]]
-  name = "github.com/qor/i18n"
-  version = "1.0.0"
-
 [prune]
   go-tests = true
   unused-packages = true

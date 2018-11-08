@@ -1,6 +1,7 @@
 package bus
 
 import (
+	"bitbucket.org/exgo-microservices/exgo-common/lang"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
@@ -11,7 +12,6 @@ import (
 	"github.com/jmoiron/sqlx"
 	"github.com/lucsky/cuid"
 	"net/http"
-	"payment-service/config/lang"
 	"payment-service/model/enum"
 	"payment-service/model/req"
 	"payment-service/model/res"
