@@ -1,6 +1,7 @@
 package http
 
 import (
+	"bitbucket.org/exgo-microservices/exgo-common/lang"
 	"bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"bitbucket.org/exgo-microservices/exgo-security/ability"
 	"bitbucket.org/exgo-microservices/exgo-security/auth"
@@ -12,7 +13,6 @@ import (
 	"net/http"
 	"os"
 	"payment-service/bus"
-	"payment-service/config/lang"
 	"payment-service/model/req"
 	"payment-service/model/res"
 	"strconv"

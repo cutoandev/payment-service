@@ -1,6 +1,7 @@
 package bus
 
 import (
+	"bitbucket.org/exgo-microservices/exgo-common/lang"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
@@ -10,7 +11,6 @@ import (
 	"net/http"
 	"os"
 	"payment-service/bus/service"
-	"payment-service/config/lang"
 	"payment-service/model/enum"
 	"payment-service/model/req"
 	"payment-service/model/res"

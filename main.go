@@ -1,8 +1,8 @@
 package main
 
 import (
+	"bitbucket.org/exgo-microservices/exgo-common/lang"
 	"payment-service/config"
-	"payment-service/config/lang"
 	"strconv"
 
 	"bitbucket.org/exgo-microservices/exgo-common/log"

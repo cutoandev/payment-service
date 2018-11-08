@@ -1,6 +1,6 @@
 package res
 
-import "payment-service/config/lang"
+import "bitbucket.org/exgo-microservices/exgo-common/lang"
 
 // Response struct for return
 type Response struct {
