@@ -89,7 +89,7 @@ func (bus *BUS) GetTopupTransactionHistoriesByFilter(ctx context.Context, token 
 		}
 	}
 
-	// Get transaction history list for user
+	// Get topu transaction history list
 	tsHistories, getErr := bus.Repo.GetTopupTransHistoriesByFilter(ctx, paramsReq)
 	if tsHistories == nil || getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", bus.Locale)
@@ -117,9 +117,16 @@ func (bus *BUS) GetTopupTransactionHistoriesByFilter(ctx context.Context, token 
 		tsHistoriesRs = append(tsHistoriesRs, tempRs)
 	}
 
-	return res.Data(http.StatusOK, "res_msg.history.get_list_success", bus.Locale,
+	// Get total topup transaction history list
+	total, getErr := bus.Repo.GetTotalTopupTransHistoriesByFilter(ctx, paramsReq)
+	if getErr {
+		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.can_not_count", bus.Locale)
+	}
+
+	return res.Data(http.StatusOK, "res_msg.transaction.history.get_list_success", bus.Locale,
 		map[string]interface{}{
 			"transaction_histories": tsHistoriesRs,
+			"count":                 total,
 		},
 	)
 }

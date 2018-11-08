@@ -152,7 +152,7 @@ func (pg *pgRepo) GetTopupTransHistoriesByFilter(ctx context.Context, paramsReq 
 		ORDER BY %s
 		OFFSET :page
       	LIMIT :page_size`
-	log.Args("Get transaction histories of user", args)
+	log.Args("Get topup transaction histories of user", args)
 
 	// Where Condition
 	whereConditions := ""
@@ -192,4 +192,49 @@ func (pg *pgRepo) GetTopupTransHistoriesByFilter(ctx context.Context, paramsReq 
 		return tsHises, false
 	}
 	return nil, false
+}
+
+// GetTotalTopupTransHistoriesByFilter
+func (pg *pgRepo) GetTotalTopupTransHistoriesByFilter(ctx context.Context, paramsReq req.FilterParams) (count int, getErr bool) {
+	args := structs.Map(paramsReq)
+	args["statuses"] = []string{
+		enum.TopupTransactionStatus.Str(),
+	}
+
+	q :=
+		`SELECT COUNT(payee)
+		FROM transaction_history 
+		WHERE transaction_type IN (:statuses) %s`
+	log.Args("Get total topup transaction histories of user", args)
+
+	// Where Condition
+	whereConditions := ""
+	if paramsReq.StartDate != nil {
+		whereConditions += "AND created_at >= :start_date "
+	}
+	if paramsReq.EndDate != nil {
+		whereConditions += "AND created_at <= :end_date "
+	}
+	q = fmt.Sprintf(q, whereConditions)
+
+	// Prepare query
+	query, argsTemp, err := sqlx.Named(q, args)
+	if err != nil {
+		log.Error("Named Error: ", err)
+		return 0, true
+	}
+	query, argsTemp, err = sqlx.In(query, argsTemp...)
+	if err != nil {
+		log.Error("SQLX.In() get Error: ", err)
+		return 0, true
+	}
+	query = pg.DB.Rebind(query)
+
+	rsNum := 0
+	err = pg.DB.GetContext(ctx, &rsNum, query, argsTemp...)
+	if err != nil {
+		log.Error("GetTotalTopupTransHistoriesByFilter! Error: ", err)
+		return 0, true
+	}
+	return rsNum, false
 }
