@@ -72,6 +72,7 @@ vn:
         not_found_list: 'Không tìm thấy lịch sử giao dịch nào'
         get_list_success: 'Lấy danh sách lịch sử giao dịch thành công'
         get_list_user_fail: 'Lấy danh sách thông tin người dùng thất bại'
+        can_not_count: 'Không thể lấy được tổng số lượng danh sách lịch sử giao dịch'
     schedule:
       waiting:
         GetEmptyCont: 'Phí chờ Lấy cont rỗng'

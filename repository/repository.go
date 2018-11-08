@@ -17,6 +17,7 @@ type IRepo interface {
 	GetTranHistoryByReceiptIDAndTranType(ctx context.Context, odID string, exType enum.TransactionType) (rs *model.TransactionHistory, getErr bool)
 	GetTransHistoriesOfUser(ctx context.Context, usID string, paramsReq req.FilterParams) (rs []*model.TransactionHistory, getErr bool)
 	GetTopupTransHistoriesByFilter(ctx context.Context, paramsReq req.FilterParams) (rs []*model.TopupTransactionHistory, getErr bool)
+	GetTotalTopupTransHistoriesByFilter(ctx context.Context, paramsReq req.FilterParams) (count int, getErr bool)
 
 	CreateWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet) bool
 	CreateEstimationHistory(ctx context.Context, tx *sqlx.Tx, estHistory model.EstimationHistory) bool
