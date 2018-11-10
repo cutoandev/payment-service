@@ -1,8 +1,4 @@
 vn:
-  jwt:
-    missing: 'Thiếu mã xác nhận hoặc mã xác nhận không đúng định dạng'
-    invalid_expired: 'Mã xác nhận không hợp lệ hoặc đã hết hạn'
-
   res_msg:
     missing_info: 'Thiếu thông tin'
     not_allow_to_access_api: 'Không có quyền truy cập'
