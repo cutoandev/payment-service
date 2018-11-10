@@ -1,13 +1,13 @@
 package http
 
 import (
+	"bitbucket.org/exgo-microservices/exgo-common/govalidator"
 	"bitbucket.org/exgo-microservices/exgo-common/lang"
 	"bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"bitbucket.org/exgo-microservices/exgo-security/ability"
 	"bitbucket.org/exgo-microservices/exgo-security/auth"
 	"context"
 	"encoding/json"
-	"github.com/asaskevich/govalidator"
 	"github.com/dgrijalva/jwt-go"
 	"github.com/labstack/echo"
 	"net/http"
@@ -73,7 +73,7 @@ func (h *PaymentHandler) CalculateBaseReceipt(c echo.Context) error {
 	}
 
 	// Validate request data
-	_, errVal := govalidator.ValidateStruct(estimateReq)
+	_, errVal := govalidator.ValidateStruct(estimateReq, locale)
 	if errVal != nil {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
@@ -121,7 +121,7 @@ func (h *PaymentHandler) CalculateExtraReceipt(c echo.Context) error {
 	}
 
 	// Validate request data
-	_, errVal := govalidator.ValidateStruct(estimateReq)
+	_, errVal := govalidator.ValidateStruct(estimateReq, locale)
 	if errVal != nil {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
@@ -169,7 +169,7 @@ func (h *PaymentHandler) CreateWallet(c echo.Context) error {
 	}
 
 	// Validate request data
-	_, errVal := govalidator.ValidateStruct(walletReq)
+	_, errVal := govalidator.ValidateStruct(walletReq, locale)
 	if errVal != nil {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
@@ -212,7 +212,7 @@ func (h *PaymentHandler) TopupWallet(c echo.Context) error {
 	}
 
 	// Validate request data
-	_, errVal := govalidator.ValidateStruct(topupReq)
+	_, errVal := govalidator.ValidateStruct(topupReq, locale)
 	if errVal != nil {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
@@ -255,7 +255,7 @@ func (h *PaymentHandler) CompleteOrder(c echo.Context) error {
 	}
 
 	// Validate request data
-	_, errVal := govalidator.ValidateStruct(odReq)
+	_, errVal := govalidator.ValidateStruct(odReq, locale)
 	if errVal != nil {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
@@ -298,7 +298,7 @@ func (h *PaymentHandler) CancelOrder(c echo.Context) error {
 	}
 
 	// Validate request data
-	_, errVal := govalidator.ValidateStruct(odReq)
+	_, errVal := govalidator.ValidateStruct(odReq, locale)
 	if errVal != nil {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
@@ -340,7 +340,7 @@ func (h *PaymentHandler) ConfirmReceipt(c echo.Context) error {
 	}
 
 	// Validate request data
-	_, errVal := govalidator.ValidateStruct(odReq)
+	_, errVal := govalidator.ValidateStruct(odReq, locale)
 	if errVal != nil {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
