@@ -2,6 +2,7 @@ package bus
 
 import (
 	"bitbucket.org/exgo-microservices/exgo-common/lang"
+	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	"bitbucket.org/exgo-microservices/exgo-common/slice"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
@@ -58,6 +59,16 @@ func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.Toke
 			map[string]interface{}{
 				"order_id": ts.OrderID,
 			}))
+
+		// If transaction type is Cancel. Add - before
+		specialStatues := map[string]bool{
+			enum.ConfirmReceiptTransactionStatus.Str(): true,
+			enum.CancelOrderTransactionStatus.Str():    true,
+		}
+		if specialStatues[ts.TransactionType] {
+			ts.ChangeValue = -ts.ChangeValue
+		}
+		tempRs.ChangeValue = cmMath.Round(ts.ChangeValue)
 		tsHistoriesRs = append(tsHistoriesRs, tempRs)
 	}
 

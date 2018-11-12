@@ -3,6 +3,7 @@ package bus
 import (
 	"bitbucket.org/exgo-microservices/exgo-common/lang"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
+	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
@@ -153,6 +154,8 @@ func (bus *BUS) getWallet(ctx context.Context, userID string, role cmEnum.UserRo
 		}
 		return exWallet, &res.Response{Status: http.StatusForbidden, Message: msg}
 	}
+	exWallet.AvailableBalance = cmMath.Round(exWallet.AvailableBalance)
+	exWallet.LedgerBalance = cmMath.Round(exWallet.LedgerBalance)
 	return exWallet, nil
 }
 
