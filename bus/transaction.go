@@ -59,8 +59,13 @@ func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.Toke
 			map[string]interface{}{
 				"order_id": ts.OrderID,
 			}))
+
 		// If transaction type is Cancel. Add - before
-		if ts.TransactionType == enum.CancelOrderTransactionStatus.Str() {
+		specialStatues := map[string]bool{
+			enum.ConfirmReceiptTransactionStatus.Str(): true,
+			enum.CancelOrderTransactionStatus.Str():    true,
+		}
+		if specialStatues[ts.TransactionType] {
 			ts.ChangeValue = -ts.ChangeValue
 		}
 		tempRs.ChangeValue = cmMath.Round(ts.ChangeValue)
