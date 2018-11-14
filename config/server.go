@@ -61,6 +61,9 @@ func InitServer() {
 	Server.Use(middleware.SecureWithConfig(middleware.SecureConfig{
 		HSTSMaxAge: 3600,
 	}))
+	Server.Use(middleware.GzipWithConfig(middleware.GzipConfig{
+		Level: 5,
+	}))
 
 	// Middleware
 	loggerSetting(Server)
