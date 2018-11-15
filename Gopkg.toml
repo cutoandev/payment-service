@@ -26,7 +26,7 @@
 
 
 [[constraint]]
-  branch = "develop"
+  branch = "staging"
   name = "bitbucket.org/exgo-microservices/exgo-common"
 
 [[constraint]]
