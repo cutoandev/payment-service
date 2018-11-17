@@ -30,6 +30,10 @@
   name = "bitbucket.org/exgo-microservices/exgo-common"
 
 [[constraint]]
+  branch = "staging"
+  name = "bitbucket.org/exgo-microservices/exgo-security"
+
+[[constraint]]
   name = "github.com/fatih/structs"
   version = "1.0.0"
 
