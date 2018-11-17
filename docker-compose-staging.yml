@@ -2,7 +2,7 @@ version: '2'
 
 services:
   payment-service:
-    container_name: payment-service-dev
+    container_name: payment-service-staging
     build:
       context: .
     image: payment-service-dev:1.0
