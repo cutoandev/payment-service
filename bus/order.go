@@ -257,15 +257,17 @@ func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, infoRe
 	}
 
 	// -- Phí phạt cho Shipper
-	rsErr := bus.fineFeeWhenCancelOrder(ctx, tx, ParamsForHandleCanceledOrder{
-		TokenStr:      tokenStr,
-		ReqInfo:       infoReq,
-		ShipperWallet: shWallet,
-		DriverWallet:  drWallet,
-		ExgoWallet:    exWallet,
-	})
-	if rsErr != nil {
-		return *rsErr
+	if cmEnum.GetOrderStatusEnum(infoReq.Order.Status) != cmEnum.ExpiredOrderStatus {
+		rsErr := bus.fineFeeWhenCancelOrder(ctx, tx, ParamsForHandleCanceledOrder{
+			TokenStr:      tokenStr,
+			ReqInfo:       infoReq,
+			ShipperWallet: shWallet,
+			DriverWallet:  drWallet,
+			ExgoWallet:    exWallet,
+		})
+		if rsErr != nil {
+			return *rsErr
+		}
 	}
 
 	// --- Stop transaction
