@@ -50,8 +50,8 @@ vn:
         shipper_add_ex_waiting_fee_total_to_exgo_description: 'Chuyển tổng tiền chờ phát sinh từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
         shipper_add_ex_other_fee_total_to_exgo_description: 'Chuyển tổng tiền các phí khác phát sinh từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
         shipper_add_fine_fee_to_exgo_description: 'Chuyển tiền phạt từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
-      ledger_balance:
-      both_balance:
+      cash:
+        shipper_confirm_receipt: 'Chủ hàng xác nhận hóa đơn'
       complete_order_success: 'Chuyển tiền vào ví của tài xế thành công'
       complete_order_fail: 'Chuyển tiền vào ví của tài xế thất bại'
       confirm_order_success: 'Xác nhận hóa đơn cho đơn hàng thành công'

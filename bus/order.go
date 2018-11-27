@@ -99,46 +99,59 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 	// --- Start transaction
 	tx := bus.Repo.GetDB().MustBegin()
 
-	// Subtract Total price from Shipper's AVAILABLE wallet
-	params := UpdateMoneyForWalletParams{
-		ShipperID:       &info.ShipperID,
-		OrderID:         &info.OrderID,
-		ReceiptID:       &info.ReceiptID,
-		BalanceType:     enum.AvailableBalanceType,
-		PayerWallet:     &SysWallet,
-		PayeeWallet:     shWallet,
-		ChangeValue:     -rc.Data.Total,
-		TransactionType: enum.SysTransactionStatus.Str(),
-		RequestInfo:     tokenStr,
-		Description: string(lang.I18n().T(
-			bus.Locale,
-			"res_msg.transaction.available_balance.sys_subtract_total_from_shipper_description"),
-		),
-	}
-	errRs := bus.updateMoneyInWallet(ctx, tx, params)
-	if errRs != nil {
-		return *errRs
-	}
+	if cmEnum.TopupPaymentType == cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
+		// Subtract Total price from Shipper's AVAILABLE wallet
+		params := UpdateMoneyForWalletParams{
+			ShipperID:       &info.ShipperID,
+			OrderID:         &info.Order.ID,
+			ReceiptID:       &info.ReceiptID,
+			BalanceType:     enum.AvailableBalanceType,
+			PayerWallet:     &SysWallet,
+			PayeeWallet:     shWallet,
+			ChangeValue:     -rc.Data.Total,
+			TransactionType: enum.SysTransactionStatus.Str(),
+			RequestInfo:     tokenStr,
+			Description:     string(lang.I18n().T(bus.Locale, "res_msg.transaction.available_balance.sys_subtract_total_from_shipper_description")),
+		}
+		errRs := bus.updateMoneyInWallet(ctx, tx, params)
+		if errRs != nil {
+			return *errRs
+		}
 
-	// Add Total price to Exgo's AVAILABLE wallet
-	params = UpdateMoneyForWalletParams{
-		ShipperID:       &info.ShipperID,
-		OrderID:         &info.OrderID,
-		ReceiptID:       &info.ReceiptID,
-		BalanceType:     enum.AvailableBalanceType,
-		PayerWallet:     shWallet,
-		PayeeWallet:     exWallet,
-		ChangeValue:     rc.Data.Total,
-		TransactionType: enum.ConfirmReceiptTransactionStatus.Str(),
-		RequestInfo:     tokenStr,
-		Description: string(lang.I18n().T(
-			bus.Locale,
-			"res_msg.transaction.available_balance.add_total_from_shipper_to_exgo_description"),
-		),
-	}
-	errRs = bus.updateMoneyInWallet(ctx, tx, params)
-	if errRs != nil {
-		return *errRs
+		// Add Total price to Exgo's AVAILABLE wallet
+		params = UpdateMoneyForWalletParams{
+			ShipperID:       &info.ShipperID,
+			OrderID:         &info.Order.ID,
+			ReceiptID:       &info.ReceiptID,
+			BalanceType:     enum.AvailableBalanceType,
+			PayerWallet:     shWallet,
+			PayeeWallet:     exWallet,
+			ChangeValue:     rc.Data.Total,
+			TransactionType: enum.ConfirmReceiptTransactionStatus.Str(),
+			RequestInfo:     tokenStr,
+			Description:     string(lang.I18n().T(bus.Locale, "res_msg.transaction.available_balance.add_total_from_shipper_to_exgo_description")),
+		}
+		errRs = bus.updateMoneyInWallet(ctx, tx, params)
+		if errRs != nil {
+			return *errRs
+		}
+	} else if cmEnum.CashPaymentType == cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
+		// Transaction ghi nhận thông shipper đã đồng ý cho receipt này dạng cash
+		// Không cần có: BalanceType, PayerWallet, PayeeWallet
+		params := UpdateMoneyForWalletParams{
+			ShipperID:        &info.ShipperID,
+			OrderID:          &info.Order.ID,
+			OrderPaymentType: &info.Order.PaymentType,
+			ReceiptID:        &info.ReceiptID,
+			ChangeValue:      -rc.Data.Total,
+			TransactionType:  enum.ConfirmReceiptTransactionStatus.Str(),
+			RequestInfo:      tokenStr,
+			Description:      string(lang.I18n().T(bus.Locale, "res_msg.transaction.cash.shipper_confirm_receipt")),
+		}
+		errRs := bus.updateMoneyInWallet(ctx, tx, params)
+		if errRs != nil {
+			return *errRs
+		}
 	}
 
 	// --- Stop transaction
@@ -147,7 +160,6 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 		log.Error(err)
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.confirm_order_fail", bus.Locale)
 	}
-
 	return res.Message(http.StatusOK, "res_msg.transaction.confirm_order_success", bus.Locale)
 }
 

@@ -8,7 +8,11 @@ import (
 
 type (
 	ConfirmReceipt struct {
-		OrderID   string `json:"order_id" valid:"required,emoji,length(20|30)"`
+		Order struct {
+			ID          string `json:"id" valid:"required,emoji,length(20|30)"`
+			Status      string `json:"status" valid:"required,emoji"`
+			PaymentType string `json:"payment_type" valid:"required,emoji,in(Cash)"`
+		} `json:"order" valid:"required"`
 		ShipperID string `json:"shipper_id" valid:"required,emoji,length(20|30)"`
 		ReceiptID string `json:"receipt_id" valid:"required,emoji,length(20|30)"`
 	}

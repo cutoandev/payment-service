@@ -16,10 +16,10 @@ import (
 func (pg *pgRepo) CreateTransactionHistory(ctx context.Context, tx *sqlx.Tx, tr model.TransactionHistory) bool {
 	q :=
 		`INSERT INTO transaction_history(
-			id, wallet_id, shipper_id, driver_id, order_id, receipt_id, 
+			id, wallet_id, shipper_id, driver_id, order_id, receipt_id, payment_type,
 			available_balance, ledger_balance, change_value, transaction_type, description, payer, payee, request_info, documents)
 		VALUES(
-			:id, :wallet_id, :shipper_id, :driver_id, :order_id, :receipt_id, 
+			:id, :wallet_id, :shipper_id, :driver_id, :order_id, :receipt_id, :payment_type,
 			:available_balance, :ledger_balance, :change_value, :transaction_type, :description, :payer, :payee, :request_info, :documents)`
 	log.Args("Create transaction", tr)
 

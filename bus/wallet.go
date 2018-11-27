@@ -21,18 +21,19 @@ import (
 
 type (
 	UpdateMoneyForWalletParams struct {
-		BalanceType     enum.BalanceType
-		PayerWallet     *model.Wallet
-		PayeeWallet     *model.Wallet
-		ShipperID       *string
-		DriverID        *string
-		OrderID         *string
-		ReceiptID       *string
-		ChangeValue     float64
-		TransactionType string
-		Description     string
-		Documents       []string
-		RequestInfo     string
+		BalanceType      enum.BalanceType
+		PayerWallet      *model.Wallet
+		PayeeWallet      *model.Wallet
+		ShipperID        *string
+		DriverID         *string
+		OrderID          *string
+		OrderPaymentType *string
+		ReceiptID        *string
+		ChangeValue      float64
+		TransactionType  string
+		Description      string
+		Documents        []string
+		RequestInfo      string
 	}
 )
 
@@ -160,6 +161,20 @@ func (bus *BUS) getWallet(ctx context.Context, userID string, role cmEnum.UserRo
 }
 
 func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info UpdateMoneyForWalletParams) (errRes *res.Response) {
+	tempTsHistory := model.TransactionHistory{
+		ID:              cuid.New(),
+		ShipperID:       info.ShipperID,
+		DriverID:        info.DriverID,
+		OrderID:         info.OrderID,
+		ReceiptID:       info.ReceiptID,
+		ChangeValue:     info.ChangeValue,
+		TransactionType: info.TransactionType,
+		Description:     info.Description,
+		Documents:       ParseDocumentsToStr(info.Documents),
+		RequestInfo:     info.RequestInfo,
+	}
+
+	// Ví thanh toán
 	payerInfo, _ := json.Marshal(
 		model.InternalPayer{},
 	)
@@ -174,33 +189,27 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 			},
 		)
 	}
+	tempTsHistory.Payer = string(payerInfo)
 
+	// Ví thụ hưởng
 	payeeInfo, _ := json.Marshal(
-		model.InternalPayee{
-			Info: model.InternalPayeeInfo{
-				UserID:   info.PayeeWallet.UserID,
-				UserName: info.PayeeWallet.UserName,
-				Role:     info.PayeeWallet.UserRole,
-			},
-		},
+		model.InternalPayee{},
 	)
-	tempTsHistory := model.TransactionHistory{
-		ID:               cuid.New(),
-		WalletID:         info.PayeeWallet.ID,
-		ShipperID:        info.ShipperID,
-		DriverID:         info.DriverID,
-		OrderID:          info.OrderID,
-		ReceiptID:        info.ReceiptID,
-		AvailableBalance: info.PayeeWallet.AvailableBalance,
-		LedgerBalance:    info.PayeeWallet.LedgerBalance,
-		ChangeValue:      info.ChangeValue,
-		TransactionType:  info.TransactionType,
-		Description:      info.Description,
-		Payer:            string(payerInfo),
-		Payee:            string(payeeInfo),
-		Documents:        ParseDocumentsToStr(info.Documents),
-		RequestInfo:      info.RequestInfo,
+	if info.PayeeWallet != nil {
+		payeeInfo, _ = json.Marshal(
+			model.InternalPayee{
+				Info: &model.InternalPayeeInfo{
+					UserID:   info.PayeeWallet.UserID,
+					UserName: info.PayeeWallet.UserName,
+					Role:     info.PayeeWallet.UserRole,
+				},
+			},
+		)
+		tempTsHistory.WalletID = &info.PayeeWallet.ID
+		tempTsHistory.AvailableBalance = info.PayeeWallet.AvailableBalance
+		tempTsHistory.LedgerBalance = info.PayeeWallet.LedgerBalance
 	}
+	tempTsHistory.Payee = string(payeeInfo)
 
 	switch info.BalanceType {
 	case enum.BothBalanceType:
@@ -210,6 +219,21 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		tempTsHistory.AvailableBalance += info.ChangeValue
 	case enum.LedgerBalanceType:
 		tempTsHistory.LedgerBalance += info.ChangeValue
+	}
+	// Set payment type + Balance for creating transaction
+	if info.OrderPaymentType != nil {
+		paymentType := ""
+		switch cmEnum.GetPaymentTypeEnum(*info.OrderPaymentType) {
+		case cmEnum.CashPaymentType:
+			paymentType = cmEnum.CashPaymentType.Str()
+		case cmEnum.TopupPaymentType:
+			paymentType = cmEnum.TopupPaymentType.Str()
+		case cmEnum.UnknownPaymentType:
+			paymentType = cmEnum.UnknownPaymentType.Str()
+		}
+		if len(paymentType) > 0 {
+			tempTsHistory.PaymentType = &paymentType
+		}
 	}
 
 	if !bus.Repo.CreateTransactionHistory(ctx, tx, tempTsHistory) {
@@ -222,6 +246,11 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		}
 	}
 
+	// Not subtract order fee to wallet of shipper if order payment type is CASH
+	if cmEnum.GetPaymentTypeEnum(*info.OrderPaymentType) == cmEnum.CashPaymentType {
+		return nil
+	}
+
 	if !bus.Repo.UpdateBalanceWallet(ctx, tx, *info.PayeeWallet, info.ChangeValue, info.BalanceType) {
 		if err := tx.Rollback(); err != nil {
 			log.Error("Rollback UpdateBalanceWallet()! Error:", err)
@@ -231,6 +260,5 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 			Message: string(lang.I18n().T(bus.Locale, "res_msg.wallet.change_balance_fail")),
 		}
 	}
-
 	return nil
 }
