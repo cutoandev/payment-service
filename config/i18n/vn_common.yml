@@ -69,3 +69,5 @@ vn:
       user_id: 'Mã định danh người dùng'
       user_role: 'Vai trò người dùng'
       money: 'Số tiền'
+      transport_type: 'Phương thức vận chuyển'
+      payment_type: 'Phương thức thanh toán'

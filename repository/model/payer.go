@@ -7,9 +7,9 @@ type (
 		Info *InternalPayerInfo `json:"payer" structs:"payer"`
 	}
 	InternalPayerInfo struct {
-		UserID   string `json:"user_id" structs:"user_id"`
-		UserName string `json:"user_name" structs:"user_name"`
-		Role     string `json:"role" structs:"role"`
+		UserID   string `json:"user_id,omitempty" structs:"user_id,omitempty"`
+		UserName string `json:"user_name,omitempty" structs:"user_name,omitempty"`
+		Role     string `json:"role,omitempty" structs:"role,omitempty"`
 	}
 
 	// ExternalPayer use to marshal JSON to store in DB
@@ -17,9 +17,9 @@ type (
 		Info ExternalPayerInfo `json:"payer" structs:"payer"`
 	}
 	ExternalPayerInfo struct {
-		Name        string `db:"name" structs:"name"`
-		Phone       string `db:"phone" structs:"phone"`
-		BankName    string `db:"bank_name" structs:"bank_name"`
-		BankAccount string `db:"bank_account" structs:"bank_account"`
+		Name        string `db:"name" structs:"name,omitempty"`
+		Phone       string `db:"phone" structs:"phone,omitempty"`
+		BankName    string `db:"bank_name" structs:"bank_name,omitempty"`
+		BankAccount string `db:"bank_account" structs:"bank_account,omitempty"`
 	}
 )

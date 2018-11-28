@@ -11,11 +11,12 @@ type (
 	// TransactionHistory is table in DB
 	TransactionHistory struct {
 		ID               string     `db:"id" structs:"id"`
-		WalletID         string     `db:"wallet_id" structs:"wallet_id"`
+		WalletID         *string    `db:"wallet_id" structs:"wallet_id"`
 		ShipperID        *string    `db:"shipper_id" structs:"shipper_id"`
 		DriverID         *string    `db:"driver_id" structs:"driver_id"`
 		OrderID          *string    `db:"order_id" structs:"order_id"`
 		ReceiptID        *string    `db:"receipt_id" structs:"receipt_id"`
+		PaymentType      *string    `db:"payment_type" structs:"payment_type"`
 		AvailableBalance float64    `db:"available_balance" structs:"available_balance"`
 		LedgerBalance    float64    `db:"ledger_balance" structs:"ledger_balance"`
 		ChangeValue      float64    `db:"change_value" structs:"change_value"`
