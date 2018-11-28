@@ -3,7 +3,6 @@ package bus
 import (
 	"bitbucket.org/exgo-microservices/exgo-common/lang"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
-	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
@@ -24,16 +23,14 @@ type (
 		BalanceType      enum.BalanceType
 		PayerWallet      *model.Wallet
 		PayeeWallet      *model.Wallet
-		ShipperID        *string
-		DriverID         *string
-		OrderID          *string
-		OrderPaymentType *string
+		Order            req.OrderBaseInfo
 		ReceiptID        *string
 		ChangeValue      float64
 		TransactionType  string
 		Description      string
 		Documents        []string
 		RequestInfo      string
+		NotUpdateBalance bool
 	}
 )
 
@@ -99,9 +96,9 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 
 	switch cmEnum.GetUserRoleEnum(info.UserRole) {
 	case cmEnum.DriverRole:
-		params.DriverID = &info.UserID
+		params.Order.DriverID = info.UserID
 	case cmEnum.ShipperRole:
-		params.ShipperID = &info.UserID
+		params.Order.DriverID = info.UserID
 	}
 
 	errRs = bus.updateMoneyInWallet(ctx, tx, params)
@@ -155,17 +152,15 @@ func (bus *BUS) getWallet(ctx context.Context, userID string, role cmEnum.UserRo
 		}
 		return exWallet, &res.Response{Status: http.StatusForbidden, Message: msg}
 	}
-	exWallet.AvailableBalance = cmMath.Round(exWallet.AvailableBalance)
-	exWallet.LedgerBalance = cmMath.Round(exWallet.LedgerBalance)
 	return exWallet, nil
 }
 
 func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info UpdateMoneyForWalletParams) (errRes *res.Response) {
 	tempTsHistory := model.TransactionHistory{
 		ID:              cuid.New(),
-		ShipperID:       info.ShipperID,
-		DriverID:        info.DriverID,
-		OrderID:         info.OrderID,
+		ShipperID:       &info.Order.ShipperID,
+		DriverID:        &info.Order.DriverID,
+		OrderID:         &info.Order.ID,
 		ReceiptID:       info.ReceiptID,
 		ChangeValue:     info.ChangeValue,
 		TransactionType: info.TransactionType,
@@ -211,29 +206,30 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 	}
 	tempTsHistory.Payee = string(payeeInfo)
 
-	switch info.BalanceType {
-	case enum.BothBalanceType:
-		tempTsHistory.AvailableBalance += info.ChangeValue
-		tempTsHistory.LedgerBalance += info.ChangeValue
-	case enum.AvailableBalanceType:
-		tempTsHistory.AvailableBalance += info.ChangeValue
-	case enum.LedgerBalanceType:
-		tempTsHistory.LedgerBalance += info.ChangeValue
+	if !info.NotUpdateBalance {
+		switch info.BalanceType {
+		case enum.BothBalanceType:
+			tempTsHistory.AvailableBalance += info.ChangeValue
+			tempTsHistory.LedgerBalance += info.ChangeValue
+		case enum.AvailableBalanceType:
+			tempTsHistory.AvailableBalance += info.ChangeValue
+		case enum.LedgerBalanceType:
+			tempTsHistory.LedgerBalance += info.ChangeValue
+		}
 	}
-	// Set payment type + Balance for creating transaction
-	if info.OrderPaymentType != nil {
-		paymentType := ""
-		switch cmEnum.GetPaymentTypeEnum(*info.OrderPaymentType) {
-		case cmEnum.CashPaymentType:
-			paymentType = cmEnum.CashPaymentType.Str()
-		case cmEnum.TopupPaymentType:
-			paymentType = cmEnum.TopupPaymentType.Str()
-		case cmEnum.UnknownPaymentType:
-			paymentType = cmEnum.UnknownPaymentType.Str()
-		}
-		if len(paymentType) > 0 {
-			tempTsHistory.PaymentType = &paymentType
-		}
+
+	// Set payment type for creating transaction
+	paymentType := ""
+	switch cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
+	case cmEnum.CashPaymentType:
+		paymentType = cmEnum.CashPaymentType.Str()
+	case cmEnum.TopupPaymentType:
+		paymentType = cmEnum.TopupPaymentType.Str()
+	case cmEnum.UnknownPaymentType:
+		paymentType = cmEnum.UnknownPaymentType.Str()
+	}
+	if len(paymentType) > 0 {
+		tempTsHistory.PaymentType = &paymentType
 	}
 
 	if !bus.Repo.CreateTransactionHistory(ctx, tx, tempTsHistory) {
@@ -247,7 +243,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 	}
 
 	// Not subtract order fee to wallet of shipper if order payment type is CASH
-	if cmEnum.GetPaymentTypeEnum(*info.OrderPaymentType) == cmEnum.CashPaymentType {
+	if info.NotUpdateBalance {
 		return nil
 	}
 

@@ -52,6 +52,7 @@ vn:
         shipper_add_fine_fee_to_exgo_description: 'Chuyển tiền phạt từ ví khả dụng của chủ hàng vào ví khá dụng của EXGO'
       cash:
         shipper_confirm_receipt: 'Chủ hàng xác nhận hóa đơn'
+        driver_complete_order: 'Tài xế hoàn thành đơn hàng'
       complete_order_success: 'Chuyển tiền vào ví của tài xế thành công'
       complete_order_fail: 'Chuyển tiền vào ví của tài xế thất bại'
       confirm_order_success: 'Xác nhận hóa đơn cho đơn hàng thành công'
