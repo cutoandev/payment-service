@@ -243,11 +243,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 	}
 
 	// Not subtract order fee to wallet of shipper if order payment type is CASH
-	if info.NotUpdateBalance {
-		return nil
-	}
-
-	if !bus.Repo.UpdateBalanceWallet(ctx, tx, *info.PayeeWallet, info.ChangeValue, info.BalanceType) {
+	if !info.NotUpdateBalance && !bus.Repo.UpdateBalanceWallet(ctx, tx, *info.PayeeWallet, info.ChangeValue, info.BalanceType) {
 		if err := tx.Rollback(); err != nil {
 			log.Error("Rollback UpdateBalanceWallet()! Error:", err)
 		}
