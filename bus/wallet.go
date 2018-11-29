@@ -3,7 +3,6 @@ package bus
 import (
 	"bitbucket.org/exgo-microservices/exgo-common/lang"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
-	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
@@ -21,18 +20,17 @@ import (
 
 type (
 	UpdateMoneyForWalletParams struct {
-		BalanceType     enum.BalanceType
-		PayerWallet     *model.Wallet
-		PayeeWallet     *model.Wallet
-		ShipperID       *string
-		DriverID        *string
-		OrderID         *string
-		ReceiptID       *string
-		ChangeValue     float64
-		TransactionType string
-		Description     string
-		Documents       []string
-		RequestInfo     string
+		BalanceType      enum.BalanceType
+		PayerWallet      *model.Wallet
+		PayeeWallet      *model.Wallet
+		Order            req.OrderBaseInfo
+		ReceiptID        *string
+		ChangeValue      float64
+		TransactionType  string
+		Description      string
+		Documents        []string
+		RequestInfo      string
+		NotUpdateBalance bool
 	}
 )
 
@@ -98,9 +96,9 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 
 	switch cmEnum.GetUserRoleEnum(info.UserRole) {
 	case cmEnum.DriverRole:
-		params.DriverID = &info.UserID
+		params.Order.DriverID = info.UserID
 	case cmEnum.ShipperRole:
-		params.ShipperID = &info.UserID
+		params.Order.DriverID = info.UserID
 	}
 
 	errRs = bus.updateMoneyInWallet(ctx, tx, params)
@@ -154,12 +152,24 @@ func (bus *BUS) getWallet(ctx context.Context, userID string, role cmEnum.UserRo
 		}
 		return exWallet, &res.Response{Status: http.StatusForbidden, Message: msg}
 	}
-	exWallet.AvailableBalance = cmMath.Round(exWallet.AvailableBalance)
-	exWallet.LedgerBalance = cmMath.Round(exWallet.LedgerBalance)
 	return exWallet, nil
 }
 
 func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info UpdateMoneyForWalletParams) (errRes *res.Response) {
+	tempTsHistory := model.TransactionHistory{
+		ID:              cuid.New(),
+		ShipperID:       &info.Order.ShipperID,
+		DriverID:        &info.Order.DriverID,
+		OrderID:         &info.Order.ID,
+		ReceiptID:       info.ReceiptID,
+		ChangeValue:     info.ChangeValue,
+		TransactionType: info.TransactionType,
+		Description:     info.Description,
+		Documents:       ParseDocumentsToStr(info.Documents),
+		RequestInfo:     info.RequestInfo,
+	}
+
+	// Ví thanh toán
 	payerInfo, _ := json.Marshal(
 		model.InternalPayer{},
 	)
@@ -174,42 +184,52 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 			},
 		)
 	}
+	tempTsHistory.Payer = string(payerInfo)
 
+	// Ví thụ hưởng
 	payeeInfo, _ := json.Marshal(
-		model.InternalPayee{
-			Info: model.InternalPayeeInfo{
-				UserID:   info.PayeeWallet.UserID,
-				UserName: info.PayeeWallet.UserName,
-				Role:     info.PayeeWallet.UserRole,
-			},
-		},
+		model.InternalPayee{},
 	)
-	tempTsHistory := model.TransactionHistory{
-		ID:               cuid.New(),
-		WalletID:         info.PayeeWallet.ID,
-		ShipperID:        info.ShipperID,
-		DriverID:         info.DriverID,
-		OrderID:          info.OrderID,
-		ReceiptID:        info.ReceiptID,
-		AvailableBalance: info.PayeeWallet.AvailableBalance,
-		LedgerBalance:    info.PayeeWallet.LedgerBalance,
-		ChangeValue:      info.ChangeValue,
-		TransactionType:  info.TransactionType,
-		Description:      info.Description,
-		Payer:            string(payerInfo),
-		Payee:            string(payeeInfo),
-		Documents:        ParseDocumentsToStr(info.Documents),
-		RequestInfo:      info.RequestInfo,
+	if info.PayeeWallet != nil {
+		payeeInfo, _ = json.Marshal(
+			model.InternalPayee{
+				Info: &model.InternalPayeeInfo{
+					UserID:   info.PayeeWallet.UserID,
+					UserName: info.PayeeWallet.UserName,
+					Role:     info.PayeeWallet.UserRole,
+				},
+			},
+		)
+		tempTsHistory.WalletID = &info.PayeeWallet.ID
+		tempTsHistory.AvailableBalance = info.PayeeWallet.AvailableBalance
+		tempTsHistory.LedgerBalance = info.PayeeWallet.LedgerBalance
+	}
+	tempTsHistory.Payee = string(payeeInfo)
+
+	if !info.NotUpdateBalance {
+		switch info.BalanceType {
+		case enum.BothBalanceType:
+			tempTsHistory.AvailableBalance += info.ChangeValue
+			tempTsHistory.LedgerBalance += info.ChangeValue
+		case enum.AvailableBalanceType:
+			tempTsHistory.AvailableBalance += info.ChangeValue
+		case enum.LedgerBalanceType:
+			tempTsHistory.LedgerBalance += info.ChangeValue
+		}
 	}
 
-	switch info.BalanceType {
-	case enum.BothBalanceType:
-		tempTsHistory.AvailableBalance += info.ChangeValue
-		tempTsHistory.LedgerBalance += info.ChangeValue
-	case enum.AvailableBalanceType:
-		tempTsHistory.AvailableBalance += info.ChangeValue
-	case enum.LedgerBalanceType:
-		tempTsHistory.LedgerBalance += info.ChangeValue
+	// Set payment type for creating transaction
+	paymentType := ""
+	switch cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
+	case cmEnum.CashPaymentType:
+		paymentType = cmEnum.CashPaymentType.Str()
+	case cmEnum.TopupPaymentType:
+		paymentType = cmEnum.TopupPaymentType.Str()
+	case cmEnum.UnknownPaymentType:
+		paymentType = cmEnum.UnknownPaymentType.Str()
+	}
+	if len(paymentType) > 0 {
+		tempTsHistory.PaymentType = &paymentType
 	}
 
 	if !bus.Repo.CreateTransactionHistory(ctx, tx, tempTsHistory) {
@@ -222,7 +242,8 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		}
 	}
 
-	if !bus.Repo.UpdateBalanceWallet(ctx, tx, *info.PayeeWallet, info.ChangeValue, info.BalanceType) {
+	// Not subtract order fee to wallet of shipper if order payment type is CASH
+	if !info.NotUpdateBalance && !bus.Repo.UpdateBalanceWallet(ctx, tx, *info.PayeeWallet, info.ChangeValue, info.BalanceType) {
 		if err := tx.Rollback(); err != nil {
 			log.Error("Rollback UpdateBalanceWallet()! Error:", err)
 		}
@@ -231,6 +252,5 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 			Message: string(lang.I18n().T(bus.Locale, "res_msg.wallet.change_balance_fail")),
 		}
 	}
-
 	return nil
 }
