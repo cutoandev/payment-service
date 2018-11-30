@@ -12,9 +12,9 @@ func (pg *pgRepo) CreateEstimationHistory(ctx context.Context, tx *sqlx.Tx, estH
 	q :=
 		`
 		INSERT INTO estimation_history(
-			id, order_id, shipper_id, order_info, vehicle_payment_info)
+			id, order_id, shipper_id, order_info, payment_setting_data)
 		VALUES (
-			:id, :order_id, :shipper_id, :order_info, :vehicle_payment_info)`
+			:id, :order_id, :shipper_id, :order_info, :payment_setting_data)`
 
 	var err error
 	if tx != nil {

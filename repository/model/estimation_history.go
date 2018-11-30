@@ -6,7 +6,7 @@ type (
 		OrderID            string `db:"order_id"`
 		ShipperID          string `db:"shipper_id"`
 		OrderInfo          string `db:"order_info"`
-		VehiclePaymentInfo string `db:"vehicle_payment_info"`
+		PaymentSettingData string `db:"payment_setting_data"`
 		BaseModel
 	}
 )
