@@ -92,7 +92,7 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 	}
 
 	// Validate $ in shipper wallet
-	if shWallet.AvailableBalance < rc.Data.Total {
+	if cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) != cmEnum.CashPaymentType && shWallet.AvailableBalance < rc.Data.Total {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.shipper_available_balance_not_enough", bus.Locale)
 	}
 
