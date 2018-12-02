@@ -7,13 +7,13 @@ import (
 	"payment-service/repository/model"
 )
 
-const FomularVesion = "20181001"
+const FomularVesion = "V3_20181130"
 
-// GetVehiclePaymentInfoByRole gets vehicle payment info by id
-func (pg *pgRepo) GetVehiclePaymentInfoByRole(ctx context.Context, vhType string, role cmEnum.UserRole) (info *model.VehiclePaymentInfo, getErr bool) {
+// GetPaymentSettingDataByRole gets vehicle payment info by id
+func (pg *pgRepo) GetPaymentSettingDataByRole(ctx context.Context, vhType string, role cmEnum.UserRole) (info *model.PaymentSettingData, getErr bool) {
 	q :=
 		`SELECT * 
-		FROM "vehicle_payment_info"
+		FROM "payment_setting_data"
 		WHERE 
 			vehicle_type = $1 AND 
 			user_role = $2 AND 
@@ -23,10 +23,10 @@ func (pg *pgRepo) GetVehiclePaymentInfoByRole(ctx context.Context, vhType string
 
 	log.Infof("Get vehicle payment info has vehicle type %s and role %s", vhType, role.Str())
 
-	bks := []*model.VehiclePaymentInfo{}
+	bks := []*model.PaymentSettingData{}
 	err := pg.DB.SelectContext(ctx, &bks, q, vhType, role.Str(), FomularVesion)
 	if len(bks) == 0 && err != nil {
-		log.Error("GetVehiclePaymentInfoByRole Error: ", err)
+		log.Error("GetPaymentSettingDataByRole Error: ", err)
 		return nil, true
 	}
 	if len(bks) > 0 {

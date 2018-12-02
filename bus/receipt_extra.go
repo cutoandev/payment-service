@@ -19,19 +19,10 @@ func (bus *BUS) CalculateExtraReceipt(ctx context.Context, token modelSE.TokenIn
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
 
-	// Get payment info for shipper
-	pmInfoShipper, getErr := bus.Repo.GetVehiclePaymentInfoByRole(ctx, reqData.VehicleID, cmEnum.ShipperRole)
-	if pmInfoShipper == nil || getErr {
-		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_vehicle_payment_info", bus.Locale)
-	}
-	if !bus.createEstHistory(ctx, reqData, *pmInfoShipper) {
-		return res.Message(http.StatusBadRequest, "res_msg.payment.estimate_fail", bus.Locale)
-	}
-
 	// Get payment info for driver
-	pmInfoDriver, getErr := bus.Repo.GetVehiclePaymentInfoByRole(ctx, reqData.VehicleID, cmEnum.DriverRole)
+	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(ctx, reqData.VehicleID, cmEnum.DriverRole)
 	if pmInfoDriver == nil || getErr {
-		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_vehicle_payment_info", bus.Locale)
+		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", bus.Locale)
 	}
 	if !bus.createEstHistory(ctx, reqData, *pmInfoDriver) {
 		return res.Message(http.StatusBadRequest, "res_msg.payment.calculate_extra_fee_fail", bus.Locale)
@@ -39,25 +30,37 @@ func (bus *BUS) CalculateExtraReceipt(ctx context.Context, token modelSE.TokenIn
 
 	return res.Data(http.StatusOK, "res_msg.payment.estimate_success", bus.Locale,
 		map[string]interface{}{
-			"driver":  structs.Map(bus.calculatePriceForExtraReceipt(reqData, *pmInfoDriver)),
-			"shipper": structs.Map(bus.calculatePriceForExtraReceipt(reqData, *pmInfoShipper)),
+			"driver":  structs.Map(bus.calculatePriceForExtraReceipt(reqData, *pmInfoDriver, cmEnum.DriverRole)),
+			"shipper": structs.Map(bus.calculatePriceForExtraReceipt(reqData, *pmInfoDriver, cmEnum.ShipperRole)),
 		},
 	)
 }
 
 // ------- Private Funcs -------
 
-func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo model.VehiclePaymentInfo) (exRc res.ExtraReceipt) {
+func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmSetting model.PaymentSettingData, role cmEnum.UserRole) (exRc res.ExtraReceipt) {
+	exRc.Version = pmSetting.Version
+	BookingProfitFee := pmSetting.BookingFee + pmSetting.TruckOperatorProfit // % của Booking fee + Truck owner profit
+	w := 0.0
+
+	switch role {
+	case cmEnum.DriverRole:
+		w = pmSetting.WaitingFee
+	case cmEnum.ShipperRole:
+		w = pmSetting.WaitingFee + pmSetting.WaitingFee*BookingProfitFee
+	default:
+		return
+	}
+
 	// 1: Waiting fee
-	waitingFeeTotal := 0.0
 	// NOTE: reqData.Schedules must be sorted
 	for n := 0; n < len(reqData.Schedules); n++ {
-		fee := cmMath.RoundUp((reqData.Schedules[n].WaitingMinutes-pmInfo.MaxWaitingMinutes)*pmInfo.WaitingFee, 2)
+		fee := cmMath.RoundUp((reqData.Schedules[n].WaitingMinutes-pmSetting.MaxWaitingMinutes)*w, 2)
 		if fee < 0 {
 			fee = 0.0
 		}
-		waitingFeeTotal += fee
-		exRc.WaitingFeeList = append(exRc.WaitingFeeList, res.ExtraWaitingFee{
+		exRc.WaitingFees.Total += fee
+		exRc.WaitingFees.List = append(exRc.WaitingFees.List, res.ExtraWaitingFee{
 			ScheduleID: reqData.Schedules[n].ScheduleID,
 			Minutes:    cmMath.RoundUp(reqData.Schedules[n].WaitingMinutes, 2),
 			Fee:        fee,
@@ -69,26 +72,25 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo m
 			),
 		})
 	}
-	exRc.MaxWaitingMinutes = pmInfo.MaxWaitingMinutes
-	exRc.WaitingUnitPrice = pmInfo.WaitingFee
-	exRc.WaitingFeeTotal = waitingFeeTotal
+	exRc.WaitingFees.MaxWaitingMinutes = pmSetting.MaxWaitingMinutes
+	exRc.WaitingFees.UnitPrice = pmSetting.WaitingFee
 
-	// 2: VAT
-	exRc.VAT = waitingFeeTotal * 10.0 / 100
-
-	// 3: Tip
+	// 2: Tip
 	for n := 0; n < len(reqData.Tips); n++ {
-		exRc.TipFeeTotal += reqData.Tips[n].Fee
-		exRc.TipList = append(exRc.TipList, res.Tip{
+		exRc.Tips.Total += reqData.Tips[n].Fee
+		exRc.Tips.List = append(exRc.Tips.List, res.Tip{
 			TimeStr: reqData.Tips[n].Time,
 			Fee:     reqData.Tips[n].Fee,
 		})
 	}
 
+	// 3: VAT
+	exRc.VAT = cmMath.RoundUp((exRc.WaitingFees.Total+exRc.Tips.Total)*pmSetting.VAT, 2)
+
 	// 4: Other fee
 	for n := 0; n < len(reqData.OtherFees); n++ {
-		exRc.OtherFeeTotal += reqData.OtherFees[n].Fee
-		exRc.OtherFeeList = append(exRc.OtherFeeList, res.ExtraOtherFee{
+		exRc.OtherFees.Total += reqData.OtherFees[n].Fee
+		exRc.OtherFees.List = append(exRc.OtherFees.List, res.ExtraOtherFee{
 			Type:     reqData.OtherFees[n].Type,
 			Name:     reqData.OtherFees[n].Name,
 			Fee:      reqData.OtherFees[n].Fee,
@@ -99,6 +101,6 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmInfo m
 	}
 
 	// 5: Total
-	exRc.Total = cmMath.RoundUp(exRc.WaitingFeeTotal+exRc.VAT+exRc.TipFeeTotal+exRc.OtherFeeTotal, 2)
+	exRc.Total = cmMath.RoundUp(exRc.WaitingFees.Total+exRc.Tips.Total+exRc.VAT+exRc.OtherFees.Total, 2)
 	return
 }

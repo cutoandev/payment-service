@@ -20,59 +20,50 @@ func (bus *BUS) CalculateBaseReceipt(ctx context.Context, token modelSE.TokenInf
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
 
-	// Get payment info for shipper
-	pmInfoShipper, getErr := bus.Repo.GetVehiclePaymentInfoByRole(ctx, reqData.VehicleID, cmEnum.ShipperRole)
-	if pmInfoShipper == nil || getErr {
-		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_vehicle_payment_info", bus.Locale)
-	}
-	if !bus.createEstHistory(ctx, reqData, *pmInfoShipper) {
-		return res.Message(http.StatusBadRequest, "res_msg.payment.estimate_fail", bus.Locale)
-	}
-
 	// Get payment info for driver
-	pmInfoDriver, getErr := bus.Repo.GetVehiclePaymentInfoByRole(ctx, reqData.VehicleID, cmEnum.DriverRole)
+	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(ctx, reqData.VehicleID, cmEnum.DriverRole)
 	if pmInfoDriver == nil || getErr {
-		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_vehicle_payment_info", bus.Locale)
+		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", bus.Locale)
 	}
 	if !bus.createEstHistory(ctx, reqData, *pmInfoDriver) {
 		return res.Message(http.StatusBadRequest, "res_msg.payment.estimate_fail", bus.Locale)
 	}
 
+	shRc := bus.calculateBaseReceiptForShipper(reqData, *pmInfoDriver)
 	return res.Data(http.StatusOK, "res_msg.payment.estimate_success", bus.Locale,
 		map[string]interface{}{
-			"driver":  structs.Map(bus.calculatePriceForBaseReceipt(reqData, *pmInfoDriver, cmEnum.DriverRole)),
-			"shipper": structs.Map(bus.calculatePriceForBaseReceipt(reqData, *pmInfoShipper, cmEnum.ShipperRole)),
+			"shipper": structs.Map(shRc),
+			"driver":  structs.Map(bus.calculateBaseReceiptForDriver(reqData, *pmInfoDriver, shRc)),
 		},
 	)
 }
 
 // ------- Private Funcs -------
 
-func (bus *BUS) calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo model.VehiclePaymentInfo, role cmEnum.UserRole) (rs res.BaseReceipt) {
+func (bus *BUS) calculateBaseReceiptForShipper(reqData req.EstimateInfo, pmSetting model.PaymentSettingData) (rs res.BaseReceipt) {
+	rs.Version = pmSetting.Version
+	BookingProfitFee := pmSetting.BookingFee + pmSetting.TruckOperatorProfit // % của Booking fee + Truck owner profit
+	C := pmSetting.BaseFare + pmSetting.BaseFare*BookingProfitFee            // C'
+	a := pmSetting.UnitPrice + pmSetting.UnitPrice*BookingProfitFee          // a'
+	O := pmSetting.StopFee + pmSetting.StopFee*BookingProfitFee              // O'
+	Y := 0.0                                                                 // Phần trăm tăng giá khi cầu vượt cung (chưa làm)
+
 	// 1: Fare Breakdown
-	fareBreakdown := res.FareBreakdown{
-		BaseFare: pmInfo.BaseFare, // C
-		Distance: res.DistanceFee{
-			Distance:  reqData.Distance,
-			UnitPrice: pmInfo.UnitPrice,
-			Fee:       cmMath.RoundUp((reqData.Distance/1000.0)*pmInfo.UnitPrice, 2), // S x a
-		},
-		RouteFee: cmMath.RoundUp(pmInfo.Velocity*(float64(reqData.ETA)/60)*pmInfo.UnitPrice-(reqData.Distance/1000)*pmInfo.UnitPrice, 2), // V x T x a  - DistanceFee
-		StopFee:  cmMath.RoundUp(float64(len(reqData.Schedules)-2)*pmInfo.StopFee, 2),                                                    // (O - 2) x Đơn phí theo mỗi loại
+	fareBreakdown := res.FareBreakdown{}
+	fareBreakdown.BaseFare = cmMath.RoundUp(C, 2) // C'
+	fareBreakdown.Distance = res.DistanceFee{
+		Distance:  reqData.Distance,
+		UnitPrice: a,                                              // a'
+		Fee:       cmMath.RoundUp((reqData.Distance/1000.0)*a, 2), // S*a'
 	}
+	fareBreakdown.RouteFee = cmMath.RoundUp(pmSetting.Velocity*(float64(reqData.ETA)/60)*a-fareBreakdown.Distance.Fee, 2) // V*T*a' - DistanceFee
+	fareBreakdown.StopFee = cmMath.RoundUp(float64(len(reqData.Schedules)-2)*O, 2)                                        // (D-2)*O'
 	rs.FareBreakdown = fareBreakdown
+
 	// 2: Surge
-	// TODO: Missing Surge
-	rs.Surge = 0.0
-	subtotal := fareBreakdown.BaseFare + fareBreakdown.Distance.Fee + fareBreakdown.RouteFee + fareBreakdown.StopFee + rs.Surge
+	rs.Surge = (fareBreakdown.BaseFare + fareBreakdown.Distance.Fee + fareBreakdown.RouteFee + fareBreakdown.StopFee) * Y // Sum(FareBreakdown)*Y
 
-	// 3: VAT
-	switch cmEnum.GetUserRoleEnum(pmInfo.UserRole) {
-	case cmEnum.ShipperRole:
-		rs.VAT = subtotal * 0.1
-	}
-
-	// 4: Tip
+	// 3: Tip
 	for n := 0; n < len(reqData.Tips); n++ {
 		rs.TipFeeTotal += reqData.Tips[n].Fee
 		rs.TipList = append(rs.TipList, res.Tip{
@@ -80,40 +71,94 @@ func (bus *BUS) calculatePriceForBaseReceipt(reqData req.EstimateInfo, pmInfo mo
 			Fee:     reqData.Tips[n].Fee,
 		})
 	}
-	rs.Total = cmMath.RoundUp(subtotal+rs.VAT+rs.TipFeeTotal, 2)
 
-	// Only estimate for driver
-	if role == cmEnum.DriverRole {
-		rs.YouReceive = cmMath.RoundUp(fareBreakdown.BaseFare+
-			fareBreakdown.Distance.Fee+
-			fareBreakdown.RouteFee+
-			fareBreakdown.StopFee+
-			rs.Surge+
-			rs.TipFeeTotal, 2)
-		rs.TruckOwnerReceive = cmMath.RoundUp((fareBreakdown.BaseFare+
-			fareBreakdown.Distance.Fee+
-			fareBreakdown.RouteFee+
-			fareBreakdown.StopFee+
-			rs.Surge)*5.0/100, 2)
-		rs.ServiceFee = cmMath.RoundUp((fareBreakdown.BaseFare+
-			fareBreakdown.Distance.Fee+
-			fareBreakdown.RouteFee+
-			fareBreakdown.StopFee+
-			rs.Surge)*10.0/100, 2)
-		rs.ExgoReceive += rs.ServiceFee
+	// 4: Promotion
+	promotionFee := -0.0 // Số âm
+
+	subtotal := fareBreakdown.BaseFare + fareBreakdown.Distance.Fee + fareBreakdown.RouteFee + fareBreakdown.StopFee +
+		rs.Surge + rs.TipFeeTotal + promotionFee // Sum(1,2,3,4)
+
+	// -----------------------------------------------------------
+	// 5: VAT 01
+	rs.VAT = cmMath.RoundUp(subtotal*pmSetting.VAT, 2)
+
+	rs.Total = cmMath.RoundUp(subtotal+rs.VAT, 2)
+	return
+}
+
+func (bus *BUS) calculateBaseReceiptForDriver(reqData req.EstimateInfo, pmSetting model.PaymentSettingData, shRc res.BaseReceipt) (rs res.BaseReceipt) {
+	rs.Version = pmSetting.Version
+	C := pmSetting.BaseFare  // C
+	a := pmSetting.UnitPrice // a
+	O := pmSetting.StopFee   // O
+
+	// 1. You Receive-----------------------------------------------------------
+	// a: Fare Breakdown
+	fareBreakdown := res.FareBreakdown{}
+	fareBreakdown.BaseFare = C // C
+	fareBreakdown.Distance = res.DistanceFee{
+		Distance:  reqData.Distance,
+		UnitPrice: a,                                              // a
+		Fee:       cmMath.RoundUp((reqData.Distance/1000.0)*a, 2), // S*a
 	}
+	fareBreakdown.RouteFee = cmMath.RoundUp(pmSetting.Velocity*(float64(reqData.ETA)/60)*a-fareBreakdown.Distance.Fee, 2) // V*T*a - DistanceFee
+	fareBreakdown.StopFee = cmMath.RoundUp(float64(len(reqData.Schedules)-2)*O, 2)                                        // (D-2)*O
+	rs.FareBreakdown = fareBreakdown
+	sumFareBreakdown := fareBreakdown.BaseFare + fareBreakdown.Distance.Fee + fareBreakdown.RouteFee + fareBreakdown.StopFee
+
+	// b: Truck owner fee
+	truckOperatorFee := -sumFareBreakdown * pmSetting.TruckOperatorFee
+
+	// c: Surge
+	rs.Surge = shRc.Surge // = Surge shipper
+
+	// d: Boost
+	boost := 0.0 // Trợ giá Exgo cho từng cung đường
+
+	// e: Waiting Fee
+	waitingFee := 0.0
+
+	// f: Tip
+	for n := 0; n < len(reqData.Tips); n++ {
+		rs.TipFeeTotal += reqData.Tips[n].Fee
+		rs.TipList = append(rs.TipList, res.Tip{
+			TimeStr: reqData.Tips[n].Time,
+			Fee:     reqData.Tips[n].Fee,
+		})
+	}
+
+	rs.YouReceive = sumFareBreakdown + truckOperatorFee + rs.Surge + boost + waitingFee + rs.TipFeeTotal
+
+	// 2. Shipper Pay -----------------------------------------------------------
+	// Không cần tính. Lấy receipt của shipper gán vào
+
+	// 3. Truck Owner Receive -----------------------------------------------------------
+	rs.TruckOperator = res.TruckOperator{}
+	rs.TruckOperator.Profit = cmMath.RoundUp((sumFareBreakdown+waitingFee)*pmSetting.TruckOperatorProfit, 2)
+	rs.TruckOperator.Fee = cmMath.RoundUp(sumFareBreakdown*pmSetting.TruckOperatorFee, 2)
+	rs.TruckOperator.Receive = rs.TruckOperator.Profit + rs.TruckOperator.Fee
+
+	// 4. Exgo Receive -----------------------------------------------------------
+	rs.Exgo = res.Exgo{}
+	rs.Exgo.BookingFee = cmMath.RoundUp((sumFareBreakdown+waitingFee)*pmSetting.BookingFee, 2)
+	rs.Exgo.Receive = rs.Exgo.BookingFee - boost
+
+	// 5: VAT 01
+	rs.VAT = shRc.VAT
+
+	rs.Total = rs.YouReceive
 	return
 }
 
 // createReceiptAndEstHistory will create receipt and estimation history in DB
-func (bus *BUS) createEstHistory(ctx context.Context, estInfo req.EstimateInfo, vhPaymentInfo model.VehiclePaymentInfo) bool {
+func (bus *BUS) createEstHistory(ctx context.Context, estInfo req.EstimateInfo, vhPaymentInfo model.PaymentSettingData) bool {
 	// Parse EstimateInfo struct to JSON
 	odInfo, err := json.Marshal(structs.Map(estInfo))
 	if err != nil {
 		log.Error(err)
 		return false
 	}
-	// Parse VehiclePaymentInfo struct to JSON
+	// Parse PaymentSettingData struct to JSON
 	paymentInfo, err := json.Marshal(structs.Map(vhPaymentInfo))
 	if err != nil {
 		log.Error(err)
@@ -125,7 +170,7 @@ func (bus *BUS) createEstHistory(ctx context.Context, estInfo req.EstimateInfo, 
 		OrderID:            estInfo.OrderID,
 		ShipperID:          estInfo.ShipperID,
 		OrderInfo:          string(odInfo),
-		VehiclePaymentInfo: string(paymentInfo),
+		PaymentSettingData: string(paymentInfo),
 	}
 	if !bus.Repo.CreateEstimationHistory(ctx, nil, history) {
 		return false

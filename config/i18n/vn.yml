@@ -8,7 +8,7 @@ vn:
       estimate_fail: 'Tính toán giá đơn hàng thất bại'
       calculate_extra_fee_fail: 'Tính giá cuối để hoàn thành đơn hàng thất bại'
       estimate_success: 'Tính toán giá đơn hàng thành công'
-      not_found_vehicle_payment_info: 'Không tìm thấy thông tin cần thiết cho loại xe này'
+      not_found_payment_setting_data: 'Không tìm thấy thông tin cần thiết cho loại xe này'
       already_estimated: 'Đơn hàng này đã được ước tính chi phí và đã được chấp nhận bởi chủ hàng nên không thể ước tính chi phí lại'
     receipt:
       already_locked: 'Hóa đơn này đã bị khóa'
