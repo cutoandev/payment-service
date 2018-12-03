@@ -1,8 +1,8 @@
 package model
 
 type (
-	// VehiclePaymentInfo is table in DB
-	VehiclePaymentInfo struct {
+	// PaymentSettingData is table in DB
+	PaymentSettingData struct {
 		ID                       int     `db:"id" structs:"id"`
 		VehicleType              string  `db:"vehicle_type" structs:"vehicle_type"`
 		UserRole                 string  `db:"user_role" structs:"user_role"`
@@ -16,6 +16,10 @@ type (
 		CancelDriverAccepted     float64 `db:"cancel_driver_accepted" structs:"cancel_driver_accepted"`
 		CancelUpcoming           float64 `db:"cancel_upcoming" structs:"cancel_upcoming"`
 		CancelStartTrip          float64 `db:"cancel_start_trip" structs:"cancel_start_trip"`
+		TruckOperatorFee         float64 `db:"truck_operator_fee" structs:"truck_operator_fee"`
+		TruckOperatorProfit      float64 `db:"truck_operator_profit" structs:"truck_operator_profit"`
+		BookingFee               float64 `db:"booking_fee" structs:"booking_fee"`
+		VAT                      float64 `db:"vat" structs:"vat"`
 		Version                  string  `db:"version" structs:"version"`
 		BaseModel                `structs:"base_model"`
 	}

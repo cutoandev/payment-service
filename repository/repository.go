@@ -12,7 +12,7 @@ import (
 // IRepo defines interface funcs for order repository
 type IRepo interface {
 	GetDB() *sqlx.DB
-	GetVehiclePaymentInfoByRole(ctx context.Context, vhType string, role cmEnum.UserRole) (info *model.VehiclePaymentInfo, getErr bool)
+	GetPaymentSettingDataByRole(ctx context.Context, vhType string, role cmEnum.UserRole) (info *model.PaymentSettingData, getErr bool)
 	GetWalletByUser(ctx context.Context, userID string, userRole string) (info *model.Wallet, getErr bool)
 	GetTranHistoryByReceiptIDAndTranType(ctx context.Context, odID string, exType enum.TransactionType) (rs *model.TransactionHistory, getErr bool)
 	GetTransHistoriesOfUser(ctx context.Context, usID string, paramsReq req.FilterParams) (rs []*model.TransactionHistory, getErr bool)

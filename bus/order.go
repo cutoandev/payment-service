@@ -745,15 +745,15 @@ func (bus *BUS) addFineFeeToWallet(ctx context.Context, tx *sqlx.Tx, params Para
 		vehicleId = params.ReqInfo.Order.VehicleID
 	}
 	// Get payment infor setting
-	pmInfoShipper, getErr := bus.Repo.GetVehiclePaymentInfoByRole(ctx, vehicleId, cmEnum.ShipperRole)
-	if pmInfoShipper == nil || getErr {
+	pmDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(ctx, vehicleId, cmEnum.DriverRole)
+	if pmDriver == nil || getErr {
 		if err := tx.Rollback(); err != nil {
 			log.Error("Rollback addFineFeeToWallet()! Error:", err)
 		}
-		rs := res.Message(http.StatusBadRequest, "res_msg.payment.not_found_vehicle_payment_info", bus.Locale)
+		rs := res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", bus.Locale)
 		return &rs
 	}
-	fineFee := getFineFeeOfShipperWhenCancelOrder(params.ReqInfo.Order, *pmInfoShipper)
+	fineFee := getFineFeeOfShipperWhenCancelOrder(params.ReqInfo.Order, *pmDriver)
 
 	// - Bước 1:
 	// Trừ tiền phạt vào ví khả dụng của SHIPPER
@@ -841,16 +841,17 @@ func (bus *BUS) addFineFeeToWallet(ctx context.Context, tx *sqlx.Tx, params Para
 	return nil
 }
 
-func getFineFeeOfShipperWhenCancelOrder(od req.OrderBaseInfo, pmInfo model.VehiclePaymentInfo) float64 {
+func getFineFeeOfShipperWhenCancelOrder(od req.OrderBaseInfo, pmSetting model.PaymentSettingData) float64 {
+	C := pmSetting.BaseFare + pmSetting.BaseFare*(pmSetting.BookingFee+pmSetting.TruckOperatorProfit)
 	fee := 0.0
 	// TODO: Thiếu Ongoing
 	switch cmEnum.GetOrderStatusEnum(od.Status) {
 	case cmEnum.MatchingOrderStatus:
-		fee = cmMath.RoundUp(pmInfo.BaseFare*5.0/100, 2)
+		fee = cmMath.RoundUp(C*5.0/100, 2)
 	case cmEnum.DriverAcceptedOrderStatus:
-		fee = cmMath.RoundUp(pmInfo.BaseFare*10.0/100, 2)
+		fee = cmMath.RoundUp(C*10.0/100, 2)
 	case cmEnum.OnTripOrderStatus:
-		fee = cmMath.RoundUp(pmInfo.BaseFare, 2)
+		fee = cmMath.RoundUp(C, 2)
 	default:
 		nowUTC := time.Now().UTC()
 		upcomingHours, err := strconv.Atoi(os.Getenv("UPCOMING_HOURS"))
@@ -860,7 +861,7 @@ func getFineFeeOfShipperWhenCancelOrder(od req.OrderBaseInfo, pmInfo model.Vehic
 		scheduleTime := od.FirstCheckIn().Add(time.Duration(-upcomingHours) * time.Hour)
 		// UpComing
 		if nowUTC.After(scheduleTime) {
-			fee = cmMath.RoundUp(pmInfo.BaseFare*25.0/100, 2)
+			fee = cmMath.RoundUp(C*25.0/100, 2)
 		}
 	}
 	return fee
