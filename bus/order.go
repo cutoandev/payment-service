@@ -842,15 +842,16 @@ func (bus *BUS) addFineFeeToWallet(ctx context.Context, tx *sqlx.Tx, params Para
 }
 
 func getFineFeeOfShipperWhenCancelOrder(od req.OrderBaseInfo, pmSetting model.PaymentSettingData) float64 {
+	C := pmSetting.BaseFare + pmSetting.BaseFare*(pmSetting.BookingFee+pmSetting.TruckOperatorProfit)
 	fee := 0.0
 	// TODO: Thiếu Ongoing
 	switch cmEnum.GetOrderStatusEnum(od.Status) {
 	case cmEnum.MatchingOrderStatus:
-		fee = cmMath.RoundUp(pmSetting.BaseFare*5.0/100, 2)
+		fee = cmMath.RoundUp(C*5.0/100, 2)
 	case cmEnum.DriverAcceptedOrderStatus:
-		fee = cmMath.RoundUp(pmSetting.BaseFare*10.0/100, 2)
+		fee = cmMath.RoundUp(C*10.0/100, 2)
 	case cmEnum.OnTripOrderStatus:
-		fee = cmMath.RoundUp(pmSetting.BaseFare, 2)
+		fee = cmMath.RoundUp(C, 2)
 	default:
 		nowUTC := time.Now().UTC()
 		upcomingHours, err := strconv.Atoi(os.Getenv("UPCOMING_HOURS"))
@@ -860,7 +861,7 @@ func getFineFeeOfShipperWhenCancelOrder(od req.OrderBaseInfo, pmSetting model.Pa
 		scheduleTime := od.FirstCheckIn().Add(time.Duration(-upcomingHours) * time.Hour)
 		// UpComing
 		if nowUTC.After(scheduleTime) {
-			fee = cmMath.RoundUp(pmSetting.BaseFare*25.0/100, 2)
+			fee = cmMath.RoundUp(C*25.0/100, 2)
 		}
 	}
 	return fee
