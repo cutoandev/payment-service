@@ -30,9 +30,11 @@ type (
 	}
 
 	CancelOrder struct {
-		Order            OrderBaseInfo `json:"order" valid:"required"`
-		DriverReceiptID  string        `json:"driver_receipt_id" valid:"required,emoji,length(20|30)"`
-		ShipperReceiptID string        `json:"shipper_receipt_id" valid:"required,emoji,length(20|30)"`
+		Order             OrderBaseInfo `json:"order" valid:"required"`
+		DriverReceiptID   string        `json:"driver_receipt_id" valid:"required,emoji,length(20|30)"`
+		ShipperReceiptID  string        `json:"shipper_receipt_id" valid:"required,emoji,length(20|30)"`
+		UpcomingHours     float64       `json:"upcoming_hours" valid:"required"`
+		TravelledDistance int           `json:"travelled_distance"`
 	}
 )
 
