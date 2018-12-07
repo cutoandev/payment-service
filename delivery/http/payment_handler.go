@@ -274,7 +274,7 @@ func (h *PaymentHandler) CancelOrder(c echo.Context) error {
 	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
 
 	// Only for internal call
-	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") ||
+	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
 		!tokenInfo.IsShipper() && !tokenInfo.IsManagerUser() {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
