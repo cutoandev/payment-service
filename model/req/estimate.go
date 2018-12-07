@@ -7,8 +7,8 @@ type (
 		VehicleID string     `json:"vehicle_id" structs:"vehicle_id" valid:"required,emoji"`
 		OrderID   string     `json:"order_id" structs:"order_id" valid:"required,emoji"`
 		ShipperID string     `json:"shipper_id" structs:"shipper_id" valid:"required,emoji"`
-		Distance  float64    `json:"distance" structs:"distance" valid:"required,range(1|9000000000)"`
-		ETA       float64    `json:"eta" structs:"eta" valid:"required,range(1|9000000000)"`
+		Distance  float64    `json:"distance" structs:"distance" valid:"required"`
+		ETA       float64    `json:"eta" structs:"eta" valid:"required,range"`
 		Tips      []Tip      `json:"tips" structs:"tips"`
 		OtherFees []OtherFee `json:"other_fees" structs:"other_fees"`
 		Schedules []Schedule `json:"schedules" structs:"schedules"`

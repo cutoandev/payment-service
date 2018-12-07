@@ -171,11 +171,6 @@ func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, info r
 	if token.IsShipper() && token.UserID != info.Order.ShipperID {
 		return res.Message(http.StatusUnauthorized, "res_msg.receipt.not_owner", bus.Locale)
 	}
-	// Check receipt of order already canceled or not
-	ts, _ := bus.Repo.GetTranHistoryByReceiptIDAndTranType(ctx, info.ShipperReceiptID, enum.CancelOrderTransactionStatus)
-	if ts != nil {
-		return res.Message(http.StatusOK, "res_msg.transaction.already_cancel_receipt", bus.Locale)
-	}
 
 	wg := new(sync.WaitGroup)
 	drWallet, shWallet, exWallet, shipperRc := &model.Wallet{}, &model.Wallet{}, &model.Wallet{}, &svModel.Receipt{}
@@ -753,7 +748,7 @@ func (bus *BUS) addFineFeeToWallet(ctx context.Context, tx *sqlx.Tx, params Para
 		rs := res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", bus.Locale)
 		return &rs
 	}
-	fineFee := getFineFeeOfShipperWhenCancelOrder(params.ReqInfo.Order, *pmDriver)
+	fineFee := calculateFineFeeWhenCancelOrder(params.ReqInfo, *pmDriver)
 
 	// - Bước 1:
 	// Trừ tiền phạt vào ví khả dụng của SHIPPER
@@ -841,24 +836,27 @@ func (bus *BUS) addFineFeeToWallet(ctx context.Context, tx *sqlx.Tx, params Para
 	return nil
 }
 
-func getFineFeeOfShipperWhenCancelOrder(od req.OrderBaseInfo, pmSetting model.PaymentSettingData) float64 {
+func calculateFineFeeWhenCancelOrder(od req.CancelOrder, pmSetting model.PaymentSettingData) float64 {
 	C := pmSetting.BaseFare + pmSetting.BaseFare*(pmSetting.BookingFee+pmSetting.TruckOperatorProfit)
+	a := pmSetting.UnitPrice + pmSetting.UnitPrice*(pmSetting.BookingFee+pmSetting.TruckOperatorProfit)
 	fee := 0.0
-	// TODO: Thiếu Ongoing
-	switch cmEnum.GetOrderStatusEnum(od.Status) {
+
+	switch cmEnum.GetOrderStatusEnum(od.Order.Status) {
 	case cmEnum.MatchingOrderStatus:
 		fee = cmMath.RoundUp(C*5.0/100, 2)
 	case cmEnum.DriverAcceptedOrderStatus:
 		fee = cmMath.RoundUp(C*10.0/100, 2)
-	case cmEnum.OnTripOrderStatus:
+	case cmEnum.StartedTripOrderStatus:
 		fee = cmMath.RoundUp(C, 2)
+	case cmEnum.OnTripOrderStatus:
+		fee = cmMath.RoundUp(float64(od.TravelledDistance/1000.0)*a, 2)
 	default:
 		nowUTC := time.Now().UTC()
 		upcomingHours, err := strconv.Atoi(os.Getenv("UPCOMING_HOURS"))
 		if err != nil {
 			log.Error("Convert UPCOMING_HOURS! Error: ", err)
 		}
-		scheduleTime := od.FirstCheckIn().Add(time.Duration(-upcomingHours) * time.Hour)
+		scheduleTime := od.Order.FirstCheckIn().Add(time.Duration(-upcomingHours) * time.Hour)
 		// UpComing
 		if nowUTC.After(scheduleTime) {
 			fee = cmMath.RoundUp(C*25.0/100, 2)

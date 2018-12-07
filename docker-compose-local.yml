@@ -10,7 +10,6 @@ services:
       - env/local/payment-service-app.env
       - env/local/payment-service-db.env
       - env/local/payment-service-token.env
-      - env/local/payment-service-setting.env
     environment:
       USER_SERVICE: http://host.docker.internal:4001
       ORDER_SERVICE: http://host.docker.internal:4004
