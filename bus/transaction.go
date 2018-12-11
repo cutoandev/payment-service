@@ -2,6 +2,7 @@ package bus
 
 import (
 	"bitbucket.org/exgo-microservices/exgo-common/lang"
+	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	"bitbucket.org/exgo-microservices/exgo-common/slice"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
@@ -20,6 +21,7 @@ import (
 func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.TokenInfo, usID string, paramsReq req.FilterParams) res.Response {
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
+	log.Infof("Get list transaction of user ID: %s. Request data: %+v", usID, paramsReq)
 
 	if paramsReq.SortBy == "" {
 		paramsReq.SortBy = "created_at"
@@ -53,7 +55,9 @@ func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.Toke
 	tsHistoriesRs := []res.TransactionHistory{}
 	for _, ts := range tsHistories {
 		tempRs := res.TransactionHistory{}
-		copier.Copy(&tempRs, &ts)
+		if err := copier.Copy(&tempRs, &ts); err != nil {
+			log.Errorf(CopierError, err, ts)
+		}
 		tempRs.Name = string(lang.I18n().T(bus.Locale,
 			fmt.Sprintf("res_msg.transaction_history.%s", enum.GetTransactionStatusEnum(ts.TransactionType).Str()),
 			map[string]interface{}{
@@ -83,6 +87,7 @@ func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.Toke
 func (bus *BUS) GetTopupTransactionHistoriesByFilter(ctx context.Context, token modelSE.TokenInfo, paramsReq req.FilterParams) res.Response {
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
+	log.Infof("Get topup transaction histories. Request data: %+v", paramsReq)
 
 	if paramsReq.SortBy == "" {
 		paramsReq.SortBy = "created_at"
@@ -116,7 +121,9 @@ func (bus *BUS) GetTopupTransactionHistoriesByFilter(ctx context.Context, token 
 	tsHistoriesRs := []res.TopupTransactionHistory{}
 	for _, ts := range tsHistories {
 		tempRs := res.TopupTransactionHistory{}
-		copier.Copy(&tempRs, &ts)
+		if err := copier.Copy(&tempRs, &ts); err != nil {
+			log.Errorf(CopierError, err, ts)
+		}
 		for _, sh := range shippersRs.Data.Shippers {
 			if ts.PayeeID == sh.ID {
 				tempRs.PayeeName = sh.Name

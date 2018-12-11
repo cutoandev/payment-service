@@ -46,6 +46,7 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
 	tokenStr := ParseTokenToStr(token)
+	log.Infof("Confirm receipt for order id: %s. Request data: %+v", info.Order.ID, info)
 
 	// CheckOwner
 	if token.IsShipper() && token.UserID != info.Order.ShipperID {
@@ -166,6 +167,7 @@ func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, info r
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
 	tokenStr := ParseTokenToStr(token)
+	log.Infof("Cancel order id: %s. Request data: %+v", info.Order.ID, info)
 
 	// CheckOwner
 	if token.IsShipper() && token.UserID != info.Order.ShipperID {
@@ -288,6 +290,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
 	defer cancel()
 	tokenStr := ParseTokenToStr(token)
+	log.Infof("Complete order id: %s. Request data: %+v", info.Order.ID, info)
 
 	// CheckOwner
 	if token.IsDriver() && token.UserID != info.Order.DriverID {
