@@ -1,14 +1,15 @@
 package http
 
 import (
+	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
 	"bitbucket.org/exgo-microservices/exgo-common/govalidator"
 	"bitbucket.org/exgo-microservices/exgo-common/lang"
+	"bitbucket.org/exgo-microservices/exgo-common/log"
 	"bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"bitbucket.org/exgo-microservices/exgo-security/ability"
 	"bitbucket.org/exgo-microservices/exgo-security/auth"
 	"context"
 	"encoding/json"
-	"github.com/dgrijalva/jwt-go"
 	"github.com/labstack/echo"
 	"net/http"
 	"os"
@@ -51,15 +52,11 @@ func NewHTTPPaymentHandler(v *echo.Group, h PaymentHandler) {
 
 // CalculateBaseReceipt will return cost of order
 func (h *PaymentHandler) CalculateBaseReceipt(c echo.Context) error {
-	locale := c.Request().Header.Get("Accept-Language")
-	h.BUS.SetLocate(locale)
-	tokenInfo := auth.DecodeToken(c.Get("user"))
-	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
-
-	if !ability.CanAccess(tokenInfo, enum.ShipperRole.Str(), "Payment_CalculateBaseReceipt") {
+	h.BUS.InitDataForHandler(c)
+	if !ability.CanAccess(h.BUS.GetTokenInfo(), enum.ShipperRole.Str(), "Payment_CalculateBaseReceipt") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
-			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+			Message: string(lang.I18n().T(h.BUS.GetLocale(), "res_msg.not_allow_to_access_api")),
 		})
 	}
 
@@ -73,7 +70,7 @@ func (h *PaymentHandler) CalculateBaseReceipt(c echo.Context) error {
 	}
 
 	// Validate request data
-	_, errVal := govalidator.ValidateStruct(estimateReq, locale)
+	_, errVal := govalidator.ValidateStruct(estimateReq, h.BUS.GetLocale())
 	if errVal != nil {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
@@ -83,7 +80,7 @@ func (h *PaymentHandler) CalculateBaseReceipt(c echo.Context) error {
 	if len(estimateReq.Schedules) < 2 {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
-			Message: string(lang.I18n().T(locale, "res_msg.missing_info")),
+			Message: string(lang.I18n().T(h.BUS.GetLocale(), "res_msg.missing_info")),
 		})
 	}
 
@@ -92,22 +89,18 @@ func (h *PaymentHandler) CalculateBaseReceipt(c echo.Context) error {
 		ctx = context.Background()
 	}
 
-	result := h.BUS.CalculateBaseReceipt(ctx, tokenInfo, estimateReq)
+	result := h.BUS.CalculateBaseReceipt(c, h.BUS.GetTokenInfo(), estimateReq)
 	return c.JSON(result.Status, result)
 }
 
 // CalculateExtraReceipt will return extra fee
 func (h *PaymentHandler) CalculateExtraReceipt(c echo.Context) error {
-	locale := c.Request().Header.Get("Accept-Language")
-	h.BUS.SetLocate(locale)
-	tokenInfo := auth.DecodeToken(c.Get("user"))
-	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
-
-	if !ability.CanAccess(tokenInfo, enum.DriverRole.Str(), "Payment_CalculateExtraReceipt") &&
-		tokenInfo.IsManagerUser() {
+	h.BUS.InitDataForHandler(c)
+	if !ability.CanAccess(h.BUS.GetTokenInfo(), enum.DriverRole.Str(), "Payment_CalculateExtraReceipt") &&
+		h.BUS.GetTokenInfo().IsManagerUser() {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
-			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+			Message: string(lang.I18n().T(h.BUS.GetLocale(), "res_msg.not_allow_to_access_api")),
 		})
 	}
 
@@ -121,7 +114,7 @@ func (h *PaymentHandler) CalculateExtraReceipt(c echo.Context) error {
 	}
 
 	// Validate request data
-	_, errVal := govalidator.ValidateStruct(estimateReq, locale)
+	_, errVal := govalidator.ValidateStruct(estimateReq, h.BUS.GetLocale())
 	if errVal != nil {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
@@ -134,22 +127,18 @@ func (h *PaymentHandler) CalculateExtraReceipt(c echo.Context) error {
 		ctx = context.Background()
 	}
 
-	result := h.BUS.CalculateExtraReceipt(ctx, tokenInfo, estimateReq)
+	result := h.BUS.CalculateExtraReceipt(c, h.BUS.GetTokenInfo(), estimateReq)
 	return c.JSON(result.Status, result)
 }
 
 // CreateWallet will return cost of order
 func (h *PaymentHandler) CreateWallet(c echo.Context) error {
-	locale := c.Request().Header.Get("Accept-Language")
-	h.BUS.SetLocate(locale)
-	tokenInfo := auth.DecodeToken(c.Get("user"))
-	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
-
+	h.BUS.InitDataForHandler(c)
 	// Check internal calling
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
-			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+			Message: string(lang.I18n().T(h.BUS.GetLocale(), "res_msg.not_allow_to_access_api")),
 		})
 	}
 
@@ -163,7 +152,7 @@ func (h *PaymentHandler) CreateWallet(c echo.Context) error {
 	}
 
 	// Validate request data
-	_, errVal := govalidator.ValidateStruct(walletReq, locale)
+	_, errVal := govalidator.ValidateStruct(walletReq, h.BUS.GetLocale())
 	if errVal != nil {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
@@ -176,23 +165,19 @@ func (h *PaymentHandler) CreateWallet(c echo.Context) error {
 		ctx = context.Background()
 	}
 
-	result := h.BUS.CreateWallet(ctx, tokenInfo, walletReq)
+	result := h.BUS.CreateWallet(c, h.BUS.GetTokenInfo(), walletReq)
 	return c.JSON(result.Status, result)
 }
 
 // CreateWallet will return cost of order
 func (h *PaymentHandler) TopupWallet(c echo.Context) error {
-	locale := c.Request().Header.Get("Accept-Language")
-	h.BUS.SetLocate(locale)
-	tokenInfo := auth.DecodeToken(c.Get("user"))
-	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
-
+	h.BUS.InitDataForHandler(c)
 	// Check permission
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
-		!tokenInfo.IsManagerUser() {
+		!h.BUS.GetTokenInfo().IsManagerUser() {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
-			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+			Message: string(lang.I18n().T(h.BUS.GetLocale(), "res_msg.not_allow_to_access_api")),
 		})
 	}
 
@@ -206,7 +191,7 @@ func (h *PaymentHandler) TopupWallet(c echo.Context) error {
 	}
 
 	// Validate request data
-	_, errVal := govalidator.ValidateStruct(topupReq, locale)
+	_, errVal := govalidator.ValidateStruct(topupReq, h.BUS.GetLocale())
 	if errVal != nil {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
@@ -219,23 +204,19 @@ func (h *PaymentHandler) TopupWallet(c echo.Context) error {
 		ctx = context.Background()
 	}
 
-	result := h.BUS.TopupWallet(ctx, tokenInfo, topupReq)
+	result := h.BUS.TopupWallet(c, h.BUS.GetTokenInfo(), topupReq)
 	return c.JSON(result.Status, result)
 }
 
 // CompleteOrder will send $ to driver
 func (h *PaymentHandler) CompleteOrder(c echo.Context) error {
-	locale := c.Request().Header.Get("Accept-Language")
-	h.BUS.SetLocate(locale)
-	tokenInfo := auth.DecodeToken(c.Get("user"))
-	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
-
+	h.BUS.InitDataForHandler(c)
 	// Check permission
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
-		!tokenInfo.IsDriver() && !tokenInfo.IsManagerUser() {
+		!h.BUS.GetTokenInfo().IsDriver() && !h.BUS.GetTokenInfo().IsManagerUser() {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
-			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+			Message: string(lang.I18n().T(h.BUS.GetLocale(), "res_msg.not_allow_to_access_api")),
 		})
 	}
 
@@ -249,7 +230,7 @@ func (h *PaymentHandler) CompleteOrder(c echo.Context) error {
 	}
 
 	// Validate request data
-	_, errVal := govalidator.ValidateStruct(odReq, locale)
+	_, errVal := govalidator.ValidateStruct(odReq, h.BUS.GetLocale())
 	if errVal != nil {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
@@ -262,23 +243,19 @@ func (h *PaymentHandler) CompleteOrder(c echo.Context) error {
 		ctx = context.Background()
 	}
 
-	result := h.BUS.CompleteOrder(ctx, tokenInfo, odReq)
+	result := h.BUS.CompleteOrder(c, h.BUS.GetTokenInfo(), odReq)
 	return c.JSON(result.Status, result)
 }
 
 // CancelOrder will send $ back to shipper
 func (h *PaymentHandler) CancelOrder(c echo.Context) error {
-	locale := c.Request().Header.Get("Accept-Language")
-	h.BUS.SetLocate(locale)
-	tokenInfo := auth.DecodeToken(c.Get("user"))
-	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
-
+	h.BUS.InitDataForHandler(c)
 	// Only for internal call
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
-		!tokenInfo.IsShipper() && !tokenInfo.IsManagerUser() {
+		!h.BUS.GetTokenInfo().IsShipper() && !h.BUS.GetTokenInfo().IsManagerUser() {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
-			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+			Message: string(lang.I18n().T(h.BUS.GetLocale(), "res_msg.not_allow_to_access_api")),
 		})
 	}
 
@@ -292,7 +269,7 @@ func (h *PaymentHandler) CancelOrder(c echo.Context) error {
 	}
 
 	// Validate request data
-	_, errVal := govalidator.ValidateStruct(odReq, locale)
+	_, errVal := govalidator.ValidateStruct(odReq, h.BUS.GetLocale())
 	if errVal != nil {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
@@ -305,22 +282,18 @@ func (h *PaymentHandler) CancelOrder(c echo.Context) error {
 		ctx = context.Background()
 	}
 
-	result := h.BUS.CancelOrder(ctx, tokenInfo, odReq)
+	result := h.BUS.CancelOrder(c, h.BUS.GetTokenInfo(), odReq)
 	return c.JSON(result.Status, result)
 }
 
 // Send $ from Shipper's available balance wallet to Exgo's available balance wallet for holding
 func (h *PaymentHandler) ConfirmReceipt(c echo.Context) error {
-	locale := c.Request().Header.Get("Accept-Language")
-	h.BUS.SetLocate(locale)
-	tokenInfo := auth.DecodeToken(c.Get("user"))
-	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
-
+	h.BUS.InitDataForHandler(c)
 	// Check permission
-	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") && !tokenInfo.IsShipper() && !tokenInfo.IsManagerUser() {
+	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") && !h.BUS.GetTokenInfo().IsShipper() && !h.BUS.GetTokenInfo().IsManagerUser() {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
-			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+			Message: string(lang.I18n().T(h.BUS.GetLocale(), "res_msg.not_allow_to_access_api")),
 		})
 	}
 
@@ -334,7 +307,7 @@ func (h *PaymentHandler) ConfirmReceipt(c echo.Context) error {
 	}
 
 	// Validate request data
-	_, errVal := govalidator.ValidateStruct(odReq, locale)
+	_, errVal := govalidator.ValidateStruct(odReq, h.BUS.GetLocale())
 	if errVal != nil {
 		return c.JSON(http.StatusNotAcceptable, res.Response{
 			Status:  http.StatusNotAcceptable,
@@ -347,35 +320,34 @@ func (h *PaymentHandler) ConfirmReceipt(c echo.Context) error {
 		ctx = context.Background()
 	}
 
-	result := h.BUS.ConfirmReceipt(ctx, tokenInfo, odReq)
+	result := h.BUS.ConfirmReceipt(c, h.BUS.GetTokenInfo(), odReq)
 	return c.JSON(result.Status, result)
 }
 
 // Get transaction histories of user
 func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
-	locale := c.Request().Header.Get("Accept-Language")
-	h.BUS.SetLocate(locale)
-	tokenInfo := auth.DecodeToken(c.Get("user"))
-	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
+	ctx, cancel := cmContext.InitCtx(c, h.BUS.GetCtxTimeout())
+	defer cancel()
+	h.BUS.InitDataForHandler(c)
 	userId := c.QueryParam("user_id")
 
 	// Check permission
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
-		!tokenInfo.IsManagerUser() &&
-		!ability.CanAccess(tokenInfo, enum.ShipperRole.Str(), "Payment_GetTransactionHistories") {
+		!h.BUS.GetTokenInfo().IsManagerUser() &&
+		!ability.CanAccess(h.BUS.GetTokenInfo(), enum.ShipperRole.Str(), "Payment_GetTransactionHistories") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
-			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+			Message: string(lang.I18n().T(h.BUS.GetLocale(), "res_msg.not_allow_to_access_api")),
 		})
 	}
-	if tokenInfo.IsManagerUser() && (userId == "") {
+	if h.BUS.GetTokenInfo().IsManagerUser() && (userId == "") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusNotAcceptable,
-			Message: string(lang.I18n().T(locale, "res_msg.missing_info")),
+			Message: string(lang.I18n().T(h.BUS.GetLocale(), "res_msg.missing_info")),
 		})
 	}
-	if tokenInfo.IsShipper() {
-		userId = tokenInfo.UserID
+	if h.BUS.GetTokenInfo().IsShipper() {
+		userId = h.BUS.GetTokenInfo().UserID
 	}
 
 	// Get params from URL
@@ -385,7 +357,9 @@ func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 
 	filtersJson := c.QueryParam("filters")
 	filters := req.TransactionHistoriesFilter{}
-	json.Unmarshal([]byte(filtersJson), &filters)
+	if err := json.Unmarshal([]byte(filtersJson), &filters); err != nil {
+		log.ErrorfCtx(ctx, JsonUnmarshalError, err, filters)
+	}
 
 	paramsReq := req.FilterParams{
 		Page:      page,
@@ -395,27 +369,21 @@ func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 		EndDate:   filters.EndDate,
 	}
 
-	ctx := c.Request().Context()
-	if ctx == nil {
-		ctx = context.Background()
-	}
-
-	result := h.BUS.GetListTransactionOfUser(ctx, tokenInfo, userId, paramsReq)
+	result := h.BUS.GetListTransactionOfUser(c, h.BUS.GetTokenInfo(), userId, paramsReq)
 	return c.JSON(result.Status, result)
 }
 
 // Get all transaction histories by filter
 func (h *PaymentHandler) GetTopupTransactionHistoriesByFilter(c echo.Context) error {
-	locale := c.Request().Header.Get("Accept-Language")
-	h.BUS.SetLocate(locale)
-	tokenInfo := auth.DecodeToken(c.Get("user"))
-	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
+	ctx, cancel := cmContext.InitCtx(c, h.BUS.GetCtxTimeout())
+	defer cancel()
+	h.BUS.InitDataForHandler(c)
 
 	// Check permission
-	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") && !tokenInfo.IsManagerUser() {
+	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") && !h.BUS.GetTokenInfo().IsManagerUser() {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
-			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+			Message: string(lang.I18n().T(h.BUS.GetLocale(), "res_msg.not_allow_to_access_api")),
 		})
 	}
 
@@ -428,7 +396,9 @@ func (h *PaymentHandler) GetTopupTransactionHistoriesByFilter(c echo.Context) er
 
 	filtersJson := c.QueryParam("filters")
 	filters := req.TransactionHistoriesFilter{}
-	json.Unmarshal([]byte(filtersJson), &filters)
+	if err := json.Unmarshal([]byte(filtersJson), &filters); err != nil {
+		log.ErrorfCtx(ctx, JsonUnmarshalError, err, filters)
+	}
 
 	paramsReq := req.FilterParams{
 		Page:       page,
@@ -440,41 +410,33 @@ func (h *PaymentHandler) GetTopupTransactionHistoriesByFilter(c echo.Context) er
 		EndDate:    filters.EndDate,
 	}
 
-	ctx := c.Request().Context()
-	if ctx == nil {
-		ctx = context.Background()
-	}
-
-	result := h.BUS.GetTopupTransactionHistoriesByFilter(ctx, tokenInfo, paramsReq)
+	result := h.BUS.GetTopupTransactionHistoriesByFilter(c, h.BUS.GetTokenInfo(), paramsReq)
 	return c.JSON(result.Status, result)
 }
 
 // Get wallet info
 func (h *PaymentHandler) GetWalletInfo(c echo.Context) error {
-	locale := c.Request().Header.Get("Accept-Language")
-	h.BUS.SetLocate(locale)
-	tokenInfo := auth.DecodeToken(c.Get("user"))
-	h.BUS.SetToken(c.Get("user").(*jwt.Token).Raw)
+	h.BUS.InitDataForHandler(c)
 	userId := c.QueryParam("user_id")
 	userRole := c.QueryParam("user_role")
 
 	// Check permission
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
-		!tokenInfo.IsManagerUser() &&
-		!ability.CanAccess(tokenInfo, enum.ShipperRole.Str(), "Payment_GetWalletInfo") {
+		!h.BUS.GetTokenInfo().IsManagerUser() &&
+		!ability.CanAccess(h.BUS.GetTokenInfo(), enum.ShipperRole.Str(), "Payment_GetWalletInfo") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
-			Message: string(lang.I18n().T(locale, "res_msg.not_allow_to_access_api")),
+			Message: string(lang.I18n().T(h.BUS.GetLocale(), "res_msg.not_allow_to_access_api")),
 		})
 	}
-	if tokenInfo.IsManagerUser() && (userId == "" || userRole == "") {
+	if h.BUS.GetTokenInfo().IsManagerUser() && (userId == "" || userRole == "") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusNotAcceptable,
-			Message: string(lang.I18n().T(locale, "res_msg.missing_info")),
+			Message: string(lang.I18n().T(h.BUS.GetLocale(), "res_msg.missing_info")),
 		})
 	}
-	if tokenInfo.IsShipper() {
-		userId = tokenInfo.UserID
+	if h.BUS.GetTokenInfo().IsShipper() {
+		userId = h.BUS.GetTokenInfo().UserID
 		userRole = enum.ShipperRole.Str()
 	}
 
@@ -483,6 +445,6 @@ func (h *PaymentHandler) GetWalletInfo(c echo.Context) error {
 		ctx = context.Background()
 	}
 
-	result := h.BUS.GetWalletInfo(ctx, tokenInfo, userId, enum.GetUserRoleEnum(userRole))
+	result := h.BUS.GetWalletInfo(c, h.BUS.GetTokenInfo(), userId, enum.GetUserRoleEnum(userRole))
 	return c.JSON(result.Status, result)
 }

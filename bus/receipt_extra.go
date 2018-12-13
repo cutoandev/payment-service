@@ -1,14 +1,15 @@
 package bus
 
 import (
+	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
 	"bitbucket.org/exgo-microservices/exgo-common/lang"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
-	"context"
 	"fmt"
 	"github.com/fatih/structs"
+	"github.com/labstack/echo"
 	"net/http"
 	"payment-service/model/req"
 	"payment-service/model/res"
@@ -16,8 +17,8 @@ import (
 )
 
 // CalculateExtraReceipt will return extra fee list
-func (bus *BUS) CalculateExtraReceipt(ctx context.Context, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
-	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+func (bus *BUS) CalculateExtraReceipt(c echo.Context, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
+	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
 	log.Infof("Calculate extra receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
