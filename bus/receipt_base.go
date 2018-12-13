@@ -21,7 +21,7 @@ import (
 func (bus *BUS) CalculateBaseReceipt(c echo.Context, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
 	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
-	log.Infof("Calculate base receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
+	log.InfofCtx(ctx, "Calculate base receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
 	// Get payment info for driver
 	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(ctx, reqData.VehicleID, cmEnum.DriverRole)
@@ -158,13 +158,13 @@ func (bus *BUS) createEstHistory(ctx context.Context, estInfo req.EstimateInfo, 
 	// Parse EstimateInfo struct to JSON
 	odInfo, err := json.Marshal(structs.Map(estInfo))
 	if err != nil {
-		log.Error(err)
+		log.ErrorCtx(ctx, err)
 		return false
 	}
 	// Parse PaymentSettingData struct to JSON
 	paymentInfo, err := json.Marshal(structs.Map(vhPaymentInfo))
 	if err != nil {
-		log.Error(err)
+		log.ErrorCtx(ctx, err)
 		return false
 	}
 

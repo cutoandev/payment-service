@@ -8,7 +8,6 @@ import (
 	"bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"bitbucket.org/exgo-microservices/exgo-security/ability"
 	"bitbucket.org/exgo-microservices/exgo-security/auth"
-	"context"
 	"encoding/json"
 	"github.com/labstack/echo"
 	"net/http"
@@ -84,11 +83,6 @@ func (h *PaymentHandler) CalculateBaseReceipt(c echo.Context) error {
 		})
 	}
 
-	ctx := c.Request().Context()
-	if ctx == nil {
-		ctx = context.Background()
-	}
-
 	result := h.BUS.CalculateBaseReceipt(c, h.BUS.GetTokenInfo(), estimateReq)
 	return c.JSON(result.Status, result)
 }
@@ -122,11 +116,6 @@ func (h *PaymentHandler) CalculateExtraReceipt(c echo.Context) error {
 		})
 	}
 
-	ctx := c.Request().Context()
-	if ctx == nil {
-		ctx = context.Background()
-	}
-
 	result := h.BUS.CalculateExtraReceipt(c, h.BUS.GetTokenInfo(), estimateReq)
 	return c.JSON(result.Status, result)
 }
@@ -158,11 +147,6 @@ func (h *PaymentHandler) CreateWallet(c echo.Context) error {
 			Status:  http.StatusNotAcceptable,
 			Message: errVal.Error(),
 		})
-	}
-
-	ctx := c.Request().Context()
-	if ctx == nil {
-		ctx = context.Background()
 	}
 
 	result := h.BUS.CreateWallet(c, h.BUS.GetTokenInfo(), walletReq)
@@ -199,11 +183,6 @@ func (h *PaymentHandler) TopupWallet(c echo.Context) error {
 		})
 	}
 
-	ctx := c.Request().Context()
-	if ctx == nil {
-		ctx = context.Background()
-	}
-
 	result := h.BUS.TopupWallet(c, h.BUS.GetTokenInfo(), topupReq)
 	return c.JSON(result.Status, result)
 }
@@ -236,11 +215,6 @@ func (h *PaymentHandler) CompleteOrder(c echo.Context) error {
 			Status:  http.StatusNotAcceptable,
 			Message: errVal.Error(),
 		})
-	}
-
-	ctx := c.Request().Context()
-	if ctx == nil {
-		ctx = context.Background()
 	}
 
 	result := h.BUS.CompleteOrder(c, h.BUS.GetTokenInfo(), odReq)
@@ -277,11 +251,6 @@ func (h *PaymentHandler) CancelOrder(c echo.Context) error {
 		})
 	}
 
-	ctx := c.Request().Context()
-	if ctx == nil {
-		ctx = context.Background()
-	}
-
 	result := h.BUS.CancelOrder(c, h.BUS.GetTokenInfo(), odReq)
 	return c.JSON(result.Status, result)
 }
@@ -313,11 +282,6 @@ func (h *PaymentHandler) ConfirmReceipt(c echo.Context) error {
 			Status:  http.StatusNotAcceptable,
 			Message: errVal.Error(),
 		})
-	}
-
-	ctx := c.Request().Context()
-	if ctx == nil {
-		ctx = context.Background()
 	}
 
 	result := h.BUS.ConfirmReceipt(c, h.BUS.GetTokenInfo(), odReq)
@@ -438,11 +402,6 @@ func (h *PaymentHandler) GetWalletInfo(c echo.Context) error {
 	if h.BUS.GetTokenInfo().IsShipper() {
 		userId = h.BUS.GetTokenInfo().UserID
 		userRole = enum.ShipperRole.Str()
-	}
-
-	ctx := c.Request().Context()
-	if ctx == nil {
-		ctx = context.Background()
 	}
 
 	result := h.BUS.GetWalletInfo(c, h.BUS.GetTokenInfo(), userId, enum.GetUserRoleEnum(userRole))

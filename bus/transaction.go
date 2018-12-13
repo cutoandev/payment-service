@@ -22,7 +22,7 @@ import (
 func (bus *BUS) GetListTransactionOfUser(c echo.Context, token modelSE.TokenInfo, usID string, paramsReq req.FilterParams) res.Response {
 	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
-	log.Infof("Get list transaction of user ID: %s. Request data: %+v", usID, paramsReq)
+	log.InfofCtx(ctx, "Get list transaction of user ID: %s. Request data: %+v", usID, paramsReq)
 
 	if paramsReq.SortBy == "" {
 		paramsReq.SortBy = "created_at"
@@ -88,7 +88,7 @@ func (bus *BUS) GetListTransactionOfUser(c echo.Context, token modelSE.TokenInfo
 func (bus *BUS) GetTopupTransactionHistoriesByFilter(c echo.Context, token modelSE.TokenInfo, paramsReq req.FilterParams) res.Response {
 	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
-	log.Infof("Get topup transaction histories. Request data: %+v", paramsReq)
+	log.InfofCtx(ctx, "Get topup transaction histories. Request data: %+v", paramsReq)
 
 	if paramsReq.SortBy == "" {
 		paramsReq.SortBy = "created_at"
