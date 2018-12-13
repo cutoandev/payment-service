@@ -49,7 +49,9 @@ func registerHandler(v *echo.Group) {
 // RequestID middleware adds request ID
 func RequestID(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
-		c.Request().Header.Set(echo.HeaderXRequestID, random.String(32))
+		if len(c.Request().Header.Get(echo.HeaderXRequestID)) == 0 {
+			c.Request().Header.Set(echo.HeaderXRequestID, random.String(32))
+		}
 		return next(c)
 	}
 }

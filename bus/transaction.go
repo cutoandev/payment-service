@@ -1,14 +1,15 @@
 package bus
 
 import (
+	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
 	"bitbucket.org/exgo-microservices/exgo-common/lang"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	"bitbucket.org/exgo-microservices/exgo-common/slice"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
-	"context"
 	"fmt"
 	"github.com/jinzhu/copier"
+	"github.com/labstack/echo"
 	"net/http"
 	"payment-service/bus/service"
 	"payment-service/model/enum"
@@ -18,8 +19,8 @@ import (
 )
 
 // GetListTransactionOfUser return transactions of user
-func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.TokenInfo, usID string, paramsReq req.FilterParams) res.Response {
-	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+func (bus *BUS) GetListTransactionOfUser(c echo.Context, token modelSE.TokenInfo, usID string, paramsReq req.FilterParams) res.Response {
+	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
 	log.Infof("Get list transaction of user ID: %s. Request data: %+v", usID, paramsReq)
 
@@ -84,8 +85,8 @@ func (bus *BUS) GetListTransactionOfUser(ctx context.Context, token modelSE.Toke
 }
 
 // GetListTransactionOfUser return transactions of user
-func (bus *BUS) GetTopupTransactionHistoriesByFilter(ctx context.Context, token modelSE.TokenInfo, paramsReq req.FilterParams) res.Response {
-	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+func (bus *BUS) GetTopupTransactionHistoriesByFilter(c echo.Context, token modelSE.TokenInfo, paramsReq req.FilterParams) res.Response {
+	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
 	log.Infof("Get topup transaction histories. Request data: %+v", paramsReq)
 
@@ -113,7 +114,7 @@ func (bus *BUS) GetTopupTransactionHistoriesByFilter(ctx context.Context, token 
 
 	// Call user-service to update data for Payee (Shipper)
 	payeeIDs := getPayeeIDsFromTopupTransaction(tsHistories)
-	ok, shippersRs := service.GetShippersByIDs(bus.Token, payeeIDs)
+	ok, shippersRs := service.GetShippersByIDs(bus.GetTokenStr(), payeeIDs)
 	if !ok {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.get_list_user_fail", bus.Locale)
 	}

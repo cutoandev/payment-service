@@ -1,6 +1,7 @@
 package bus
 
 import (
+	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
@@ -8,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"github.com/fatih/structs"
+	"github.com/labstack/echo"
 	"github.com/lucsky/cuid"
 	"net/http"
 	"payment-service/model/req"
@@ -16,8 +18,8 @@ import (
 )
 
 // CalculateBaseReceipt will return receipt fee without fee
-func (bus *BUS) CalculateBaseReceipt(ctx context.Context, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
-	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+func (bus *BUS) CalculateBaseReceipt(c echo.Context, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
+	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
 	log.Infof("Calculate base receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
