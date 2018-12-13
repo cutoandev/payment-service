@@ -15,6 +15,7 @@ func (pg *pgRepo) CreateEstimationHistory(ctx context.Context, tx *sqlx.Tx, estH
 			id, order_id, shipper_id, order_info, payment_setting_data)
 		VALUES (
 			:id, :order_id, :shipper_id, :order_info, :payment_setting_data)`
+	log.InfofCtx(ctx, "Create history for estimation request")
 
 	var err error
 	if tx != nil {
@@ -24,8 +25,8 @@ func (pg *pgRepo) CreateEstimationHistory(ctx context.Context, tx *sqlx.Tx, estH
 	}
 
 	if err != nil {
-		log.Warnf("Fail! CreateEstimationHistory: %+v", estHistory)
-		log.Error(err)
+		log.WarnfCtx(ctx, "Fail! CreateEstimationHistory: %+v", estHistory)
+		log.ErrorCtx(ctx, err)
 		return false
 	}
 	return true

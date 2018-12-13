@@ -25,7 +25,7 @@ func GetReceiptByID(token string, id string) *service.Receipt {
 	req, err := http.NewRequest(http.MethodGet, serviceURL, nil)
 
 	if err != nil {
-		log.Error("Error when call order-service: %s. Error: %s", serviceURL, err.Error())
+		log.ErrorCtx(ctx, "Error when call order-service: %s. Error: %s", serviceURL, err.Error())
 		return nil
 	}
 	req.Header.Set("Content-Type", "application/json")
@@ -34,7 +34,7 @@ func GetReceiptByID(token string, id string) *service.Receipt {
 
 	resp, err := http.DefaultClient.Do(req.WithContext(ctx))
 	if err != nil {
-		log.Error("Response for API gets error: ", err)
+		log.ErrorCtx(ctx, "Response for API gets error: ", err)
 		return nil
 	}
 	defer resp.Body.Close()
@@ -42,7 +42,7 @@ func GetReceiptByID(token string, id string) *service.Receipt {
 	bodyBytes, _ := ioutil.ReadAll(resp.Body)
 	var rcRes = new(service.Receipt)
 	if err := json.Unmarshal(bodyBytes, &rcRes); err != nil {
-		log.Error("Can not Unmarshal in GetReceiptByID() func. ", err)
+		log.ErrorCtx(ctx, "Can not Unmarshal in GetReceiptByID() func. ", err)
 		return nil
 	}
 

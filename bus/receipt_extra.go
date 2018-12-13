@@ -20,7 +20,7 @@ import (
 func (bus *BUS) CalculateExtraReceipt(c echo.Context, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
 	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
-	log.Infof("Calculate extra receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
+	log.InfofCtx(ctx, "Calculate extra receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
 	// Get payment info for driver
 	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(ctx, reqData.VehicleID, cmEnum.DriverRole)

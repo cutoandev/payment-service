@@ -20,13 +20,12 @@ func (pg *pgRepo) GetPaymentSettingDataByRole(ctx context.Context, vhType string
 			version = $3 AND
 			deleted_at IS NULL
 		LIMIT 1`
-
-	log.Infof("Get vehicle payment info has vehicle type %s and role %s", vhType, role.Str())
+	log.InfofCtx(ctx, "Get vehicle payment info has vehicle type %s and role %s", vhType, role.Str())
 
 	bks := []*model.PaymentSettingData{}
 	err := pg.DB.SelectContext(ctx, &bks, q, vhType, role.Str(), FomularVesion)
 	if len(bks) == 0 && err != nil {
-		log.Error("GetPaymentSettingDataByRole Error: ", err)
+		log.ErrorCtx(ctx, "GetPaymentSettingDataByRole Error: ", err)
 		return nil, true
 	}
 	if len(bks) > 0 {

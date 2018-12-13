@@ -45,7 +45,7 @@ func GetShippersByIDs(token string, ids []string) (ok bool, res *service.Shipper
 
 	bodyBytes, _ := ioutil.ReadAll(resp.Body)
 	if err := json.Unmarshal(bodyBytes, &res); err != nil {
-		log.Error("Can not Unmarshal in GetShippersByIDs() func. ", err)
+		log.ErrorCtx(ctx, "Can not Unmarshal in GetShippersByIDs() func. ", err)
 		return false, nil
 	}
 	if resp.StatusCode < 200 || 300 <= resp.StatusCode {

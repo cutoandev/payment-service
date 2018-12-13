@@ -90,7 +90,7 @@ func (bus *BUS) TopupWallet(c echo.Context, token modelSE.TokenInfo, info req.To
 		PayeeWallet:     payeeWallet,
 		ChangeValue:     info.Money,
 		TransactionType: enum.TopupTransactionStatus.Str(),
-		RequestInfo:     bus.GetTokenStr(),
+		RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 		Description:     info.Description,
 		Documents:       info.Documents,
 	}
@@ -110,7 +110,7 @@ func (bus *BUS) TopupWallet(c echo.Context, token modelSE.TokenInfo, info req.To
 	// Stop transaction
 	err := tx.Commit()
 	if err != nil {
-		log.Error(err)
+		log.ErrorCtx(ctx, err)
 		return res.Message(http.StatusBadRequest, "res_msg.wallet.topup_fail", bus.Locale)
 	}
 
@@ -169,7 +169,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		TransactionType: info.TransactionType,
 		Description:     info.Description,
 		Documents:       ParseDocumentsToStr(info.Documents),
-		RequestInfo:     info.RequestInfo,
+		RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 	}
 
 	// Ví thanh toán
@@ -237,7 +237,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 
 	if !bus.Repo.CreateTransactionHistory(ctx, tx, tempTsHistory) {
 		if err := tx.Rollback(); err != nil {
-			log.Error("Rollback CreateTransactionHistory()! Error:", err)
+			log.ErrorCtx(ctx, "Rollback CreateTransactionHistory()! Error:", err)
 		}
 		return &res.Response{
 			Status:  http.StatusBadRequest,
@@ -248,7 +248,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 	// Not subtract order fee to wallet of shipper if order payment type is CASH
 	if !info.NotUpdateBalance && !bus.Repo.UpdateBalanceWallet(ctx, tx, *info.PayeeWallet, info.ChangeValue, info.BalanceType) {
 		if err := tx.Rollback(); err != nil {
-			log.Error("Rollback UpdateBalanceWallet()! Error:", err)
+			log.ErrorCtx(ctx, "Rollback UpdateBalanceWallet()! Error:", err)
 		}
 		return &res.Response{
 			Status:  http.StatusBadRequest,
