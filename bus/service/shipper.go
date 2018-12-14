@@ -15,9 +15,9 @@ import (
 )
 
 // GetShippersByIDs gets shipper information from User Service
-func GetShippersByIDs(token string, ids []string) (ok bool, res *service.Shippers) {
+func GetShippersByIDs(ctx context.Context, token string, ids []string) (ok bool, res *service.Shippers) {
 	timeout, _ := strconv.Atoi(os.Getenv("CONTEXT_TIMEOUT"))
-	ctx, cncl := context.WithTimeout(context.Background(), time.Duration(timeout)*time.Second)
+	ctx, cncl := context.WithTimeout(ctx, time.Duration(timeout)*time.Second)
 	defer cncl()
 
 	if len(ids) == 0 {

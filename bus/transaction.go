@@ -114,7 +114,7 @@ func (bus *BUS) GetTopupTransactionHistoriesByFilter(c echo.Context, token model
 
 	// Call user-service to update data for Payee (Shipper)
 	payeeIDs := getPayeeIDsFromTopupTransaction(tsHistories)
-	ok, shippersRs := service.GetShippersByIDs(bus.GetTokenStr(), payeeIDs)
+	ok, shippersRs := service.GetShippersByIDs(ctx, bus.GetTokenStr(), payeeIDs)
 	if !ok {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.get_list_user_fail", bus.Locale)
 	}

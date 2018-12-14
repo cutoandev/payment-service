@@ -14,9 +14,9 @@ import (
 )
 
 // GetReceiptByID gets receipt from order-service
-func GetReceiptByID(token string, id string) *service.Receipt {
+func GetReceiptByID(ctx context.Context, token string, id string) *service.Receipt {
 	timeout, _ := strconv.Atoi(os.Getenv("CONTEXT_TIMEOUT"))
-	ctx, cncl := context.WithTimeout(context.Background(), time.Duration(timeout)*time.Second)
+	ctx, cncl := context.WithTimeout(ctx, time.Duration(timeout)*time.Second)
 	defer cncl()
 
 	serviceURL := fmt.Sprintf(

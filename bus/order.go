@@ -79,7 +79,7 @@ func (bus *BUS) ConfirmReceipt(c echo.Context, token modelSE.TokenInfo, info req
 	// Call service to get receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		rc = service.GetReceiptByID(bus.GetTokenStr(), info.ReceiptID)
+		rc = service.GetReceiptByID(ctx, bus.GetTokenStr(), info.ReceiptID)
 	}(wg)
 	wg.Wait()
 
@@ -199,7 +199,7 @@ func (bus *BUS) CancelOrder(c echo.Context, token modelSE.TokenInfo, info req.Ca
 	// Call service to get receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		shipperRc = service.GetReceiptByID(bus.GetTokenStr(), info.ShipperReceiptID)
+		shipperRc = service.GetReceiptByID(ctx, bus.GetTokenStr(), info.ShipperReceiptID)
 	}(wg)
 	wg.Wait()
 
@@ -327,13 +327,13 @@ func (bus *BUS) CompleteOrder(c echo.Context, token modelSE.TokenInfo, info req.
 	// Call service to get Driver's receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		drRc = service.GetReceiptByID(bus.GetTokenStr(), info.DriverReceiptID)
+		drRc = service.GetReceiptByID(ctx, bus.GetTokenStr(), info.DriverReceiptID)
 	}(wg)
 
 	// Call service to get Shipper's receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		shRc = service.GetReceiptByID(bus.GetTokenStr(), info.ShipperReceiptID)
+		shRc = service.GetReceiptByID(ctx, bus.GetTokenStr(), info.ShipperReceiptID)
 	}(wg)
 	wg.Wait()
 
