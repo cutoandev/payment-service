@@ -1,6 +1,7 @@
 package model
 
 import (
+	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	timeUtil "bitbucket.org/exgo-microservices/exgo-common/time"
 	"encoding/json"
@@ -54,11 +55,11 @@ func (ts TransactionHistory) CreatedAtStr() string {
 	return ""
 }
 
-func (ts TopupTransactionHistory) Documents() []string {
+func (ts TopupTransactionHistory) Documents(c cmContext.CustomContext) []string {
 	temp := DocumentList{}
 	err := json.Unmarshal([]byte(ts.DocumentsStr), &temp)
 	if err != nil {
-		log.Errorf("Fail! ParseOtherFeeListStr. Data: %s . Error: %+v", ts.DocumentsStr, err)
+		log.ErrorfCtx(c, "Fail! ParseOtherFeeListStr. Data: %s . Error: %+v", ts.DocumentsStr, err)
 		return []string{}
 	}
 	return temp.List

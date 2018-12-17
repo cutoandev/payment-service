@@ -20,7 +20,7 @@ func (bus *BUS) CalculateBaseReceipt(c cmContext.CustomContext, token modelSE.To
 	log.InfofCtx(c, "Calculate base receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
 	// Get payment info for driver
-	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c.GetContext(), reqData.VehicleID, cmEnum.DriverRole)
+	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c, reqData.VehicleID, cmEnum.DriverRole)
 	if pmInfoDriver == nil || getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", c.GetLocale())
 	}
@@ -171,7 +171,7 @@ func (bus *BUS) createEstHistory(c cmContext.CustomContext, estInfo req.Estimate
 		OrderInfo:          string(odInfo),
 		PaymentSettingData: string(paymentInfo),
 	}
-	if !bus.Repo.CreateEstimationHistory(c.GetContext(), nil, history) {
+	if !bus.Repo.CreateEstimationHistory(c, nil, history) {
 		return false
 	}
 	return true

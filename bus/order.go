@@ -50,7 +50,7 @@ func (bus *BUS) ConfirmReceipt(c cmContext.CustomContext, token modelSE.TokenInf
 		return res.Message(http.StatusUnauthorized, "res_msg.receipt.not_owner", c.GetLocale())
 	}
 	// Check Order already confirmed or not
-	ts, _ := bus.Repo.GetTranHistoryByReceiptIDAndTranType(c.GetContext(), info.ReceiptID, enum.ConfirmReceiptTransactionStatus)
+	ts, _ := bus.Repo.GetTranHistoryByReceiptIDAndTranType(c, info.ReceiptID, enum.ConfirmReceiptTransactionStatus)
 	if ts != nil {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.already_confirm_receipt", c.GetLocale())
 	}
@@ -75,7 +75,7 @@ func (bus *BUS) ConfirmReceipt(c cmContext.CustomContext, token modelSE.TokenInf
 	// Call service to get receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		rc = service.GetReceiptByID(c.GetTokenStr(), info.ReceiptID)
+		rc = service.GetReceiptByID(c, info.ReceiptID)
 	}(wg)
 	wg.Wait()
 
@@ -193,7 +193,7 @@ func (bus *BUS) CancelOrder(c cmContext.CustomContext, token modelSE.TokenInfo, 
 	// Call service to get receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		shipperRc = service.GetReceiptByID(c.GetTokenStr(), info.ShipperReceiptID)
+		shipperRc = service.GetReceiptByID(c, info.ShipperReceiptID)
 	}(wg)
 	wg.Wait()
 
@@ -288,7 +288,7 @@ func (bus *BUS) CompleteOrder(c cmContext.CustomContext, token modelSE.TokenInfo
 		return res.Message(http.StatusUnauthorized, "res_msg.receipt.not_owner", c.GetLocale())
 	}
 	// Check transaction history to see $ already change from shipper, driver's wallet
-	ts, _ := bus.Repo.GetTranHistoryByReceiptIDAndTranType(c.GetContext(), info.Order.DriverID, enum.CompleteOrderTransactionStatus)
+	ts, _ := bus.Repo.GetTranHistoryByReceiptIDAndTranType(c, info.Order.DriverID, enum.CompleteOrderTransactionStatus)
 	if ts != nil {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.already_complete_order_for_driver_wallet", c.GetLocale())
 	}
@@ -319,13 +319,13 @@ func (bus *BUS) CompleteOrder(c cmContext.CustomContext, token modelSE.TokenInfo
 	// Call service to get Driver's receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		drRc = service.GetReceiptByID(c.GetTokenStr(), info.DriverReceiptID)
+		drRc = service.GetReceiptByID(c, info.DriverReceiptID)
 	}(wg)
 
 	// Call service to get Shipper's receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		shRc = service.GetReceiptByID(c.GetTokenStr(), info.ShipperReceiptID)
+		shRc = service.GetReceiptByID(c, info.ShipperReceiptID)
 	}(wg)
 	wg.Wait()
 
@@ -734,7 +734,7 @@ func (bus *BUS) addFineFeeToWallet(c cmContext.CustomContext, tx *sqlx.Tx, param
 		vehicleId = params.ReqInfo.Order.VehicleID
 	}
 	// Get payment infor setting
-	pmDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c.GetContext(), vehicleId, cmEnum.DriverRole)
+	pmDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c, vehicleId, cmEnum.DriverRole)
 	if pmDriver == nil || getErr {
 		if err := tx.Rollback(); err != nil {
 			log.ErrorCtx(c, "Rollback addFineFeeToWallet()! Error:", err)

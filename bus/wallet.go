@@ -12,6 +12,7 @@ import (
 	"github.com/jmoiron/sqlx"
 	"github.com/lucsky/cuid"
 	"net/http"
+	"payment-service/model/constant"
 	"payment-service/model/enum"
 	"payment-service/model/req"
 	"payment-service/model/res"
@@ -36,11 +37,8 @@ type (
 
 // CreateWallet will create wallet for user
 func (bus *BUS) CreateWallet(c cmContext.CustomContext, token modelSE.TokenInfo, info req.WalletInfo) res.Response {
-	ctx, cancel := cmContext.InitCtxFromCustomCtx(c)
-	defer cancel()
-
 	// Get exist wallet to validate
-	exWallet, getErr := bus.Repo.GetWalletByUser(ctx, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole).Str())
+	exWallet, getErr := bus.Repo.GetWalletByUser(c, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole).Str())
 	if getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.has_error", c.GetLocale())
 	}
@@ -54,7 +52,7 @@ func (bus *BUS) CreateWallet(c cmContext.CustomContext, token modelSE.TokenInfo,
 		UserRole: cmEnum.GetUserRoleEnum(info.UserRole).Str(),
 		Status:   enum.ActiveWallet.Str(),
 	}
-	if !bus.Repo.CreateWallet(ctx, nil, newWallet) {
+	if !bus.Repo.CreateWallet(c, nil, newWallet) {
 		return res.Message(http.StatusBadRequest, "res_msg.wallet.create_fail", c.GetLocale())
 	}
 
@@ -120,7 +118,7 @@ func (bus *BUS) GetWalletInfo(c cmContext.CustomContext, token modelSE.TokenInfo
 	}
 	wlRs := &res.Wallet{}
 	if err := copier.Copy(wlRs, usWallet); err != nil {
-		log.Errorf(CopierError, err, usWallet)
+		log.ErrorfCtx(c, constant.CopierError, err, usWallet)
 	}
 	return res.Data(http.StatusOK, "res_msg.wallet.get_info_success", c.GetLocale(), structs.Map(wlRs))
 }
@@ -129,7 +127,7 @@ func (bus *BUS) GetWalletInfo(c cmContext.CustomContext, token modelSE.TokenInfo
 
 func (bus *BUS) getWallet(c cmContext.CustomContext, userID string, role cmEnum.UserRole) (wl *model.Wallet, errRes *res.Response) {
 	// Get exist wallet to validate
-	exWallet, getErr := bus.Repo.GetWalletByUser(c.GetContext(), userID, role.Str())
+	exWallet, getErr := bus.Repo.GetWalletByUser(c, userID, role.Str())
 	if getErr {
 		return nil,
 			&res.Response{
@@ -227,7 +225,7 @@ func (bus *BUS) updateMoneyInWallet(c cmContext.CustomContext, tx *sqlx.Tx, info
 		tempTsHistory.PaymentType = &paymentType
 	}
 
-	if !bus.Repo.CreateTransactionHistory(c.GetContext(), tx, tempTsHistory) {
+	if !bus.Repo.CreateTransactionHistory(c, tx, tempTsHistory) {
 		if err := tx.Rollback(); err != nil {
 			log.ErrorCtx(c, "Rollback CreateTransactionHistory()! Error:", err)
 		}
@@ -238,7 +236,7 @@ func (bus *BUS) updateMoneyInWallet(c cmContext.CustomContext, tx *sqlx.Tx, info
 	}
 
 	// Not subtract order fee to wallet of shipper if order payment type is CASH
-	if !info.NotUpdateBalance && !bus.Repo.UpdateBalanceWallet(c.GetContext(), tx, *info.PayeeWallet, info.ChangeValue, info.BalanceType) {
+	if !info.NotUpdateBalance && !bus.Repo.UpdateBalanceWallet(c, tx, *info.PayeeWallet, info.ChangeValue, info.BalanceType) {
 		if err := tx.Rollback(); err != nil {
 			log.ErrorCtx(c, "Rollback UpdateBalanceWallet()! Error:", err)
 		}

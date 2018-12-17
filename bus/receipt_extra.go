@@ -17,12 +17,10 @@ import (
 
 // CalculateExtraReceipt will return extra fee list
 func (bus *BUS) CalculateExtraReceipt(c cmContext.CustomContext, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
-	ctx, cancel := cmContext.InitCtxFromCustomCtx(c)
-	defer cancel()
 	log.InfofCtx(c, "Calculate extra receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
 	// Get payment info for driver
-	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(ctx, reqData.VehicleID, cmEnum.DriverRole)
+	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c, reqData.VehicleID, cmEnum.DriverRole)
 	if pmInfoDriver == nil || getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", c.GetLocale())
 	}

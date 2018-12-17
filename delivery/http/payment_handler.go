@@ -51,7 +51,13 @@ func NewHTTPPaymentHandler(v *echo.Group, h PaymentHandler) {
 
 // CalculateBaseReceipt will return cost of order
 func (h *PaymentHandler) CalculateBaseReceipt(c echo.Context) error {
-	cusCtx, cancel := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	cusCtx, cancel, errMsg := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	if len(errMsg) > 0 {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.has_error")),
+		})
+	}
 	defer cancel()
 
 	if !ability.CanAccess(cusCtx.GetTokenInfo(), enum.ShipperRole.Str(), "Payment_CalculateBaseReceipt") {
@@ -85,13 +91,19 @@ func (h *PaymentHandler) CalculateBaseReceipt(c echo.Context) error {
 		})
 	}
 
-	result := h.BUS.CalculateBaseReceipt(c, cusCtx.GetTokenInfo(), estimateReq)
+	result := h.BUS.CalculateBaseReceipt(cusCtx, cusCtx.GetTokenInfo(), estimateReq)
 	return c.JSON(result.Status, result)
 }
 
 // CalculateExtraReceipt will return extra fee
 func (h *PaymentHandler) CalculateExtraReceipt(c echo.Context) error {
-	cusCtx, cancel := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	cusCtx, cancel, errMsg := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	if len(errMsg) > 0 {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.has_error")),
+		})
+	}
 	defer cancel()
 
 	if !ability.CanAccess(cusCtx.GetTokenInfo(), enum.DriverRole.Str(), "Payment_CalculateExtraReceipt") &&
@@ -120,13 +132,19 @@ func (h *PaymentHandler) CalculateExtraReceipt(c echo.Context) error {
 		})
 	}
 
-	result := h.BUS.CalculateExtraReceipt(c, cusCtx.GetTokenInfo(), estimateReq)
+	result := h.BUS.CalculateExtraReceipt(cusCtx, cusCtx.GetTokenInfo(), estimateReq)
 	return c.JSON(result.Status, result)
 }
 
 // CreateWallet will return cost of order
 func (h *PaymentHandler) CreateWallet(c echo.Context) error {
-	cusCtx, cancel := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	cusCtx, cancel, errMsg := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	if len(errMsg) > 0 {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.has_error")),
+		})
+	}
 	defer cancel()
 	// Check internal calling
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") {
@@ -154,13 +172,19 @@ func (h *PaymentHandler) CreateWallet(c echo.Context) error {
 		})
 	}
 
-	result := h.BUS.CreateWallet(c, cusCtx.GetTokenInfo(), walletReq)
+	result := h.BUS.CreateWallet(cusCtx, cusCtx.GetTokenInfo(), walletReq)
 	return c.JSON(result.Status, result)
 }
 
 // CreateWallet will return cost of order
 func (h *PaymentHandler) TopupWallet(c echo.Context) error {
-	cusCtx, cancel := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	cusCtx, cancel, errMsg := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	if len(errMsg) > 0 {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.has_error")),
+		})
+	}
 	defer cancel()
 	// Check permission
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
@@ -189,13 +213,19 @@ func (h *PaymentHandler) TopupWallet(c echo.Context) error {
 		})
 	}
 
-	result := h.BUS.TopupWallet(c, cusCtx.GetTokenInfo(), topupReq)
+	result := h.BUS.TopupWallet(cusCtx, cusCtx.GetTokenInfo(), topupReq)
 	return c.JSON(result.Status, result)
 }
 
 // CompleteOrder will send $ to driver
 func (h *PaymentHandler) CompleteOrder(c echo.Context) error {
-	cusCtx, cancel := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	cusCtx, cancel, errMsg := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	if len(errMsg) > 0 {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.has_error")),
+		})
+	}
 	defer cancel()
 	// Check permission
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
@@ -224,13 +254,19 @@ func (h *PaymentHandler) CompleteOrder(c echo.Context) error {
 		})
 	}
 
-	result := h.BUS.CompleteOrder(c, cusCtx.GetTokenInfo(), odReq)
+	result := h.BUS.CompleteOrder(cusCtx, cusCtx.GetTokenInfo(), odReq)
 	return c.JSON(result.Status, result)
 }
 
 // CancelOrder will send $ back to shipper
 func (h *PaymentHandler) CancelOrder(c echo.Context) error {
-	cusCtx, cancel := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	cusCtx, cancel, errMsg := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	if len(errMsg) > 0 {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.has_error")),
+		})
+	}
 	defer cancel()
 	// Only for internal call
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
@@ -259,13 +295,19 @@ func (h *PaymentHandler) CancelOrder(c echo.Context) error {
 		})
 	}
 
-	result := h.BUS.CancelOrder(c, cusCtx.GetTokenInfo(), odReq)
+	result := h.BUS.CancelOrder(cusCtx, cusCtx.GetTokenInfo(), odReq)
 	return c.JSON(result.Status, result)
 }
 
 // Send $ from Shipper's available balance wallet to Exgo's available balance wallet for holding
 func (h *PaymentHandler) ConfirmReceipt(c echo.Context) error {
-	cusCtx, cancel := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	cusCtx, cancel, errMsg := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	if len(errMsg) > 0 {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.has_error")),
+		})
+	}
 	defer cancel()
 	// Check permission
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") && !cusCtx.GetTokenInfo().IsShipper() && !cusCtx.GetTokenInfo().IsManagerUser() {
@@ -293,13 +335,19 @@ func (h *PaymentHandler) ConfirmReceipt(c echo.Context) error {
 		})
 	}
 
-	result := h.BUS.ConfirmReceipt(c, cusCtx.GetTokenInfo(), odReq)
+	result := h.BUS.ConfirmReceipt(cusCtx, cusCtx.GetTokenInfo(), odReq)
 	return c.JSON(result.Status, result)
 }
 
 // Get transaction histories of user
 func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
-	cusCtx, cancel := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	cusCtx, cancel, errMsg := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	if len(errMsg) > 0 {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.has_error")),
+		})
+	}
 	defer cancel()
 	userId := c.QueryParam("user_id")
 
@@ -341,13 +389,19 @@ func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 		EndDate:   filters.EndDate,
 	}
 
-	result := h.BUS.GetListTransactionOfUser(c, cusCtx.GetTokenInfo(), userId, paramsReq)
+	result := h.BUS.GetListTransactionOfUser(cusCtx, cusCtx.GetTokenInfo(), userId, paramsReq)
 	return c.JSON(result.Status, result)
 }
 
 // Get all transaction histories by filter
 func (h *PaymentHandler) GetTopupTransactionHistoriesByFilter(c echo.Context) error {
-	cusCtx, cancel := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	cusCtx, cancel, errMsg := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	if len(errMsg) > 0 {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.has_error")),
+		})
+	}
 	defer cancel()
 
 	// Check permission
@@ -381,13 +435,19 @@ func (h *PaymentHandler) GetTopupTransactionHistoriesByFilter(c echo.Context) er
 		EndDate:    filters.EndDate,
 	}
 
-	result := h.BUS.GetTopupTransactionHistoriesByFilter(c, cusCtx.GetTokenInfo(), paramsReq)
+	result := h.BUS.GetTopupTransactionHistoriesByFilter(cusCtx, cusCtx.GetTokenInfo(), paramsReq)
 	return c.JSON(result.Status, result)
 }
 
 // Get wallet info
 func (h *PaymentHandler) GetWalletInfo(c echo.Context) error {
-	cusCtx, cancel := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	cusCtx, cancel, errMsg := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	if len(errMsg) > 0 {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.has_error")),
+		})
+	}
 	defer cancel()
 	userId := c.QueryParam("user_id")
 	userRole := c.QueryParam("user_role")
@@ -412,6 +472,6 @@ func (h *PaymentHandler) GetWalletInfo(c echo.Context) error {
 		userRole = enum.ShipperRole.Str()
 	}
 
-	result := h.BUS.GetWalletInfo(c, cusCtx.GetTokenInfo(), userId, enum.GetUserRoleEnum(userRole))
+	result := h.BUS.GetWalletInfo(cusCtx, cusCtx.GetTokenInfo(), userId, enum.GetUserRoleEnum(userRole))
 	return c.JSON(result.Status, result)
 }
