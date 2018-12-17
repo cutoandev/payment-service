@@ -17,7 +17,7 @@ func (pg *pgRepo) CreateWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet
 			(id, user_id, user_role, status)
 		VALUES 
 			(:id, :user_id, :user_role, :status)`
-	log.Args("Create wallet", wl)
+	log.ArgsCtx(ctx, "Create wallet", wl)
 
 	var rs sql.Result
 	var err error
@@ -29,12 +29,12 @@ func (pg *pgRepo) CreateWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet
 
 	if err != nil {
 		log.Args("Fail! CreateWallet", wl)
-		log.Error(err)
+		log.ErrorCtx(ctx, err)
 		return false
 	}
 
 	if n, _ := rs.RowsAffected(); n == 0 {
-		log.Warnf("Fail! CreateWallet: %+v", wl)
+		log.WarnfCtx(ctx, "Fail! CreateWallet: %+v", wl)
 		return false
 	}
 	return true
@@ -56,18 +56,18 @@ func (pg *pgRepo) GetWalletByUser(ctx context.Context, usID string, usRole strin
 			deleted_at IS NULL AND
 			status = :status
 		LIMIT 1`
-	log.Infof("Get wallet has user_id: %s , user_role: %s", usID, usRole)
+	log.ArgsCtx(ctx, "Get wallet of user", args)
 
 	nstmt, err := pg.DB.PrepareNamed(q)
 	if err != nil {
-		log.Error("PrepareNamed Error: ", err)
+		log.ErrorCtx(ctx, "PrepareNamed Error: ", err)
 		return nil, true
 	}
 
 	wls := []*model.Wallet{}
 	err = nstmt.SelectContext(ctx, &wls, args)
 	if len(wls) == 0 && err != nil {
-		log.Error("GetWalletByUser Error: ", err)
+		log.ErrorCtx(ctx, "GetWalletByUser Error: ", err)
 		return nil, true
 	}
 	if len(wls) > 0 {
@@ -99,7 +99,7 @@ func (pg *pgRepo) UpdateBalanceWallet(ctx context.Context, tx *sqlx.Tx, wl model
 	case enum.LedgerBalanceType:
 		q = fmt.Sprintf(q, "ledger_balance = ledger_balance + :money")
 	}
-	log.Args("Update money for wallet", wl)
+	log.ArgsCtx(ctx, "Update money for wallet", args)
 
 	var rs sql.Result
 	var err error
@@ -111,7 +111,7 @@ func (pg *pgRepo) UpdateBalanceWallet(ctx context.Context, tx *sqlx.Tx, wl model
 
 	if err != nil {
 		log.Args("Error! TopupWallet", wl)
-		log.Error(err)
+		log.ErrorCtx(ctx, err)
 		return false
 	}
 

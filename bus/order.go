@@ -1,6 +1,7 @@
 package bus
 
 import (
+	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
 	"bitbucket.org/exgo-microservices/exgo-common/lang"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
@@ -8,6 +9,7 @@ import (
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"context"
 	"github.com/jmoiron/sqlx"
+	"github.com/labstack/echo"
 	"net/http"
 	"os"
 	"payment-service/bus/service"
@@ -42,10 +44,10 @@ type (
 )
 
 // Send $ from Shipper's available balance wallet to Exgo's available balance wallet for holding
-func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, info req.ConfirmReceipt) res.Response {
-	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+func (bus *BUS) ConfirmReceipt(c echo.Context, token modelSE.TokenInfo, info req.ConfirmReceipt) res.Response {
+	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
-	tokenStr := ParseTokenToStr(token)
+	log.InfofCtx(ctx, "Confirm receipt for order id: %s. Request data: %+v", info.Order.ID, info)
 
 	// CheckOwner
 	if token.IsShipper() && token.UserID != info.Order.ShipperID {
@@ -77,7 +79,7 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 	// Call service to get receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		rc = service.GetReceiptByID(bus.Token, info.ReceiptID)
+		rc = service.GetReceiptByID(ctx, bus.GetTokenStr(), info.ReceiptID)
 	}(wg)
 	wg.Wait()
 
@@ -109,7 +111,7 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 			PayeeWallet:     shWallet,
 			ChangeValue:     -rc.Data.Total,
 			TransactionType: enum.SysTransactionStatus.Str(),
-			RequestInfo:     tokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description:     string(lang.I18n().T(bus.Locale, "res_msg.transaction.available_balance.sys_subtract_total_from_shipper_description")),
 		}
 		errRs := bus.updateMoneyInWallet(ctx, tx, params)
@@ -126,7 +128,7 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 			PayeeWallet:     exWallet,
 			ChangeValue:     rc.Data.Total,
 			TransactionType: enum.ConfirmReceiptTransactionStatus.Str(),
-			RequestInfo:     tokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description:     string(lang.I18n().T(bus.Locale, "res_msg.transaction.available_balance.add_total_from_shipper_to_exgo_description")),
 		}
 		errRs = bus.updateMoneyInWallet(ctx, tx, params)
@@ -142,7 +144,7 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 			PayeeWallet:      shWallet,
 			ChangeValue:      -rc.Data.Total,
 			TransactionType:  enum.ConfirmReceiptTransactionStatus.Str(),
-			RequestInfo:      tokenStr,
+			RequestInfo:      ParseTokenToStr(bus.GetTokenInfo()),
 			NotUpdateBalance: true,
 			Description:      string(lang.I18n().T(bus.Locale, "res_msg.transaction.cash.shipper_confirm_receipt")),
 		}
@@ -155,17 +157,17 @@ func (bus *BUS) ConfirmReceipt(ctx context.Context, token modelSE.TokenInfo, inf
 	// --- Stop transaction
 	err := tx.Commit()
 	if err != nil {
-		log.Error(err)
+		log.ErrorCtx(ctx, err)
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.confirm_order_fail", bus.Locale)
 	}
 	return res.Message(http.StatusOK, "res_msg.transaction.confirm_order_success", bus.Locale)
 }
 
 // Send $ back from Exgo's available balance wallet back to shipper's available balance wallet for holding
-func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, info req.CancelOrder) res.Response {
-	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+func (bus *BUS) CancelOrder(c echo.Context, token modelSE.TokenInfo, info req.CancelOrder) res.Response {
+	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
-	tokenStr := ParseTokenToStr(token)
+	log.InfofCtx(ctx, "Cancel order id: %s. Request data: %+v", info.Order.ID, info)
 
 	// CheckOwner
 	if token.IsShipper() && token.UserID != info.Order.ShipperID {
@@ -197,7 +199,7 @@ func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, info r
 	// Call service to get receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		shipperRc = service.GetReceiptByID(bus.Token, info.ShipperReceiptID)
+		shipperRc = service.GetReceiptByID(ctx, bus.GetTokenStr(), info.ShipperReceiptID)
 	}(wg)
 	wg.Wait()
 
@@ -228,7 +230,7 @@ func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, info r
 			PayeeWallet:     exWallet,
 			ChangeValue:     -shipperRc.Data.Total,
 			TransactionType: enum.SysTransactionStatus.Str(),
-			RequestInfo:     tokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.sys_subtract_total_from_exgo_description"),
@@ -248,7 +250,7 @@ func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, info r
 			PayeeWallet:     shWallet,
 			ChangeValue:     shipperRc.Data.Total,
 			TransactionType: enum.CancelOrderTransactionStatus.Str(),
-			RequestInfo:     tokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.exgo_add_total_to_shipper_description"),
@@ -263,7 +265,7 @@ func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, info r
 	// Phí phạt cho Shipper và Driver
 	if cmEnum.GetOrderStatusEnum(info.Order.Status) != cmEnum.ExpiredOrderStatus {
 		rsErr := bus.addFineFeeToWallet(ctx, tx, ParamsForHandleCanceledOrder{
-			TokenStr:      tokenStr,
+			TokenStr:      bus.GetTokenStr(),
 			ReqInfo:       info,
 			ShipperWallet: shWallet,
 			DriverWallet:  drWallet,
@@ -277,17 +279,17 @@ func (bus *BUS) CancelOrder(ctx context.Context, token modelSE.TokenInfo, info r
 	// --- Stop transaction
 	err := tx.Commit()
 	if err != nil {
-		log.Error(err)
+		log.ErrorCtx(ctx, err)
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.cancel_order_fail", bus.Locale)
 	}
 	return res.Message(http.StatusOK, "res_msg.transaction.cancel_order_success", bus.Locale)
 }
 
 // CompleteOrder will handle for complete order
-func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info req.CompleteOrder) res.Response {
-	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+func (bus *BUS) CompleteOrder(c echo.Context, token modelSE.TokenInfo, info req.CompleteOrder) res.Response {
+	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
-	tokenStr := ParseTokenToStr(token)
+	log.InfofCtx(ctx, "Complete order id: %s. Request data: %+v", info.Order.ID, info)
 
 	// CheckOwner
 	if token.IsDriver() && token.UserID != info.Order.DriverID {
@@ -325,13 +327,13 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	// Call service to get Driver's receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		drRc = service.GetReceiptByID(bus.Token, info.DriverReceiptID)
+		drRc = service.GetReceiptByID(ctx, bus.GetTokenStr(), info.DriverReceiptID)
 	}(wg)
 
 	// Call service to get Shipper's receipt
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		shRc = service.GetReceiptByID(bus.Token, info.ShipperReceiptID)
+		shRc = service.GetReceiptByID(ctx, bus.GetTokenStr(), info.ShipperReceiptID)
 	}(wg)
 	wg.Wait()
 
@@ -362,7 +364,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 			PayeeWallet:     exWallet,
 			ChangeValue:     -drRc.Data.Total,
 			TransactionType: enum.SysTransactionStatus.Str(),
-			RequestInfo:     tokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.sys_subtract_total_from_exgo_description"),
@@ -382,7 +384,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 			PayeeWallet:     drWallet,
 			ChangeValue:     drRc.Data.Total,
 			TransactionType: enum.CompleteOrderTransactionStatus.Str(),
-			RequestInfo:     tokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.exgo_add_total_to_driver_description"),
@@ -394,7 +396,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 		}
 
 		paramsForExtraFee := ParamsForHandleExtraFeeWhenCompleted{
-			TokenStr:      tokenStr,
+			TokenStr:      bus.GetTokenStr(),
 			ReqInfo:       info,
 			DriverRc:      *drRc,
 			ShipperRc:     *shRc,
@@ -438,7 +440,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 			PayeeWallet:      drWallet,
 			ChangeValue:      drRc.Data.Total,
 			TransactionType:  enum.CompleteOrderTransactionStatus.Str(),
-			RequestInfo:      tokenStr,
+			RequestInfo:      ParseTokenToStr(bus.GetTokenInfo()),
 			NotUpdateBalance: true,
 			Description:      string(lang.I18n().T(bus.Locale, "res_msg.transaction.cash.driver_complete_order")),
 		}
@@ -451,7 +453,7 @@ func (bus *BUS) CompleteOrder(ctx context.Context, token modelSE.TokenInfo, info
 	// --- Stop transaction
 	err := tx.Commit()
 	if err != nil {
-		log.Error(err)
+		log.ErrorCtx(ctx, err)
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.complete_order_fail", bus.Locale)
 	}
 	return res.Message(http.StatusOK, "res_msg.transaction.complete_order_success", bus.Locale)
@@ -472,7 +474,7 @@ func (bus *BUS) tipFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, param
 			PayeeWallet:     &params.ShipperWallet,
 			ChangeValue:     -params.ShipperRc.Data.ExTipFeeTotal,
 			TransactionType: enum.SysTransactionStatus.Str(),
-			RequestInfo:     params.TokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.sys_subtract_ex_tip_fee_total_from_shipper_description"),
@@ -492,7 +494,7 @@ func (bus *BUS) tipFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, param
 			PayeeWallet:     &params.ExgoWallet,
 			ChangeValue:     params.ShipperRc.Data.ExTipFeeTotal,
 			TransactionType: enum.CompleteOrderTransactionStatus.Str(),
-			RequestInfo:     params.TokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.shipper_add_ex_tip_fee_total_to_exgo_description"),
@@ -516,7 +518,7 @@ func (bus *BUS) tipFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, param
 			PayeeWallet:     &params.ExgoWallet,
 			ChangeValue:     -cmMath.RoundUp(params.DriverRc.Data.ExTipFeeTotal, 2),
 			TransactionType: enum.SysTransactionStatus.Str(),
-			RequestInfo:     params.TokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.sys_subtract_ex_tip_fee_total_from_exgo_description"),
@@ -536,7 +538,7 @@ func (bus *BUS) tipFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, param
 			PayeeWallet:     &params.DriverWallet,
 			ChangeValue:     cmMath.RoundUp(params.DriverRc.Data.ExTipFeeTotal, 2),
 			TransactionType: enum.CompleteOrderTransactionStatus.Str(),
-			RequestInfo:     params.TokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.exgo_add_ex_tip_fee_total_to_driver_description"),
@@ -563,7 +565,7 @@ func (bus *BUS) waitingFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, p
 			PayeeWallet:     &params.ShipperWallet,
 			ChangeValue:     -params.ShipperRc.Data.ExWaitingFeeTotal,
 			TransactionType: enum.SysTransactionStatus.Str(),
-			RequestInfo:     params.TokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.sys_subtract_ex_waiting_fee_total_from_exgo_description"),
@@ -583,7 +585,7 @@ func (bus *BUS) waitingFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, p
 			PayeeWallet:     &params.ExgoWallet,
 			ChangeValue:     params.ShipperRc.Data.ExWaitingFeeTotal,
 			TransactionType: enum.CompleteOrderTransactionStatus.Str(),
-			RequestInfo:     params.TokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.shipper_add_ex_waiting_fee_total_to_exgo_description"),
@@ -607,7 +609,7 @@ func (bus *BUS) waitingFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, p
 			PayeeWallet:     &params.ExgoWallet,
 			ChangeValue:     -cmMath.RoundUp(params.DriverRc.Data.ExWaitingFeeTotal, 2),
 			TransactionType: enum.SysTransactionStatus.Str(),
-			RequestInfo:     params.TokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.sys_subtract_ex_waiting_fee_total_from_exgo_description"),
@@ -627,7 +629,7 @@ func (bus *BUS) waitingFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, p
 			PayeeWallet:     &params.DriverWallet,
 			ChangeValue:     cmMath.RoundUp(params.DriverRc.Data.ExWaitingFeeTotal, 2),
 			TransactionType: enum.CompleteOrderTransactionStatus.Str(),
-			RequestInfo:     params.TokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.exgo_add_ex_waiting_fee_total_to_driver_description"),
@@ -655,7 +657,7 @@ func (bus *BUS) otherFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, par
 			PayeeWallet:     &params.ShipperWallet,
 			ChangeValue:     -params.ShipperRc.Data.ExOtherFeeTotal,
 			TransactionType: enum.SysTransactionStatus.Str(),
-			RequestInfo:     params.TokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.sys_subtract_ex_other_fee_total_from_exgo_description"),
@@ -675,7 +677,7 @@ func (bus *BUS) otherFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, par
 			PayeeWallet:     &params.ExgoWallet,
 			ChangeValue:     params.ShipperRc.Data.ExOtherFeeTotal,
 			TransactionType: enum.CompleteOrderTransactionStatus.Str(),
-			RequestInfo:     params.TokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.shipper_add_ex_other_fee_total_to_exgo_description"),
@@ -699,7 +701,7 @@ func (bus *BUS) otherFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, par
 			PayeeWallet:     &params.ExgoWallet,
 			ChangeValue:     -cmMath.RoundUp(params.DriverRc.Data.ExOtherFeeTotal, 2),
 			TransactionType: enum.SysTransactionStatus.Str(),
-			RequestInfo:     params.TokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.sys_subtract_ex_other_fee_total_from_exgo_description"),
@@ -719,7 +721,7 @@ func (bus *BUS) otherFeeTotalWhenCompleted(ctx context.Context, tx *sqlx.Tx, par
 			PayeeWallet:     &params.DriverWallet,
 			ChangeValue:     cmMath.RoundUp(params.DriverRc.Data.ExOtherFeeTotal, 2),
 			TransactionType: enum.CompleteOrderTransactionStatus.Str(),
-			RequestInfo:     params.TokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.exgo_add_ex_other_fee_total_to_driver_description"),
@@ -743,12 +745,12 @@ func (bus *BUS) addFineFeeToWallet(ctx context.Context, tx *sqlx.Tx, params Para
 	pmDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(ctx, vehicleId, cmEnum.DriverRole)
 	if pmDriver == nil || getErr {
 		if err := tx.Rollback(); err != nil {
-			log.Error("Rollback addFineFeeToWallet()! Error:", err)
+			log.ErrorCtx(ctx, "Rollback addFineFeeToWallet()! Error:", err)
 		}
 		rs := res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", bus.Locale)
 		return &rs
 	}
-	fineFee := calculateFineFeeWhenCancelOrder(params.ReqInfo, *pmDriver)
+	fineFee := calculateFineFeeWhenCancelOrder(ctx, params.ReqInfo, *pmDriver)
 
 	// - Bước 1:
 	// Trừ tiền phạt vào ví khả dụng của SHIPPER
@@ -760,7 +762,7 @@ func (bus *BUS) addFineFeeToWallet(ctx context.Context, tx *sqlx.Tx, params Para
 		PayeeWallet:     params.ShipperWallet,
 		ChangeValue:     -fineFee,
 		TransactionType: enum.SysTransactionStatus.Str(),
-		RequestInfo:     params.TokenStr,
+		RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 		Description: string(lang.I18n().T(
 			bus.Locale,
 			"res_msg.transaction.available_balance.sys_subtract_fine_fee_from_shipper_description"),
@@ -780,7 +782,7 @@ func (bus *BUS) addFineFeeToWallet(ctx context.Context, tx *sqlx.Tx, params Para
 		PayeeWallet:     params.ExgoWallet,
 		ChangeValue:     fineFee,
 		TransactionType: enum.CancelOrderTransactionStatus.Str(),
-		RequestInfo:     params.TokenStr,
+		RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 		Description: string(lang.I18n().T(
 			bus.Locale,
 			"res_msg.transaction.available_balance.shipper_add_fine_fee_to_exgo_description"),
@@ -802,7 +804,7 @@ func (bus *BUS) addFineFeeToWallet(ctx context.Context, tx *sqlx.Tx, params Para
 			PayeeWallet:     params.ExgoWallet,
 			ChangeValue:     -fineFee,
 			TransactionType: enum.SysTransactionStatus.Str(),
-			RequestInfo:     params.TokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.sys_subtract_fine_fee_from_exgo_description"),
@@ -822,7 +824,7 @@ func (bus *BUS) addFineFeeToWallet(ctx context.Context, tx *sqlx.Tx, params Para
 			PayeeWallet:     params.DriverWallet,
 			ChangeValue:     fineFee,
 			TransactionType: enum.CancelOrderTransactionStatus.Str(),
-			RequestInfo:     params.TokenStr,
+			RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 			Description: string(lang.I18n().T(
 				bus.Locale,
 				"res_msg.transaction.available_balance.exgo_add_fine_fee_to_driver_description"),
@@ -836,7 +838,7 @@ func (bus *BUS) addFineFeeToWallet(ctx context.Context, tx *sqlx.Tx, params Para
 	return nil
 }
 
-func calculateFineFeeWhenCancelOrder(od req.CancelOrder, pmSetting model.PaymentSettingData) float64 {
+func calculateFineFeeWhenCancelOrder(ctx context.Context, od req.CancelOrder, pmSetting model.PaymentSettingData) float64 {
 	C := pmSetting.BaseFare + pmSetting.BaseFare*(pmSetting.BookingFee+pmSetting.TruckOperatorProfit)
 	a := pmSetting.UnitPrice + pmSetting.UnitPrice*(pmSetting.BookingFee+pmSetting.TruckOperatorProfit)
 	fee := 0.0
@@ -854,7 +856,7 @@ func calculateFineFeeWhenCancelOrder(od req.CancelOrder, pmSetting model.Payment
 		nowUTC := time.Now().UTC()
 		upcomingHours, err := strconv.Atoi(os.Getenv("UPCOMING_HOURS"))
 		if err != nil {
-			log.Error("Convert UPCOMING_HOURS! Error: ", err)
+			log.ErrorCtx(ctx, "Convert UPCOMING_HOURS! Error: ", err)
 		}
 		scheduleTime := od.Order.FirstCheckIn().Add(time.Duration(-upcomingHours) * time.Hour)
 		// UpComing

@@ -1,6 +1,7 @@
 package bus
 
 import (
+	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
 	"bitbucket.org/exgo-microservices/exgo-common/lang"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
@@ -10,6 +11,7 @@ import (
 	"github.com/fatih/structs"
 	"github.com/jinzhu/copier"
 	"github.com/jmoiron/sqlx"
+	"github.com/labstack/echo"
 	"github.com/lucsky/cuid"
 	"net/http"
 	"payment-service/model/enum"
@@ -35,8 +37,8 @@ type (
 )
 
 // CreateWallet will create wallet for user
-func (bus *BUS) CreateWallet(ctx context.Context, token modelSE.TokenInfo, info req.WalletInfo) res.Response {
-	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+func (bus *BUS) CreateWallet(c echo.Context, token modelSE.TokenInfo, info req.WalletInfo) res.Response {
+	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
 
 	// Get exist wallet to validate
@@ -62,10 +64,9 @@ func (bus *BUS) CreateWallet(ctx context.Context, token modelSE.TokenInfo, info 
 }
 
 // TopupWallet will topup wallet for user
-func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info req.TopupInfo) res.Response {
-	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+func (bus *BUS) TopupWallet(c echo.Context, token modelSE.TokenInfo, info req.TopupInfo) res.Response {
+	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
-	tokenStr := ParseTokenToStr(token)
 
 	// Init payer's wallet info. Here is CS
 	payerWallet := &model.Wallet{
@@ -89,7 +90,7 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 		PayeeWallet:     payeeWallet,
 		ChangeValue:     info.Money,
 		TransactionType: enum.TopupTransactionStatus.Str(),
-		RequestInfo:     tokenStr,
+		RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 		Description:     info.Description,
 		Documents:       info.Documents,
 	}
@@ -109,7 +110,7 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 	// Stop transaction
 	err := tx.Commit()
 	if err != nil {
-		log.Error(err)
+		log.ErrorCtx(ctx, err)
 		return res.Message(http.StatusBadRequest, "res_msg.wallet.topup_fail", bus.Locale)
 	}
 
@@ -117,8 +118,8 @@ func (bus *BUS) TopupWallet(ctx context.Context, token modelSE.TokenInfo, info r
 }
 
 // GetWalletInfo will return wallet info of user
-func (bus *BUS) GetWalletInfo(ctx context.Context, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response {
-	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+func (bus *BUS) GetWalletInfo(c echo.Context, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response {
+	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
 
 	usWallet, errRs := bus.getWallet(ctx, usID, role)
@@ -126,7 +127,9 @@ func (bus *BUS) GetWalletInfo(ctx context.Context, token modelSE.TokenInfo, usID
 		return *errRs
 	}
 	wlRs := &res.Wallet{}
-	copier.Copy(wlRs, usWallet)
+	if err := copier.Copy(wlRs, usWallet); err != nil {
+		log.Errorf(CopierError, err, usWallet)
+	}
 	return res.Data(http.StatusOK, "res_msg.wallet.get_info_success", bus.Locale, structs.Map(wlRs))
 }
 
@@ -166,7 +169,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		TransactionType: info.TransactionType,
 		Description:     info.Description,
 		Documents:       ParseDocumentsToStr(info.Documents),
-		RequestInfo:     info.RequestInfo,
+		RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
 	}
 
 	// Ví thanh toán
@@ -234,7 +237,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 
 	if !bus.Repo.CreateTransactionHistory(ctx, tx, tempTsHistory) {
 		if err := tx.Rollback(); err != nil {
-			log.Error("Rollback CreateTransactionHistory()! Error:", err)
+			log.ErrorCtx(ctx, "Rollback CreateTransactionHistory()! Error:", err)
 		}
 		return &res.Response{
 			Status:  http.StatusBadRequest,
@@ -245,7 +248,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 	// Not subtract order fee to wallet of shipper if order payment type is CASH
 	if !info.NotUpdateBalance && !bus.Repo.UpdateBalanceWallet(ctx, tx, *info.PayeeWallet, info.ChangeValue, info.BalanceType) {
 		if err := tx.Rollback(); err != nil {
-			log.Error("Rollback UpdateBalanceWallet()! Error:", err)
+			log.ErrorCtx(ctx, "Rollback UpdateBalanceWallet()! Error:", err)
 		}
 		return &res.Response{
 			Status:  http.StatusBadRequest,

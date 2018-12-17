@@ -1,6 +1,7 @@
 package bus
 
 import (
+	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
@@ -8,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"github.com/fatih/structs"
+	"github.com/labstack/echo"
 	"github.com/lucsky/cuid"
 	"net/http"
 	"payment-service/model/req"
@@ -16,9 +18,10 @@ import (
 )
 
 // CalculateBaseReceipt will return receipt fee without fee
-func (bus *BUS) CalculateBaseReceipt(ctx context.Context, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
-	ctx, cancel := context.WithTimeout(ctx, bus.CtxTimeout)
+func (bus *BUS) CalculateBaseReceipt(c echo.Context, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
+	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
 	defer cancel()
+	log.InfofCtx(ctx, "Calculate base receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
 	// Get payment info for driver
 	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(ctx, reqData.VehicleID, cmEnum.DriverRole)
@@ -155,13 +158,13 @@ func (bus *BUS) createEstHistory(ctx context.Context, estInfo req.EstimateInfo, 
 	// Parse EstimateInfo struct to JSON
 	odInfo, err := json.Marshal(structs.Map(estInfo))
 	if err != nil {
-		log.Error(err)
+		log.ErrorCtx(ctx, err)
 		return false
 	}
 	// Parse PaymentSettingData struct to JSON
 	paymentInfo, err := json.Marshal(structs.Map(vhPaymentInfo))
 	if err != nil {
-		log.Error(err)
+		log.ErrorCtx(ctx, err)
 		return false
 	}
 
