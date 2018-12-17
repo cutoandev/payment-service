@@ -6,10 +6,8 @@ import (
 	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
-	"context"
 	"encoding/json"
 	"github.com/fatih/structs"
-	"github.com/labstack/echo"
 	"github.com/lucsky/cuid"
 	"net/http"
 	"payment-service/model/req"
@@ -18,22 +16,20 @@ import (
 )
 
 // CalculateBaseReceipt will return receipt fee without fee
-func (bus *BUS) CalculateBaseReceipt(c echo.Context, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
-	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
-	defer cancel()
-	log.InfofCtx(ctx, "Calculate base receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
+func (bus *BUS) CalculateBaseReceipt(c cmContext.CustomContext, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
+	log.InfofCtx(c, "Calculate base receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
 	// Get payment info for driver
-	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(ctx, reqData.VehicleID, cmEnum.DriverRole)
+	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c.GetContext(), reqData.VehicleID, cmEnum.DriverRole)
 	if pmInfoDriver == nil || getErr {
-		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", bus.Locale)
+		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", c.GetLocale())
 	}
-	if !bus.createEstHistory(ctx, reqData, *pmInfoDriver) {
-		return res.Message(http.StatusBadRequest, "res_msg.payment.estimate_fail", bus.Locale)
+	if !bus.createEstHistory(c, reqData, *pmInfoDriver) {
+		return res.Message(http.StatusBadRequest, "res_msg.payment.estimate_fail", c.GetLocale())
 	}
 
 	shRc := bus.calculateBaseReceiptForShipper(reqData, *pmInfoDriver)
-	return res.Data(http.StatusOK, "res_msg.payment.estimate_success", bus.Locale,
+	return res.Data(http.StatusOK, "res_msg.payment.estimate_success", c.GetLocale(),
 		map[string]interface{}{
 			"shipper": structs.Map(shRc),
 			"driver":  structs.Map(bus.calculateBaseReceiptForDriver(reqData, *pmInfoDriver, shRc)),
@@ -154,17 +150,17 @@ func (bus *BUS) calculateBaseReceiptForDriver(reqData req.EstimateInfo, pmSettin
 }
 
 // createReceiptAndEstHistory will create receipt and estimation history in DB
-func (bus *BUS) createEstHistory(ctx context.Context, estInfo req.EstimateInfo, vhPaymentInfo model.PaymentSettingData) bool {
+func (bus *BUS) createEstHistory(c cmContext.CustomContext, estInfo req.EstimateInfo, vhPaymentInfo model.PaymentSettingData) bool {
 	// Parse EstimateInfo struct to JSON
 	odInfo, err := json.Marshal(structs.Map(estInfo))
 	if err != nil {
-		log.ErrorCtx(ctx, err)
+		log.ErrorCtx(c, err)
 		return false
 	}
 	// Parse PaymentSettingData struct to JSON
 	paymentInfo, err := json.Marshal(structs.Map(vhPaymentInfo))
 	if err != nil {
-		log.ErrorCtx(ctx, err)
+		log.ErrorCtx(c, err)
 		return false
 	}
 
@@ -175,7 +171,7 @@ func (bus *BUS) createEstHistory(ctx context.Context, estInfo req.EstimateInfo, 
 		OrderInfo:          string(odInfo),
 		PaymentSettingData: string(paymentInfo),
 	}
-	if !bus.Repo.CreateEstimationHistory(ctx, nil, history) {
+	if !bus.Repo.CreateEstimationHistory(c.GetContext(), nil, history) {
 		return false
 	}
 	return true

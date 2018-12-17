@@ -9,7 +9,6 @@ import (
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"fmt"
 	"github.com/fatih/structs"
-	"github.com/labstack/echo"
 	"net/http"
 	"payment-service/model/req"
 	"payment-service/model/res"
@@ -17,31 +16,31 @@ import (
 )
 
 // CalculateExtraReceipt will return extra fee list
-func (bus *BUS) CalculateExtraReceipt(c echo.Context, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
-	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
+func (bus *BUS) CalculateExtraReceipt(c cmContext.CustomContext, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
+	ctx, cancel := cmContext.InitCtxFromCustomCtx(c)
 	defer cancel()
-	log.InfofCtx(ctx, "Calculate extra receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
+	log.InfofCtx(c, "Calculate extra receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
 	// Get payment info for driver
 	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(ctx, reqData.VehicleID, cmEnum.DriverRole)
 	if pmInfoDriver == nil || getErr {
-		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", bus.Locale)
+		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", c.GetLocale())
 	}
-	if !bus.createEstHistory(ctx, reqData, *pmInfoDriver) {
-		return res.Message(http.StatusBadRequest, "res_msg.payment.calculate_extra_fee_fail", bus.Locale)
+	if !bus.createEstHistory(c, reqData, *pmInfoDriver) {
+		return res.Message(http.StatusBadRequest, "res_msg.payment.calculate_extra_fee_fail", c.GetLocale())
 	}
 
-	return res.Data(http.StatusOK, "res_msg.payment.estimate_success", bus.Locale,
+	return res.Data(http.StatusOK, "res_msg.payment.estimate_success", c.GetLocale(),
 		map[string]interface{}{
-			"driver":  structs.Map(bus.calculatePriceForExtraReceipt(reqData, *pmInfoDriver, cmEnum.DriverRole)),
-			"shipper": structs.Map(bus.calculatePriceForExtraReceipt(reqData, *pmInfoDriver, cmEnum.ShipperRole)),
+			"driver":  structs.Map(bus.calculatePriceForExtraReceipt(c, reqData, *pmInfoDriver, cmEnum.DriverRole)),
+			"shipper": structs.Map(bus.calculatePriceForExtraReceipt(c, reqData, *pmInfoDriver, cmEnum.ShipperRole)),
 		},
 	)
 }
 
 // ------- Private Funcs -------
 
-func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmSetting model.PaymentSettingData, role cmEnum.UserRole) (exRc res.ExtraReceipt) {
+func (bus *BUS) calculatePriceForExtraReceipt(c cmContext.CustomContext, reqData req.EstimateInfo, pmSetting model.PaymentSettingData, role cmEnum.UserRole) (exRc res.ExtraReceipt) {
 	exRc.Version = pmSetting.Version
 	BookingProfitFee := pmSetting.BookingFee + pmSetting.TruckOperatorProfit // % của Booking fee + Truck owner profit
 	w := 0.0
@@ -69,7 +68,7 @@ func (bus *BUS) calculatePriceForExtraReceipt(reqData req.EstimateInfo, pmSettin
 			Fee:        fee,
 			StatusText: string(
 				lang.I18n().T(
-					bus.Locale,
+					c.GetLocale(),
 					fmt.Sprintf("res_msg.schedule.waiting.%s", reqData.Schedules[n].Status),
 				),
 			),

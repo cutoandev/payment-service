@@ -6,12 +6,10 @@ import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
-	"context"
 	"encoding/json"
 	"github.com/fatih/structs"
 	"github.com/jinzhu/copier"
 	"github.com/jmoiron/sqlx"
-	"github.com/labstack/echo"
 	"github.com/lucsky/cuid"
 	"net/http"
 	"payment-service/model/enum"
@@ -37,17 +35,17 @@ type (
 )
 
 // CreateWallet will create wallet for user
-func (bus *BUS) CreateWallet(c echo.Context, token modelSE.TokenInfo, info req.WalletInfo) res.Response {
-	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
+func (bus *BUS) CreateWallet(c cmContext.CustomContext, token modelSE.TokenInfo, info req.WalletInfo) res.Response {
+	ctx, cancel := cmContext.InitCtxFromCustomCtx(c)
 	defer cancel()
 
 	// Get exist wallet to validate
 	exWallet, getErr := bus.Repo.GetWalletByUser(ctx, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole).Str())
 	if getErr {
-		return res.Message(http.StatusBadRequest, "res_msg.has_error", bus.Locale)
+		return res.Message(http.StatusBadRequest, "res_msg.has_error", c.GetLocale())
 	}
 	if exWallet != nil {
-		return res.Message(http.StatusOK, "res_msg.wallet.already_existed", bus.Locale)
+		return res.Message(http.StatusOK, "res_msg.wallet.already_existed", c.GetLocale())
 	}
 
 	newWallet := model.Wallet{
@@ -57,17 +55,14 @@ func (bus *BUS) CreateWallet(c echo.Context, token modelSE.TokenInfo, info req.W
 		Status:   enum.ActiveWallet.Str(),
 	}
 	if !bus.Repo.CreateWallet(ctx, nil, newWallet) {
-		return res.Message(http.StatusBadRequest, "res_msg.wallet.create_fail", bus.Locale)
+		return res.Message(http.StatusBadRequest, "res_msg.wallet.create_fail", c.GetLocale())
 	}
 
-	return res.Message(http.StatusOK, "res_msg.wallet.create_success", bus.Locale)
+	return res.Message(http.StatusOK, "res_msg.wallet.create_success", c.GetLocale())
 }
 
 // TopupWallet will topup wallet for user
-func (bus *BUS) TopupWallet(c echo.Context, token modelSE.TokenInfo, info req.TopupInfo) res.Response {
-	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
-	defer cancel()
-
+func (bus *BUS) TopupWallet(c cmContext.CustomContext, token modelSE.TokenInfo, info req.TopupInfo) res.Response {
 	// Init payer's wallet info. Here is CS
 	payerWallet := &model.Wallet{
 		UserID:   token.UserID,
@@ -76,7 +71,7 @@ func (bus *BUS) TopupWallet(c echo.Context, token modelSE.TokenInfo, info req.To
 	}
 
 	// Get exist payee wallet to validate
-	payeeWallet, errRs := bus.getWallet(ctx, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole))
+	payeeWallet, errRs := bus.getWallet(c, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole))
 	if errRs != nil {
 		return *errRs
 	}
@@ -90,7 +85,7 @@ func (bus *BUS) TopupWallet(c echo.Context, token modelSE.TokenInfo, info req.To
 		PayeeWallet:     payeeWallet,
 		ChangeValue:     info.Money,
 		TransactionType: enum.TopupTransactionStatus.Str(),
-		RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
+		RequestInfo:     ParseTokenToStr(c.GetTokenInfo()),
 		Description:     info.Description,
 		Documents:       info.Documents,
 	}
@@ -102,7 +97,7 @@ func (bus *BUS) TopupWallet(c echo.Context, token modelSE.TokenInfo, info req.To
 		params.Order.DriverID = info.UserID
 	}
 
-	errRs = bus.updateMoneyInWallet(ctx, tx, params)
+	errRs = bus.updateMoneyInWallet(c, tx, params)
 	if errRs != nil {
 		return *errRs
 	}
@@ -110,19 +105,16 @@ func (bus *BUS) TopupWallet(c echo.Context, token modelSE.TokenInfo, info req.To
 	// Stop transaction
 	err := tx.Commit()
 	if err != nil {
-		log.ErrorCtx(ctx, err)
-		return res.Message(http.StatusBadRequest, "res_msg.wallet.topup_fail", bus.Locale)
+		log.ErrorCtx(c, err)
+		return res.Message(http.StatusBadRequest, "res_msg.wallet.topup_fail", c.GetLocale())
 	}
 
-	return res.Message(http.StatusOK, "res_msg.wallet.topup_success", bus.Locale)
+	return res.Message(http.StatusOK, "res_msg.wallet.topup_success", c.GetLocale())
 }
 
 // GetWalletInfo will return wallet info of user
-func (bus *BUS) GetWalletInfo(c echo.Context, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response {
-	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
-	defer cancel()
-
-	usWallet, errRs := bus.getWallet(ctx, usID, role)
+func (bus *BUS) GetWalletInfo(c cmContext.CustomContext, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response {
+	usWallet, errRs := bus.getWallet(c, usID, role)
 	if errRs != nil {
 		return *errRs
 	}
@@ -130,35 +122,35 @@ func (bus *BUS) GetWalletInfo(c echo.Context, token modelSE.TokenInfo, usID stri
 	if err := copier.Copy(wlRs, usWallet); err != nil {
 		log.Errorf(CopierError, err, usWallet)
 	}
-	return res.Data(http.StatusOK, "res_msg.wallet.get_info_success", bus.Locale, structs.Map(wlRs))
+	return res.Data(http.StatusOK, "res_msg.wallet.get_info_success", c.GetLocale(), structs.Map(wlRs))
 }
 
 // ------- Private Funcs -------
 
-func (bus *BUS) getWallet(ctx context.Context, userID string, role cmEnum.UserRole) (wl *model.Wallet, errRes *res.Response) {
+func (bus *BUS) getWallet(c cmContext.CustomContext, userID string, role cmEnum.UserRole) (wl *model.Wallet, errRes *res.Response) {
 	// Get exist wallet to validate
-	exWallet, getErr := bus.Repo.GetWalletByUser(ctx, userID, role.Str())
+	exWallet, getErr := bus.Repo.GetWalletByUser(c.GetContext(), userID, role.Str())
 	if getErr {
 		return nil,
 			&res.Response{
 				Status:  http.StatusBadRequest,
-				Message: string(lang.I18n().T(bus.Locale, "res_msg.has_error")),
+				Message: string(lang.I18n().T(c.GetLocale(), "res_msg.has_error")),
 			}
 	}
 	if exWallet == nil {
-		msg := string(lang.I18n().T(bus.Locale, "res_msg.wallet.not_found"))
+		msg := string(lang.I18n().T(c.GetLocale(), "res_msg.wallet.not_found"))
 		switch role {
 		case cmEnum.DriverRole:
-			msg = string(lang.I18n().T(bus.Locale, "res_msg.wallet.not_found_for_driver"))
+			msg = string(lang.I18n().T(c.GetLocale(), "res_msg.wallet.not_found_for_driver"))
 		case cmEnum.ShipperRole:
-			msg = string(lang.I18n().T(bus.Locale, "res_msg.wallet.not_found_for_shipper"))
+			msg = string(lang.I18n().T(c.GetLocale(), "res_msg.wallet.not_found_for_shipper"))
 		}
 		return exWallet, &res.Response{Status: http.StatusForbidden, Message: msg}
 	}
 	return exWallet, nil
 }
 
-func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info UpdateMoneyForWalletParams) (errRes *res.Response) {
+func (bus *BUS) updateMoneyInWallet(c cmContext.CustomContext, tx *sqlx.Tx, info UpdateMoneyForWalletParams) (errRes *res.Response) {
 	tempTsHistory := model.TransactionHistory{
 		ID:              cuid.New(),
 		ShipperID:       &info.Order.ShipperID,
@@ -169,7 +161,7 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		TransactionType: info.TransactionType,
 		Description:     info.Description,
 		Documents:       ParseDocumentsToStr(info.Documents),
-		RequestInfo:     ParseTokenToStr(bus.GetTokenInfo()),
+		RequestInfo:     ParseTokenToStr(c.GetTokenInfo()),
 	}
 
 	// Ví thanh toán
@@ -235,24 +227,24 @@ func (bus *BUS) updateMoneyInWallet(ctx context.Context, tx *sqlx.Tx, info Updat
 		tempTsHistory.PaymentType = &paymentType
 	}
 
-	if !bus.Repo.CreateTransactionHistory(ctx, tx, tempTsHistory) {
+	if !bus.Repo.CreateTransactionHistory(c.GetContext(), tx, tempTsHistory) {
 		if err := tx.Rollback(); err != nil {
-			log.ErrorCtx(ctx, "Rollback CreateTransactionHistory()! Error:", err)
+			log.ErrorCtx(c, "Rollback CreateTransactionHistory()! Error:", err)
 		}
 		return &res.Response{
 			Status:  http.StatusBadRequest,
-			Message: string(lang.I18n().T(bus.Locale, "res_msg.transaction.create_fail")),
+			Message: string(lang.I18n().T(c.GetLocale(), "res_msg.transaction.create_fail")),
 		}
 	}
 
 	// Not subtract order fee to wallet of shipper if order payment type is CASH
-	if !info.NotUpdateBalance && !bus.Repo.UpdateBalanceWallet(ctx, tx, *info.PayeeWallet, info.ChangeValue, info.BalanceType) {
+	if !info.NotUpdateBalance && !bus.Repo.UpdateBalanceWallet(c.GetContext(), tx, *info.PayeeWallet, info.ChangeValue, info.BalanceType) {
 		if err := tx.Rollback(); err != nil {
-			log.ErrorCtx(ctx, "Rollback UpdateBalanceWallet()! Error:", err)
+			log.ErrorCtx(c, "Rollback UpdateBalanceWallet()! Error:", err)
 		}
 		return &res.Response{
 			Status:  http.StatusBadRequest,
-			Message: string(lang.I18n().T(bus.Locale, "res_msg.wallet.change_balance_fail")),
+			Message: string(lang.I18n().T(c.GetLocale(), "res_msg.wallet.change_balance_fail")),
 		}
 	}
 	return nil
