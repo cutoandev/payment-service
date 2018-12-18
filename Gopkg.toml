@@ -26,11 +26,11 @@
 
 
 [[constraint]]
-  branch = "EXGO-340-Add-request-id-to-log-ctx"
+  branch = "develop"
   name = "bitbucket.org/exgo-microservices/exgo-common"
 
 [[constraint]]
-  branch = "EXGO-340-Add-request-id-to-log-ctx"
+  branch = "develop"
   name = "bitbucket.org/exgo-microservices/exgo-security"
 
 [[constraint]]
