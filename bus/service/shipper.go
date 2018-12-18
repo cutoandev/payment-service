@@ -18,7 +18,7 @@ import (
 // GetShippersByIDs gets shipper information from User Service
 func GetShippersByIDs(c cmContext.CustomContext, ids []string) (ok bool, res *service.Shippers) {
 	timeout, _ := strconv.Atoi(os.Getenv("CONTEXT_TIMEOUT"))
-	ctx, cncl := context.WithTimeout(context.Background(), time.Duration(timeout)*time.Second)
+	ctx, cncl := context.WithTimeout(c.GetContext(), time.Duration(timeout)*time.Second)
 	defer cncl()
 
 	if len(ids) == 0 {

@@ -17,7 +17,7 @@ import (
 // GetReceiptByID gets receipt from order-service
 func GetReceiptByID(c cmContext.CustomContext, id string) *service.Receipt {
 	timeout, _ := strconv.Atoi(os.Getenv("CONTEXT_TIMEOUT"))
-	ctx, cncl := context.WithTimeout(context.Background(), time.Duration(timeout)*time.Second)
+	ctx, cncl := context.WithTimeout(c.GetContext(), time.Duration(timeout)*time.Second)
 	defer cncl()
 
 	serviceURL := fmt.Sprintf(
