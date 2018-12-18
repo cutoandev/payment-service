@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/labstack/echo"
 	"io/ioutil"
 	"net/http"
 	"os"
@@ -33,6 +34,7 @@ func GetShippersByIDs(c cmContext.CustomContext, ids []string) (ok bool, res *se
 		return false, nil
 	}
 	req.Header.Set("Content-Type", "application/json")
+	req.Header.Add(echo.HeaderXRequestID, c.GetContext().Value(echo.HeaderXRequestID).(string))
 	req.Header.Add("Authorization", "Bearer "+c.GetTokenStr())
 	req.Header.Add("Token-Internal", os.Getenv("TOKEN_INTERNAL"))
 
