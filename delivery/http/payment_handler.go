@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"payment-service/bus"
+	"payment-service/model/constant"
 	"payment-service/model/req"
 	"payment-service/model/res"
 	"strconv"
@@ -378,7 +379,7 @@ func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 	filtersJson := c.QueryParam("filters")
 	filters := req.TransactionHistoriesFilter{}
 	if err := json.Unmarshal([]byte(filtersJson), &filters); err != nil {
-		log.ErrorfCtx(cusCtx, JsonUnmarshalError, err, filters)
+		log.ErrorfCtx(cusCtx, constant.JsonUnmarshalError, err, filters)
 	}
 
 	paramsReq := req.FilterParams{
@@ -422,7 +423,7 @@ func (h *PaymentHandler) GetTopupTransactionHistoriesByFilter(c echo.Context) er
 	filtersJson := c.QueryParam("filters")
 	filters := req.TransactionHistoriesFilter{}
 	if err := json.Unmarshal([]byte(filtersJson), &filters); err != nil {
-		log.ErrorfCtx(cusCtx, JsonUnmarshalError, err, filters)
+		log.ErrorfCtx(cusCtx, constant.JsonUnmarshalError, err, filters)
 	}
 
 	paramsReq := req.FilterParams{
