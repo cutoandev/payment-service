@@ -26,11 +26,11 @@
 
 
 [[constraint]]
-  branch = "EXGO-365-Remove-import-cycle"
+  branch = "develop"
   name = "bitbucket.org/exgo-microservices/exgo-common"
 
 [[constraint]]
-  branch = "EXGO-365-Remove-import-cycle"
+  branch = "develop"
   name = "bitbucket.org/exgo-microservices/exgo-security"
 
 [[constraint]]
