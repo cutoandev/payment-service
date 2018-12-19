@@ -37,7 +37,6 @@ func registerHandler(v *echo.Group) {
 		Repo:       pg.NewPGRepository(DB()),
 		CtxTimeout: time.Duration(timeout) * time.Second,
 		Authen:     auth.JWT{},
-		Locale:     "VN",
 	}
 	// Register Company handler
 	httpCompanyHandler := deliveryHTTP.PaymentHandler{

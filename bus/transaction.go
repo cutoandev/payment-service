@@ -9,9 +9,9 @@ import (
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"fmt"
 	"github.com/jinzhu/copier"
-	"github.com/labstack/echo"
 	"net/http"
 	"payment-service/bus/service"
+	"payment-service/model/constant"
 	"payment-service/model/enum"
 	"payment-service/model/req"
 	"payment-service/model/res"
@@ -19,10 +19,8 @@ import (
 )
 
 // GetListTransactionOfUser return transactions of user
-func (bus *BUS) GetListTransactionOfUser(c echo.Context, token modelSE.TokenInfo, usID string, paramsReq req.FilterParams) res.Response {
-	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
-	defer cancel()
-	log.InfofCtx(ctx, "Get list transaction of user ID: %s. Request data: %+v", usID, paramsReq)
+func (bus *BUS) GetListTransactionOfUser(c cmContext.CustomContext, token modelSE.TokenInfo, usID string, paramsReq req.FilterParams) res.Response {
+	log.InfofCtx(c, "Get list transaction of user ID: %s. Request data: %+v", usID, paramsReq)
 
 	if paramsReq.SortBy == "" {
 		paramsReq.SortBy = "created_at"
@@ -41,12 +39,12 @@ func (bus *BUS) GetListTransactionOfUser(c echo.Context, token modelSE.TokenInfo
 	}
 
 	// Get transaction history list for user
-	tsHistories, getErr := bus.Repo.GetTransHistoriesOfUser(ctx, usID, paramsReq)
+	tsHistories, getErr := bus.Repo.GetTransHistoriesOfUser(c, usID, paramsReq)
 	if getErr {
-		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", bus.Locale)
+		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", c.GetLocale())
 	}
 	if tsHistories == nil {
-		return res.Data(http.StatusOK, "res_msg.history.get_list_success", bus.Locale,
+		return res.Data(http.StatusOK, "res_msg.history.get_list_success", c.GetLocale(),
 			map[string]interface{}{
 				"transaction_histories": []model.TransactionHistory{},
 			},
@@ -57,9 +55,9 @@ func (bus *BUS) GetListTransactionOfUser(c echo.Context, token modelSE.TokenInfo
 	for _, ts := range tsHistories {
 		tempRs := res.TransactionHistory{}
 		if err := copier.Copy(&tempRs, &ts); err != nil {
-			log.Errorf(CopierError, err, ts)
+			log.ErrorfCtx(c, constant.CopierError, err, ts)
 		}
-		tempRs.Name = string(lang.I18n().T(bus.Locale,
+		tempRs.Name = string(lang.I18n().T(c.GetLocale(),
 			fmt.Sprintf("res_msg.transaction_history.%s", enum.GetTransactionStatusEnum(ts.TransactionType).Str()),
 			map[string]interface{}{
 				"order_id": ts.OrderID,
@@ -77,7 +75,7 @@ func (bus *BUS) GetListTransactionOfUser(c echo.Context, token modelSE.TokenInfo
 		tsHistoriesRs = append(tsHistoriesRs, tempRs)
 	}
 
-	return res.Data(http.StatusOK, "res_msg.history.get_list_success", bus.Locale,
+	return res.Data(http.StatusOK, "res_msg.history.get_list_success", c.GetLocale(),
 		map[string]interface{}{
 			"transaction_histories": tsHistoriesRs,
 		},
@@ -85,10 +83,8 @@ func (bus *BUS) GetListTransactionOfUser(c echo.Context, token modelSE.TokenInfo
 }
 
 // GetListTransactionOfUser return transactions of user
-func (bus *BUS) GetTopupTransactionHistoriesByFilter(c echo.Context, token modelSE.TokenInfo, paramsReq req.FilterParams) res.Response {
-	ctx, cancel := cmContext.InitCtx(c, bus.CtxTimeout)
-	defer cancel()
-	log.InfofCtx(ctx, "Get topup transaction histories. Request data: %+v", paramsReq)
+func (bus *BUS) GetTopupTransactionHistoriesByFilter(c cmContext.CustomContext, token modelSE.TokenInfo, paramsReq req.FilterParams) res.Response {
+	log.InfofCtx(c, "Get topup transaction histories. Request data: %+v", paramsReq)
 
 	if paramsReq.SortBy == "" {
 		paramsReq.SortBy = "created_at"
@@ -107,23 +103,23 @@ func (bus *BUS) GetTopupTransactionHistoriesByFilter(c echo.Context, token model
 	}
 
 	// Get topu transaction history list
-	tsHistories, getErr := bus.Repo.GetTopupTransHistoriesByFilter(ctx, paramsReq)
+	tsHistories, getErr := bus.Repo.GetTopupTransHistoriesByFilter(c, paramsReq)
 	if tsHistories == nil || getErr {
-		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", bus.Locale)
+		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", c.GetLocale())
 	}
 
 	// Call user-service to update data for Payee (Shipper)
 	payeeIDs := getPayeeIDsFromTopupTransaction(tsHistories)
-	ok, shippersRs := service.GetShippersByIDs(ctx, bus.GetTokenStr(), payeeIDs)
+	ok, shippersRs := service.GetShippersByIDs(c, payeeIDs)
 	if !ok {
-		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.get_list_user_fail", bus.Locale)
+		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.get_list_user_fail", c.GetLocale())
 	}
 
 	tsHistoriesRs := []res.TopupTransactionHistory{}
 	for _, ts := range tsHistories {
 		tempRs := res.TopupTransactionHistory{}
 		if err := copier.Copy(&tempRs, &ts); err != nil {
-			log.Errorf(CopierError, err, ts)
+			log.ErrorfCtx(c, constant.CopierError, err, ts)
 		}
 		for _, sh := range shippersRs.Data.Shippers {
 			if ts.PayeeID == sh.ID {
@@ -137,12 +133,12 @@ func (bus *BUS) GetTopupTransactionHistoriesByFilter(c echo.Context, token model
 	}
 
 	// Get total topup transaction history list
-	total, getErr := bus.Repo.GetTotalTopupTransHistoriesByFilter(ctx, paramsReq)
+	total, getErr := bus.Repo.GetTotalTopupTransHistoriesByFilter(c, paramsReq)
 	if getErr {
-		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.can_not_count", bus.Locale)
+		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.can_not_count", c.GetLocale())
 	}
 
-	return res.Data(http.StatusOK, "res_msg.transaction.history.get_list_success", bus.Locale,
+	return res.Data(http.StatusOK, "res_msg.transaction.history.get_list_success", c.GetLocale(),
 		map[string]interface{}{
 			"transaction_histories": tsHistoriesRs,
 			"count":                 total,
