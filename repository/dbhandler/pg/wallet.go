@@ -1,8 +1,8 @@
 package pg
 
 import (
+	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
-	"context"
 	"database/sql"
 	"fmt"
 	"github.com/jmoiron/sqlx"
@@ -11,37 +11,37 @@ import (
 )
 
 // CreateWallet will create wallet for user
-func (pg *pgRepo) CreateWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet) bool {
+func (pg *pgRepo) CreateWallet(c cmContext.CustomContext, tx *sqlx.Tx, wl model.Wallet) bool {
 	q :=
 		`INSERT INTO wallet
 			(id, user_id, user_role, status)
 		VALUES 
 			(:id, :user_id, :user_role, :status)`
-	log.ArgsCtx(ctx, "Create wallet", wl)
+	log.ArgsCtx(c, "Create wallet", wl)
 
 	var rs sql.Result
 	var err error
 	if tx != nil {
-		rs, err = tx.NamedExecContext(ctx, q, wl)
+		rs, err = tx.NamedExecContext(c.GetContext(), q, wl)
 	} else {
-		rs, err = pg.DB.NamedExecContext(ctx, q, wl)
+		rs, err = pg.DB.NamedExecContext(c.GetContext(), q, wl)
 	}
 
 	if err != nil {
 		log.Args("Fail! CreateWallet", wl)
-		log.ErrorCtx(ctx, err)
+		log.ErrorCtx(c, err)
 		return false
 	}
 
 	if n, _ := rs.RowsAffected(); n == 0 {
-		log.WarnfCtx(ctx, "Fail! CreateWallet: %+v", wl)
+		log.WarnfCtx(c, "Fail! CreateWallet: %+v", wl)
 		return false
 	}
 	return true
 }
 
 // GetWalletByUser gets wallet by user id
-func (pg *pgRepo) GetWalletByUser(ctx context.Context, usID string, usRole string) (info *model.Wallet, getErr bool) {
+func (pg *pgRepo) GetWalletByUser(c cmContext.CustomContext, usID string, usRole string) (info *model.Wallet, getErr bool) {
 	args := map[string]interface{}{
 		"user_id":   usID,
 		"user_role": usRole,
@@ -56,18 +56,18 @@ func (pg *pgRepo) GetWalletByUser(ctx context.Context, usID string, usRole strin
 			deleted_at IS NULL AND
 			status = :status
 		LIMIT 1`
-	log.ArgsCtx(ctx, "Get wallet of user", args)
+	log.ArgsCtx(c, "Get wallet of user", args)
 
 	nstmt, err := pg.DB.PrepareNamed(q)
 	if err != nil {
-		log.ErrorCtx(ctx, "PrepareNamed Error: ", err)
+		log.ErrorCtx(c, "PrepareNamed Error: ", err)
 		return nil, true
 	}
 
 	wls := []*model.Wallet{}
-	err = nstmt.SelectContext(ctx, &wls, args)
+	err = nstmt.SelectContext(c.GetContext(), &wls, args)
 	if len(wls) == 0 && err != nil {
-		log.ErrorCtx(ctx, "GetWalletByUser Error: ", err)
+		log.ErrorCtx(c, "GetWalletByUser Error: ", err)
 		return nil, true
 	}
 	if len(wls) > 0 {
@@ -77,7 +77,7 @@ func (pg *pgRepo) GetWalletByUser(ctx context.Context, usID string, usRole strin
 }
 
 // UpdateBalanceWallet will update available + ledger balance for wallet
-func (pg *pgRepo) UpdateBalanceWallet(ctx context.Context, tx *sqlx.Tx, wl model.Wallet, money float64, blType enum.BalanceType) bool {
+func (pg *pgRepo) UpdateBalanceWallet(c cmContext.CustomContext, tx *sqlx.Tx, wl model.Wallet, money float64, blType enum.BalanceType) bool {
 	args := map[string]interface{}{
 		"id":                  wl.ID,
 		"money":               money,
@@ -99,19 +99,19 @@ func (pg *pgRepo) UpdateBalanceWallet(ctx context.Context, tx *sqlx.Tx, wl model
 	case enum.LedgerBalanceType:
 		q = fmt.Sprintf(q, "ledger_balance = ledger_balance + :money")
 	}
-	log.ArgsCtx(ctx, "Update money for wallet", args)
+	log.ArgsCtx(c, "Update money for wallet", args)
 
 	var rs sql.Result
 	var err error
 	if tx != nil {
 		rs, err = tx.NamedExec(q, args)
 	} else {
-		rs, err = pg.DB.NamedExecContext(ctx, q, args)
+		rs, err = pg.DB.NamedExecContext(c.GetContext(), q, args)
 	}
 
 	if err != nil {
 		log.Args("Error! TopupWallet", wl)
-		log.ErrorCtx(ctx, err)
+		log.ErrorCtx(c, err)
 		return false
 	}
 

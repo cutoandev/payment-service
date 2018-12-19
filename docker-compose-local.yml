@@ -15,3 +15,5 @@ services:
       ORDER_SERVICE: http://host.docker.internal:4004
     ports:
       - "4007:3000"
+    volumes:
+      - ~/exgo.vn/log_files/payment-service:/Volumes/Work/Logs/logapi/
