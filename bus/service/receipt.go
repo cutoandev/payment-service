@@ -22,7 +22,7 @@ func GetReceiptByID(c cmContext.CustomContext, id string) *service.Receipt {
 	defer cncl()
 
 	serviceURL := fmt.Sprintf(
-		"%s/v1/receipt/%s?fields=id,base_fare,distance_fee,route_fee,stop_fee,surge,tip_fee_total,total,ex_tip_fees,ex_waiting_fees,ex_other_fees",
+		"%s/v1/receipt/%s?user_role=Shipper&fields=id,base_fare,distance_fee,route_fee,stop_fee,surge,tip_fee_total,total,ex_tip_fees,ex_waiting_fees,ex_other_fees",
 		os.Getenv("ORDER_SERVICE"), id)
 	req, err := http.NewRequest(http.MethodGet, serviceURL, nil)
 
