@@ -3,7 +3,6 @@ package service
 import (
 	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
-	"context"
 	"encoding/json"
 	"fmt"
 	"github.com/labstack/echo"
@@ -11,14 +10,11 @@ import (
 	"net/http"
 	"os"
 	"payment-service/model/service"
-	"strconv"
-	"time"
 )
 
 // GetReceiptByID gets receipt from order-service
 func GetReceiptByID(c cmContext.CustomContext, id string) *service.Receipt {
-	timeout, _ := strconv.Atoi(os.Getenv("CONTEXT_TIMEOUT"))
-	ctx, cncl := context.WithTimeout(c.GetContext(), time.Duration(timeout)*time.Second)
+	ctx, cncl := cmContext.InitNewCtxFromCustomCtx(c)
 	defer cncl()
 
 	serviceURL := fmt.Sprintf(
