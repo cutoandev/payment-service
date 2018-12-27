@@ -378,8 +378,10 @@ func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 
 	filtersJson := c.QueryParam("filters")
 	filters := req.TransactionHistoriesFilter{}
-	if err := json.Unmarshal([]byte(filtersJson), &filters); err != nil {
-		log.ErrorfCtx(cusCtx, constant.JsonUnmarshalError, err, filters)
+	if len(filtersJson) > 0 {
+		if err := json.Unmarshal([]byte(filtersJson), &filters); err != nil {
+			log.ErrorfCtx(cusCtx, constant.JsonUnmarshalError, err, filters)
+		}
 	}
 
 	paramsReq := req.FilterParams{
