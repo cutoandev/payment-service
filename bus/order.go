@@ -16,6 +16,7 @@ import (
 	"payment-service/model/res"
 	svModel "payment-service/model/service"
 	"payment-service/repository/model"
+	"payment-service/util"
 	"strconv"
 	"sync"
 	"time"
@@ -257,7 +258,7 @@ func (bus *BUS) CancelOrder(c cmContext.CustomContext, token modelSE.TokenInfo, 
 	}
 
 	// Phí phạt cho Shipper và Driver
-	if cmEnum.GetOrderStatusEnum(info.Order.Status) != cmEnum.ExpiredOrderStatus {
+	if util.CanGetFineFee(cmEnum.GetOrderStatusEnum(info.Order.Status)) {
 		rsErr := bus.addFineFeeToWallet(c, tx, ParamsForHandleCanceledOrder{
 			TokenStr:      c.GetTokenStr(),
 			ReqInfo:       info,
@@ -835,26 +836,34 @@ func calculateFineFeeWhenCancelOrder(c cmContext.CustomContext, od req.CancelOrd
 	a := pmSetting.UnitPrice + pmSetting.UnitPrice*(pmSetting.BookingFee+pmSetting.TruckOperatorProfit)
 	fee := 0.0
 
-	switch cmEnum.GetOrderStatusEnum(od.Order.Status) {
-	case cmEnum.MatchingOrderStatus:
-		fee = cmMath.RoundUp(C*5.0/100, 2)
-	case cmEnum.DriverAcceptedOrderStatus:
-		fee = cmMath.RoundUp(C*10.0/100, 2)
-	case cmEnum.StartedTripOrderStatus:
-		fee = cmMath.RoundUp(C, 2)
-	case cmEnum.OnTripOrderStatus:
-		fee = cmMath.RoundUp(float64(od.TravelledDistance/1000.0)*a, 2)
-	default:
+	getFineFeeForUpcoming := func() (isUpcoming bool) {
+		// Validate for UpComing status
 		nowUTC := time.Now().UTC()
 		upcomingHours, err := strconv.Atoi(os.Getenv("UPCOMING_HOURS"))
 		if err != nil {
 			log.ErrorCtx(c, "Convert UPCOMING_HOURS! Error: ", err)
 		}
 		scheduleTime := od.Order.FirstCheckIn().Add(time.Duration(-upcomingHours) * time.Hour)
-		// UpComing
 		if nowUTC.After(scheduleTime) {
 			fee = cmMath.RoundUp(C*25.0/100, 2)
+			return true
 		}
+		return false
+	}
+
+	switch cmEnum.GetOrderStatusEnum(od.Order.Status) {
+	case cmEnum.MatchingOrderStatus:
+		if !getFineFeeForUpcoming() {
+			fee = cmMath.RoundUp(C*5.0/100, 2)
+		}
+	case cmEnum.DriverAcceptedOrderStatus:
+		if !getFineFeeForUpcoming() {
+			fee = cmMath.RoundUp(C*10.0/100, 2)
+		}
+	case cmEnum.StartedTripOrderStatus:
+		fee = cmMath.RoundUp(C, 2)
+	case cmEnum.OnTripOrderStatus:
+		fee = cmMath.RoundUp(float64(od.TravelledDistance/1000.0)*a, 2)
 	}
 	return fee
 }
