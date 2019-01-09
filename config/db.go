@@ -1,12 +1,9 @@
 package config
 
 import (
+	"bitbucket.org/exgo-microservices/exgo-common/log"
 	"fmt"
 	"os"
-	"strconv"
-	"time"
-
-	"bitbucket.org/exgo-microservices/exgo-common/log"
 
 	"github.com/jmoiron/sqlx"
 	_ "github.com/lib/pq"
@@ -40,16 +37,16 @@ func postgresConn() {
 		os.Getenv("DB_NAME"),
 	)
 
-	connMaxLifetime, _ := strconv.Atoi(os.Getenv("CONN_MAX_LIFETIME"))
-	maxIdleConns, _ := strconv.Atoi(os.Getenv("MAX_IDLE_CONNS"))
-	maxOpenConns, _ := strconv.Atoi(os.Getenv("MAX_OPEN_CONNS"))
+	// connMaxLifetime, _ := strconv.Atoi(os.Getenv("CONN_MAX_LIFETIME"))
+	// maxIdleConns, _ := strconv.Atoi(os.Getenv("MAX_IDLE_CONNS"))
+	// maxOpenConns, _ := strconv.Atoi(os.Getenv("MAX_OPEN_CONNS"))
 	db, err = sqlx.Connect("postgres", connectionString)
 	if err != nil {
 		log.Panic(err)
 	}
-	db.SetConnMaxLifetime(time.Duration(connMaxLifetime))
-	db.SetMaxIdleConns(maxIdleConns)
-	db.SetMaxOpenConns(maxOpenConns)
+	// db.SetConnMaxLifetime(time.Duration(connMaxLifetime))
+	// db.SetMaxIdleConns(maxIdleConns)
+	// db.SetMaxOpenConns(maxOpenConns)
 	log.Info("Connect DB successfully!")
 }
 
