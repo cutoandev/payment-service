@@ -6,7 +6,6 @@ import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	"bitbucket.org/exgo-microservices/exgo-common/slice"
-	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"fmt"
 	"github.com/jinzhu/copier"
 	"net/http"
@@ -19,7 +18,7 @@ import (
 )
 
 // GetListTransactionOfUser return transactions of user
-func (bus *BUS) GetListTransactionOfUser(c cmContext.CustomContext, token modelSE.TokenInfo, usID string, paramsReq req.FilterParams) res.Response {
+func (bus *BUS) GetListTransactionOfUser(c cmContext.CustomContext, usID string, paramsReq req.FilterParams) res.Response {
 	log.InfofCtx(c, "Get list transaction of user ID: %s. Request data: %+v", usID, paramsReq)
 
 	if paramsReq.SortBy == "" {
@@ -83,7 +82,7 @@ func (bus *BUS) GetListTransactionOfUser(c cmContext.CustomContext, token modelS
 }
 
 // GetListTransactionOfUser return transactions of user
-func (bus *BUS) GetTopupTransactionHistoriesByFilter(c cmContext.CustomContext, token modelSE.TokenInfo, paramsReq req.FilterParams) res.Response {
+func (bus *BUS) GetTopupTransactionHistoriesByFilter(c cmContext.CustomContext, paramsReq req.FilterParams) res.Response {
 	log.InfofCtx(c, "Get topup transaction histories. Request data: %+v", paramsReq)
 
 	if paramsReq.SortBy == "" {

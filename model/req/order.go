@@ -13,6 +13,7 @@ type (
 		PaymentType     string `json:"payment_type" valid:"required,emoji,in(Cash)"`
 		ShipperID       string `json:"shipper_id" valid:"required,emoji,length(20|30)"`
 		DriverID        string `json:"driver_id" valid:"emoji,length(20|30)"`
+		TruckOperatorID string `json:"truck_operator_id" valid:"truck_operator_id,length(20|30)"`
 		TransportType   string `json:"transport_type" valid:"required,emoji"`
 		VehicleID       string `json:"vehicle_id" valid:"required,emoji"`
 		FirstCheckInStr string `json:"first_check_in" valid:"required,rfc3339"`

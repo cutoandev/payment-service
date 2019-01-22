@@ -33,16 +33,16 @@ type BUS struct {
 type IBUS interface {
 	GetCtxTimeout() time.Duration
 
-	CalculateBaseReceipt(c cmContext.CustomContext, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
-	CalculateExtraReceipt(c cmContext.CustomContext, token modelSE.TokenInfo, info req.EstimateInfo) res.Response
-	CreateWallet(c cmContext.CustomContext, token modelSE.TokenInfo, info req.WalletInfo) res.Response
-	TopupWallet(c cmContext.CustomContext, token modelSE.TokenInfo, info req.TopupInfo) res.Response
-	ConfirmReceipt(c cmContext.CustomContext, token modelSE.TokenInfo, info req.ConfirmReceipt) res.Response
-	CompleteOrder(c cmContext.CustomContext, token modelSE.TokenInfo, info req.CompleteOrder) res.Response
-	CancelOrder(c cmContext.CustomContext, token modelSE.TokenInfo, infoReq req.CancelOrder) res.Response
-	GetListTransactionOfUser(c cmContext.CustomContext, token modelSE.TokenInfo, usID string, paramsReq req.FilterParams) res.Response
-	GetTopupTransactionHistoriesByFilter(c cmContext.CustomContext, token modelSE.TokenInfo, paramsReq req.FilterParams) res.Response
-	GetWalletInfo(c cmContext.CustomContext, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response
+	CalculateBaseReceipt(c cmContext.CustomContext, info req.EstimateInfo) res.Response
+	CalculateExtraReceipt(c cmContext.CustomContext, info req.EstimateInfo) res.Response
+	CreateWallet(c cmContext.CustomContext, info req.WalletInfo) res.Response
+	TopupWallet(c cmContext.CustomContext, info req.TopupInfo) res.Response
+	ConfirmReceipt(c cmContext.CustomContext, info req.ConfirmReceipt) res.Response
+	CompleteOrder(c cmContext.CustomContext, info req.CompleteOrder) res.Response
+	CancelOrder(c cmContext.CustomContext, infoReq req.CancelOrder) res.Response
+	GetListTransactionOfUser(c cmContext.CustomContext, usID string, paramsReq req.FilterParams) res.Response
+	GetTopupTransactionHistoriesByFilter(c cmContext.CustomContext, paramsReq req.FilterParams) res.Response
+	GetWalletInfo(c cmContext.CustomContext, usID string, role cmEnum.UserRole) res.Response
 }
 
 // NewBUS init BUS for order

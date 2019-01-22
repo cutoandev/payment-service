@@ -92,7 +92,7 @@ func (h *PaymentHandler) CalculateBaseReceipt(c echo.Context) error {
 		})
 	}
 
-	result := h.BUS.CalculateBaseReceipt(cusCtx, cusCtx.GetTokenInfo(), estimateReq)
+	result := h.BUS.CalculateBaseReceipt(cusCtx, estimateReq)
 	return c.JSON(result.Status, result)
 }
 
@@ -133,7 +133,7 @@ func (h *PaymentHandler) CalculateExtraReceipt(c echo.Context) error {
 		})
 	}
 
-	result := h.BUS.CalculateExtraReceipt(cusCtx, cusCtx.GetTokenInfo(), estimateReq)
+	result := h.BUS.CalculateExtraReceipt(cusCtx, estimateReq)
 	return c.JSON(result.Status, result)
 }
 
@@ -173,7 +173,7 @@ func (h *PaymentHandler) CreateWallet(c echo.Context) error {
 		})
 	}
 
-	result := h.BUS.CreateWallet(cusCtx, cusCtx.GetTokenInfo(), walletReq)
+	result := h.BUS.CreateWallet(cusCtx, walletReq)
 	return c.JSON(result.Status, result)
 }
 
@@ -214,7 +214,7 @@ func (h *PaymentHandler) TopupWallet(c echo.Context) error {
 		})
 	}
 
-	result := h.BUS.TopupWallet(cusCtx, cusCtx.GetTokenInfo(), topupReq)
+	result := h.BUS.TopupWallet(cusCtx, topupReq)
 	return c.JSON(result.Status, result)
 }
 
@@ -255,7 +255,7 @@ func (h *PaymentHandler) CompleteOrder(c echo.Context) error {
 		})
 	}
 
-	result := h.BUS.CompleteOrder(cusCtx, cusCtx.GetTokenInfo(), odReq)
+	result := h.BUS.CompleteOrder(cusCtx, odReq)
 	return c.JSON(result.Status, result)
 }
 
@@ -271,7 +271,8 @@ func (h *PaymentHandler) CancelOrder(c echo.Context) error {
 	defer cancel()
 	// Only for internal call
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
-		!cusCtx.GetTokenInfo().IsShipper() && !cusCtx.GetTokenInfo().IsManagerUser() {
+		!cusCtx.GetTokenInfo().IsShipper() && !cusCtx.GetTokenInfo().IsDriver() &&
+		!cusCtx.GetTokenInfo().IsTruckOperator() && !cusCtx.GetTokenInfo().IsManagerUser() {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
 			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.not_allow_to_access_api")),
@@ -296,7 +297,7 @@ func (h *PaymentHandler) CancelOrder(c echo.Context) error {
 		})
 	}
 
-	result := h.BUS.CancelOrder(cusCtx, cusCtx.GetTokenInfo(), odReq)
+	result := h.BUS.CancelOrder(cusCtx, odReq)
 	return c.JSON(result.Status, result)
 }
 
@@ -336,7 +337,7 @@ func (h *PaymentHandler) ConfirmReceipt(c echo.Context) error {
 		})
 	}
 
-	result := h.BUS.ConfirmReceipt(cusCtx, cusCtx.GetTokenInfo(), odReq)
+	result := h.BUS.ConfirmReceipt(cusCtx, odReq)
 	return c.JSON(result.Status, result)
 }
 
@@ -392,7 +393,7 @@ func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 		EndDate:   filters.EndDate,
 	}
 
-	result := h.BUS.GetListTransactionOfUser(cusCtx, cusCtx.GetTokenInfo(), userId, paramsReq)
+	result := h.BUS.GetListTransactionOfUser(cusCtx, userId, paramsReq)
 	return c.JSON(result.Status, result)
 }
 
@@ -438,7 +439,7 @@ func (h *PaymentHandler) GetTopupTransactionHistoriesByFilter(c echo.Context) er
 		EndDate:    filters.EndDate,
 	}
 
-	result := h.BUS.GetTopupTransactionHistoriesByFilter(cusCtx, cusCtx.GetTokenInfo(), paramsReq)
+	result := h.BUS.GetTopupTransactionHistoriesByFilter(cusCtx, paramsReq)
 	return c.JSON(result.Status, result)
 }
 
@@ -475,6 +476,6 @@ func (h *PaymentHandler) GetWalletInfo(c echo.Context) error {
 		userRole = enum.ShipperRole.Str()
 	}
 
-	result := h.BUS.GetWalletInfo(cusCtx, cusCtx.GetTokenInfo(), userId, enum.GetUserRoleEnum(userRole))
+	result := h.BUS.GetWalletInfo(cusCtx, userId, enum.GetUserRoleEnum(userRole))
 	return c.JSON(result.Status, result)
 }
