@@ -141,6 +141,8 @@ func (bus *BUS) getWallet(c cmContext.CustomContext, userID string, role cmEnum.
 			msg = string(lang.I18n().T(c.GetLocale(), "res_msg.wallet.not_found_for_driver"))
 		case cmEnum.ShipperRole:
 			msg = string(lang.I18n().T(c.GetLocale(), "res_msg.wallet.not_found_for_shipper"))
+		case cmEnum.TruckOperatorRole:
+			msg = string(lang.I18n().T(c.GetLocale(), "res_msg.wallet.not_found_for_truck_operator"))
 		}
 		return exWallet, &res.Response{Status: http.StatusForbidden, Message: msg}
 	}

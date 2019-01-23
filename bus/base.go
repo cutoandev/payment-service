@@ -23,11 +23,20 @@ var SysWallet = model.Wallet{
 }
 
 // BUS uses for BUS
-type BUS struct {
-	Repo       repository.IRepo
-	CtxTimeout time.Duration
-	Authen     auth.JWT
-}
+type (
+	BUS struct {
+		Repo       repository.IRepo
+		CtxTimeout time.Duration
+		Authen     auth.JWT
+	}
+
+	Wallets struct {
+		ShipperWallet       *model.Wallet
+		DriverWallet        *model.Wallet
+		TruckOperatorWallet *model.Wallet
+		ExgoWallet          *model.Wallet
+	}
+)
 
 // IBUS defines interface business of order
 type IBUS interface {
