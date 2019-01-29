@@ -5,7 +5,6 @@ import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
-	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"encoding/json"
 	"github.com/fatih/structs"
 	"github.com/lucsky/cuid"
@@ -16,7 +15,7 @@ import (
 )
 
 // CalculateBaseReceipt will return receipt fee without fee
-func (bus *BUS) CalculateBaseReceipt(c cmContext.CustomContext, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
+func (bus *BUS) CalculateBaseReceipt(c cmContext.CustomContext, reqData req.EstimateInfo) res.Response {
 	log.InfofCtx(c, "Calculate base receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
 	// Get payment info for driver

@@ -5,7 +5,6 @@ import (
 	"bitbucket.org/exgo-microservices/exgo-common/lang"
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
-	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"encoding/json"
 	"github.com/fatih/structs"
 	"github.com/jinzhu/copier"
@@ -36,7 +35,7 @@ type (
 )
 
 // CreateWallet will create wallet for user
-func (bus *BUS) CreateWallet(c cmContext.CustomContext, token modelSE.TokenInfo, info req.WalletInfo) res.Response {
+func (bus *BUS) CreateWallet(c cmContext.CustomContext, info req.WalletInfo) res.Response {
 	// Get exist wallet to validate
 	exWallet, getErr := bus.Repo.GetWalletByUser(c, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole).Str())
 	if getErr {
@@ -60,12 +59,12 @@ func (bus *BUS) CreateWallet(c cmContext.CustomContext, token modelSE.TokenInfo,
 }
 
 // TopupWallet will topup wallet for user
-func (bus *BUS) TopupWallet(c cmContext.CustomContext, token modelSE.TokenInfo, info req.TopupInfo) res.Response {
+func (bus *BUS) TopupWallet(c cmContext.CustomContext, info req.TopupInfo) res.Response {
 	// Init payer's wallet info. Here is CS
 	payerWallet := &model.Wallet{
-		UserID:   token.UserID,
-		UserName: token.Name,
-		UserRole: cmEnum.GetUserRoleEnum(token.GetRole()).Str(),
+		UserID:   c.TokenInfo.UserID,
+		UserName: c.TokenInfo.Name,
+		UserRole: cmEnum.GetUserRoleEnum(c.TokenInfo.GetRole()).Str(),
 	}
 
 	// Get exist payee wallet to validate
@@ -111,7 +110,7 @@ func (bus *BUS) TopupWallet(c cmContext.CustomContext, token modelSE.TokenInfo, 
 }
 
 // GetWalletInfo will return wallet info of user
-func (bus *BUS) GetWalletInfo(c cmContext.CustomContext, token modelSE.TokenInfo, usID string, role cmEnum.UserRole) res.Response {
+func (bus *BUS) GetWalletInfo(c cmContext.CustomContext, usID string, role cmEnum.UserRole) res.Response {
 	usWallet, errRs := bus.getWallet(c, usID, role)
 	if errRs != nil {
 		return *errRs
@@ -142,6 +141,8 @@ func (bus *BUS) getWallet(c cmContext.CustomContext, userID string, role cmEnum.
 			msg = string(lang.I18n().T(c.GetLocale(), "res_msg.wallet.not_found_for_driver"))
 		case cmEnum.ShipperRole:
 			msg = string(lang.I18n().T(c.GetLocale(), "res_msg.wallet.not_found_for_shipper"))
+		case cmEnum.TruckOperatorRole:
+			msg = string(lang.I18n().T(c.GetLocale(), "res_msg.wallet.not_found_for_truck_operator"))
 		}
 		return exWallet, &res.Response{Status: http.StatusForbidden, Message: msg}
 	}

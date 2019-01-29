@@ -71,3 +71,4 @@ vn:
       money: 'Số tiền'
       transport_type: 'Phương thức vận chuyển'
       payment_type: 'Phương thức thanh toán'
+      truck_operator_id: 'Mã định danh chủ xe'

@@ -6,7 +6,6 @@ import (
 	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
-	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"fmt"
 	"github.com/fatih/structs"
 	"net/http"
@@ -16,7 +15,7 @@ import (
 )
 
 // CalculateExtraReceipt will return extra fee list
-func (bus *BUS) CalculateExtraReceipt(c cmContext.CustomContext, token modelSE.TokenInfo, reqData req.EstimateInfo) res.Response {
+func (bus *BUS) CalculateExtraReceipt(c cmContext.CustomContext, reqData req.EstimateInfo) res.Response {
 	log.InfofCtx(c, "Calculate extra receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
 	// Get payment info for driver
