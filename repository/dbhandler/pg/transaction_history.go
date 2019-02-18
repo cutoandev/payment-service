@@ -123,14 +123,14 @@ func (pg *pgRepo) GetTransHistoriesOfUser(c cmContext.CustomContext, usID string
 	// Select data
 	tsHises := []*model.TransactionHistory{}
 	err = pg.DB.SelectContext(c.GetContext(), &tsHises, query, argsTemp...)
-	if len(tsHises) == 0 && err != nil {
+	if err != nil {
 		log.ErrorCtx(c, "Select GetTransHistoriesOfUser Error: ", err)
 		return nil, true
 	}
 	if len(tsHises) > 0 {
 		return tsHises, false
 	}
-	return nil, false
+	return tsHises, false
 }
 
 // GetTopupTransHistoriesByFilter gets transaction histories by filter
