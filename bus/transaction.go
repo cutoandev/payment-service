@@ -39,15 +39,8 @@ func (bus *BUS) GetListTransactionOfUser(c cmContext.CustomContext, usID string,
 
 	// Get transaction history list for user
 	tsHistories, getErr := bus.Repo.GetTransHistoriesOfUser(c, usID, paramsReq)
-	if getErr {
+	if getErr || tsHistories == nil {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", c.GetLocale())
-	}
-	if tsHistories == nil {
-		return res.Data(http.StatusOK, "res_msg.history.get_list_success", c.GetLocale(),
-			map[string]interface{}{
-				"transaction_histories": []model.TransactionHistory{},
-			},
-		)
 	}
 
 	tsHistoriesRs := []res.TransactionHistory{}

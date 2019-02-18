@@ -351,7 +351,6 @@ func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 		})
 	}
 	defer cancel()
-	userId := c.QueryParam("user_id")
 
 	// Check permission
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
@@ -362,6 +361,8 @@ func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.not_allow_to_access_api")),
 		})
 	}
+
+	userId := c.QueryParam("user_id")
 	if cusCtx.GetTokenInfo().IsManagerUser() && (userId == "") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusNotAcceptable,
