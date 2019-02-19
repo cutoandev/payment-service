@@ -66,7 +66,7 @@ vn:
       confirm_order_fail: 'Xác nhận hóa đơn cho đơn hàng thất bại'
       cancel_order_success: 'Hủy hóa đơn cho đơn hàng thành công'
       cancel_order_fail: 'Hủy hóa đơn cho đơn hàng thất bại'
-      confirm_order_description: 'EXGO tạm giữ tiền cho đơn hàng {{order_id}}'
+      confirm_order_description: 'EXGO tạm giữ tiền cho đơn hàng {{.order_id}}'
       shipper_available_balance_not_enough: 'Tiền khả dụng trong tài khoản của chủ hàng không đủ'
       already_confirm_receipt: 'Đã xác nhận hóa đơn này'
       already_cancel_receipt: 'Đã hủy hóa đơn này'
