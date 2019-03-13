@@ -19,7 +19,7 @@ func (bus *BUS) CalculateBaseReceipt(c cmContext.CustomContext, reqData req.Esti
 	log.InfofCtx(c, "Calculate base receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
 	// Get payment info for driver
-	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c, reqData.VehicleID, cmEnum.DriverRole)
+	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c, reqData.BootID, cmEnum.DriverRole)
 	if pmInfoDriver == nil || getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", c.GetLocale())
 	}
@@ -40,12 +40,12 @@ func (bus *BUS) CalculateBaseReceipt(c cmContext.CustomContext, reqData req.Esti
 
 func (bus *BUS) calculateBaseReceiptForShipper(reqData req.EstimateInfo, pmSetting model.PaymentSettingData) (rs res.BaseReceipt) {
 	rs.Version = pmSetting.Version
-	BookingProfitFee := 1.0 + pmSetting.BookingFee + pmSetting.TruckOperatorProfit    // % của Booking fee + Truck owner profit
-	C := pmSetting.BaseFare * BookingProfitFee                                        // C'
-	a := cmMath.RoundUp(cmMath.RoundDown(pmSetting.UnitPrice, 1)*BookingProfitFee, 2) // a'
-	at := cmMath.RoundDown(pmSetting.UnitTimePrice, 1) * BookingProfitFee             // at'
-	O := pmSetting.StopFee * BookingProfitFee                                         // O'
-	Y := 0.0                                                                          // Phần trăm tăng giá khi cầu vượt cung (chưa làm)
+	BookingProfitFee := 1.0 + pmSetting.BookingFee + pmSetting.TruckOperatorProfit     // % của Booking fee + Truck owner profit
+	C := pmSetting.BaseFare * BookingProfitFee                                         // C'
+	a := cmMath.RoundUp(cmMath.RoundDown(pmSetting.UnitPrice, -2)*BookingProfitFee, 2) // a'
+	at := cmMath.RoundDown(pmSetting.UnitTimePrice, 1) * BookingProfitFee              // at'
+	O := pmSetting.StopFee * BookingProfitFee                                          // O'
+	Y := 0.0                                                                           // Phần trăm tăng giá khi cầu vượt cung (chưa làm)
 
 	// 1: Fare Breakdown
 	fareBreakdown := res.FareBreakdown{}
@@ -87,9 +87,9 @@ func (bus *BUS) calculateBaseReceiptForShipper(reqData req.EstimateInfo, pmSetti
 
 func (bus *BUS) calculateBaseReceiptForDriver(reqData req.EstimateInfo, pmSetting model.PaymentSettingData, shRc res.BaseReceipt) (rs res.BaseReceipt) {
 	rs.Version = pmSetting.Version
-	C := pmSetting.BaseFare                       // C
-	a := cmMath.RoundDown(pmSetting.UnitPrice, 1) // a
-	O := pmSetting.StopFee                        // O
+	C := pmSetting.BaseFare                        // C
+	a := cmMath.RoundDown(pmSetting.UnitPrice, -2) // a
+	O := pmSetting.StopFee                         // O
 
 	// 1. You Receive-----------------------------------------------------------
 	// a: Fare Breakdown
