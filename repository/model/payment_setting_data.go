@@ -8,6 +8,7 @@ type (
 		UserRole                 string  `db:"user_role" structs:"user_role"`
 		Velocity                 float64 `db:"velocity" structs:"velocity"`
 		UnitPrice                float64 `db:"unit_price" structs:"unit_price"`
+		UnitTimePrice            float64 `db:"unit_time_price" structs:"unit_time_price"`
 		BaseFare                 float64 `db:"base_fare" structs:"base_fare"`
 		StopFee                  float64 `db:"stop_fee" structs:"stop_fee"`
 		WaitingFee               float64 `db:"waiting_fee" structs:"waiting_fee"`

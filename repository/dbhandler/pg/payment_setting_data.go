@@ -7,7 +7,7 @@ import (
 	"payment-service/repository/model"
 )
 
-const FomularVesion = "V3_20181130"
+const FomularVesion = "V4_20190313"
 
 // GetPaymentSettingDataByRole gets vehicle payment info by id
 func (pg *pgRepo) GetPaymentSettingDataByRole(c cmContext.CustomContext, vhType string, role cmEnum.UserRole) (info *model.PaymentSettingData, getErr bool) {
