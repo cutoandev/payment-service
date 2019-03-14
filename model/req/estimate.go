@@ -4,7 +4,7 @@ package req
 type (
 	// EstimateInfo is request data
 	EstimateInfo struct {
-		VehicleID string     `json:"vehicle_id" structs:"vehicle_id" valid:"required,emoji"`
+		BootID    string     `json:"boot_id" structs:"boot_id" valid:"required,emoji"`
 		OrderID   string     `json:"order_id" structs:"order_id" valid:"required,emoji"`
 		ShipperID string     `json:"shipper_id" structs:"shipper_id" valid:"required,emoji"`
 		Distance  float64    `json:"distance" structs:"distance" valid:"required"`

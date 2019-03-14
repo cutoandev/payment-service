@@ -24,4 +24,5 @@ VALUES
 
 -- +migrate Down
 -- SQL section 'Down' is executed when this migration is rolled back
-DELETE FROM payment_setting_data;
+DELETE FROM payment_setting_data
+WHERE version = 'V3_20181130';
