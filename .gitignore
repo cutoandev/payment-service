@@ -39,3 +39,5 @@ docker-compose-dev.yml
 docker-compose-local.yml
 docker-compose-pro.yml
 docker-compose-staging.yml
+
+go.sum
