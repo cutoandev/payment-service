@@ -40,23 +40,23 @@ func (bus *BUS) CalculateBaseReceipt(c cmContext.CustomContext, reqData req.Esti
 
 func (bus *BUS) calculateBaseReceiptForShipper(reqData req.EstimateInfo, pmSetting model.PaymentSettingData) (rs res.BaseReceipt) {
 	rs.Version = pmSetting.Version
-	BookingProfitFee := 1.0 + pmSetting.BookingFee + pmSetting.TruckOperatorProfit   // % của Booking fee + Truck owner profit
-	C := pmSetting.BaseFare * BookingProfitFee                                       // C'
-	a := cmMath.RoundUp(cmMath.RoundUp(pmSetting.UnitPrice, -2)*BookingProfitFee, 2) // a'
-	at := cmMath.RoundUp(pmSetting.UnitTimePrice, 1) * BookingProfitFee              // at'
-	O := pmSetting.StopFee * BookingProfitFee                                        // O'
-	Y := 0.0                                                                         // Phần trăm tăng giá khi cầu vượt cung (chưa làm)
+	BookingProfitFee := 1.0 + pmSetting.BookingFee + pmSetting.TruckOperatorProfit // % của Booking fee + Truck owner profit
+	C := pmSetting.BaseFare * BookingProfitFee                                     // C'
+	a := cmMath.RoundTo(pmSetting.UnitPrice*BookingProfitFee, -1)                  // a'
+	at := cmMath.RoundTo(pmSetting.UnitTimePrice*BookingProfitFee, -1)             // at'
+	O := pmSetting.StopFee * BookingProfitFee                                      // O'
+	Y := 0.0                                                                       // Phần trăm tăng giá khi cầu vượt cung (chưa làm)
 
 	// 1: Fare Breakdown
 	fareBreakdown := res.FareBreakdown{}
-	fareBreakdown.BaseFare = cmMath.RoundUp(C, 2) // C'
+	fareBreakdown.BaseFare = cmMath.RoundTo(C, 2) // C'
 	fareBreakdown.Distance = res.DistanceFee{
 		Distance:  reqData.Distance,
 		UnitPrice: a,                                              // a'
-		Fee:       cmMath.RoundUp((reqData.Distance/1000.0)*a, 2), // S*a'
+		Fee:       cmMath.RoundTo((reqData.Distance/1000.0)*a, 2), // S*a'
 	}
-	fareBreakdown.RouteFee = cmMath.RoundUp((float64(reqData.ETA)/60)*at, 2)       // T*at'
-	fareBreakdown.StopFee = cmMath.RoundUp(float64(len(reqData.Schedules)-2)*O, 2) // (D-2)*O'
+	fareBreakdown.RouteFee = cmMath.RoundTo((float64(reqData.ETA)/60)*at, 2)       // T*at'
+	fareBreakdown.StopFee = cmMath.RoundTo(float64(len(reqData.Schedules)-2)*O, 2) // (D-2)*O'
 	rs.FareBreakdown = fareBreakdown
 
 	// 2: Surge
@@ -79,16 +79,16 @@ func (bus *BUS) calculateBaseReceiptForShipper(reqData req.EstimateInfo, pmSetti
 
 	// -----------------------------------------------------------
 	// 5: VAT 01
-	rs.VAT = cmMath.RoundUp(subtotal*pmSetting.VAT, 2)
+	rs.VAT = cmMath.RoundTo(subtotal*pmSetting.VAT, 2)
 
-	rs.Total = cmMath.RoundUp(subtotal+rs.VAT, 2)
+	rs.Total = cmMath.RoundTo(subtotal+rs.VAT, 2)
 	return
 }
 
 func (bus *BUS) calculateBaseReceiptForDriver(reqData req.EstimateInfo, pmSetting model.PaymentSettingData, shRc res.BaseReceipt) (rs res.BaseReceipt) {
 	rs.Version = pmSetting.Version
 	C := pmSetting.BaseFare                      // C
-	a := cmMath.RoundUp(pmSetting.UnitPrice, -2) // a
+	a := cmMath.RoundTo(pmSetting.UnitPrice, -2) // a
 	O := pmSetting.StopFee                       // O
 
 	// 1. You Receive-----------------------------------------------------------
@@ -98,10 +98,10 @@ func (bus *BUS) calculateBaseReceiptForDriver(reqData req.EstimateInfo, pmSettin
 	fareBreakdown.Distance = res.DistanceFee{
 		Distance:  reqData.Distance,
 		UnitPrice: a,                                              // a
-		Fee:       cmMath.RoundUp((reqData.Distance/1000.0)*a, 2), // S*a
+		Fee:       cmMath.RoundTo((reqData.Distance/1000.0)*a, 2), // S*a
 	}
-	fareBreakdown.RouteFee = cmMath.RoundUp((float64(reqData.ETA)/60)*pmSetting.UnitTimePrice, 0) // T*at
-	fareBreakdown.StopFee = cmMath.RoundUp(float64(len(reqData.Schedules)-2)*O, 2)                // (D-2)*O
+	fareBreakdown.RouteFee = cmMath.RoundTo((float64(reqData.ETA)/60)*pmSetting.UnitTimePrice, 0) // T*at
+	fareBreakdown.StopFee = cmMath.RoundTo(float64(len(reqData.Schedules)-2)*O, 2)                // (D-2)*O
 	rs.FareBreakdown = fareBreakdown
 	sumFareBreakdown := fareBreakdown.BaseFare + fareBreakdown.Distance.Fee + fareBreakdown.RouteFee + fareBreakdown.StopFee
 
@@ -133,13 +133,13 @@ func (bus *BUS) calculateBaseReceiptForDriver(reqData req.EstimateInfo, pmSettin
 
 	// 3. Truck Owner Receive -----------------------------------------------------------
 	rs.TruckOperator = res.TruckOperator{}
-	rs.TruckOperator.Profit = cmMath.RoundUp((sumFareBreakdown+waitingFee)*pmSetting.TruckOperatorProfit, 2)
-	rs.TruckOperator.Fee = cmMath.RoundUp(sumFareBreakdown*pmSetting.TruckOperatorFee, 2)
+	rs.TruckOperator.Profit = cmMath.RoundTo((sumFareBreakdown+waitingFee)*pmSetting.TruckOperatorProfit, 2)
+	rs.TruckOperator.Fee = cmMath.RoundTo(sumFareBreakdown*pmSetting.TruckOperatorFee, 2)
 	rs.TruckOperator.Receive = rs.TruckOperator.Profit + rs.TruckOperator.Fee
 
 	// 4. Exgo Receive -----------------------------------------------------------
 	rs.Exgo = res.Exgo{}
-	rs.Exgo.BookingFee = cmMath.RoundUp((sumFareBreakdown+waitingFee)*pmSetting.BookingFee, 2)
+	rs.Exgo.BookingFee = cmMath.RoundTo((sumFareBreakdown+waitingFee)*pmSetting.BookingFee, 2)
 	rs.Exgo.Receive = rs.Exgo.BookingFee - boost
 
 	// 5: VAT 01
