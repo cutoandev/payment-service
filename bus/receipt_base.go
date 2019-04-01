@@ -157,7 +157,7 @@ func (bus *BUS) createEstHistory(c cmContext.CustomContext, estInfo req.Estimate
 		log.ErrorCtx(c, err)
 		return false
 	}
-	// Parse PaymentSettingData struct to JSON
+	// Parse PaymentSetting struct to JSON
 	paymentInfo, err := json.Marshal(structs.Map(vhPaymentInfo))
 	if err != nil {
 		log.ErrorCtx(c, err)
