@@ -1,7 +1,6 @@
 package model
 
 import (
-	"bitbucket.org/exgo-microservices/exgo-common/log"
 	timeUtil "bitbucket.org/exgo-microservices/exgo-common/time"
 	"time"
 )
