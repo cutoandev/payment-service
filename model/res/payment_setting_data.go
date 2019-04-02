@@ -24,5 +24,6 @@ type (
 		BookingFee               float64 `json:"booking_fee" structs:"booking_fee"`
 		VAT                      float64 `json:"vat" structs:"vat"`
 		Version                  string  `json:"version" structs:"version"`
+		UpdatedAtStr             string  `json:"updated_at" structs:"updated_at"`
 	}
 )
