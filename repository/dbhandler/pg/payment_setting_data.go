@@ -6,17 +6,16 @@ import (
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"database/sql"
 	"github.com/jmoiron/sqlx"
+	"os"
 	"payment-service/repository/model"
 )
-
-const FomularVesion = "V4_20190326"
 
 // GetPaymentSettingDataByRole gets vehicle payment info by id
 func (pg *pgRepo) GetPaymentSettingDataByRole(c cmContext.CustomContext, vhType string, role cmEnum.UserRole) (info *model.PaymentSettingData, getErr bool) {
 	args := map[string]interface{}{
 		"vehicle_type": vhType,
 		"user_role":    role.Str(),
-		"version":      FomularVesion,
+		"version":      os.Getenv("FORMULAR_VERSION"),
 	}
 	q :=
 		`SELECT * 
@@ -50,7 +49,7 @@ func (pg *pgRepo) GetPaymentSettingDataByRole(c cmContext.CustomContext, vhType 
 // GetAllPaymentSetting gets all payment setting info
 func (pg *pgRepo) GetAllPaymentSetting(c cmContext.CustomContext) (rs []*model.PaymentSettingData, getErr bool) {
 	args := map[string]interface{}{
-		"version": FomularVesion,
+		"version": os.Getenv("FORMULAR_VERSION"),
 	}
 	q :=
 		`SELECT * 
@@ -84,11 +83,11 @@ func (pg *pgRepo) InsertPaymentSettingData(c cmContext.CustomContext, tx *sqlx.T
 		`INSERT INTO "payment_setting_data"
 			(vehicle_type, user_role, velocity, unit_price, unit_time_price, base_fare, stop_fee, waiting_fee, max_waiting_minutes,
 			cancel_waiting_for_matching, cancel_driver_accepted, cancel_upcoming, cancel_start_trip,
-			truck_operator_fee, truck_operator_profit, booking_fee, vat)
+			truck_operator_fee, truck_operator_profit, booking_fee, vat, version)
 		VALUES
 			(:vehicle_type, :user_role, :velocity, :unit_price, :unit_time_price, :base_fare, :stop_fee, :waiting_fee, :max_waiting_minutes,
 			:cancel_waiting_for_matching, :cancel_driver_accepted, :cancel_upcoming, :cancel_start_trip,
-			:truck_operator_fee, :truck_operator_profit, :booking_fee, :vat)`
+			:truck_operator_fee, :truck_operator_profit, :booking_fee, :vat, :version)`
 	log.ArgsCtx(c, "Insert payment setting data", setting)
 
 	var err error

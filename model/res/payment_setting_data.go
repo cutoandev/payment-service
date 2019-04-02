@@ -23,5 +23,6 @@ type (
 		TruckOperatorProfit      float64 `json:"truck_operator_profit" structs:"truck_operator_profit"`
 		BookingFee               float64 `json:"booking_fee" structs:"booking_fee"`
 		VAT                      float64 `json:"vat" structs:"vat"`
+		Version                  string  `json:"version" structs:"version"`
 	}
 )

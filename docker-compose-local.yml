@@ -11,6 +11,7 @@ services:
       - env/local/payment-service-db.env
       - env/local/payment-service-token.env
     environment:
+      FORMULAR_VERSION: V4_20190326
       USER_SERVICE: http://host.docker.internal:4001
       ORDER_SERVICE: http://host.docker.internal:4004
     ports:

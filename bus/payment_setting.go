@@ -79,5 +79,5 @@ func (bus *BUS) UpdatePaymentSettingData(c cmContext.CustomContext, reqData req.
 		log.ErrorCtx(c, err)
 		return res.Message(http.StatusBadRequest, "res_msg.payment.update_setting_fail", c.GetLocale())
 	}
-	return res.Message(http.StatusOK, "res_msg.order.update_setting_success", c.GetLocale())
+	return res.Message(http.StatusOK, "res_msg.payment.update_setting_success", c.GetLocale())
 }

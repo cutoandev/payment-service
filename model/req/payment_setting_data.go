@@ -19,5 +19,6 @@ type (
 		TruckOperatorProfit      float64 `json:"truck_operator_profit" valid:"required"`
 		BookingFee               float64 `json:"booking_fee" valid:"required"`
 		VAT                      float64 `json:"vat" valid:"required"`
+		Version                  string  `json:"version" structs:"version"`
 	}
 )

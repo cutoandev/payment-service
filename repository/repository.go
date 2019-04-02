@@ -13,12 +13,12 @@ import (
 type IRepo interface {
 	GetDB() *sqlx.DB
 	GetPaymentSettingDataByRole(c cmContext.CustomContext, vhType string, role cmEnum.UserRole) (info *model.PaymentSettingData, getErr bool)
+	GetAllPaymentSetting(c cmContext.CustomContext) (rs []*model.PaymentSettingData, getErr bool)
 	GetWalletByUser(c cmContext.CustomContext, userID string, userRole string) (info *model.Wallet, getErr bool)
 	GetTranHistoryByReceiptIDAndTranType(c cmContext.CustomContext, odID string, exType enum.TransactionType) (rs *model.TransactionHistory, getErr bool)
 	GetTransHistoriesOfUser(c cmContext.CustomContext, usID string, paramsReq req.FilterParams) (rs []*model.TransactionHistory, getErr bool)
 	GetTopupTransHistoriesByFilter(c cmContext.CustomContext, paramsReq req.FilterParams) (rs []*model.TopupTransactionHistory, getErr bool)
 	GetTotalTopupTransHistoriesByFilter(c cmContext.CustomContext, paramsReq req.FilterParams) (count int, getErr bool)
-	GetAllPaymentSetting(c cmContext.CustomContext) (rs []*model.PaymentSettingData, getErr bool)
 
 	CreateWallet(c cmContext.CustomContext, tx *sqlx.Tx, wl model.Wallet) bool
 	CreateEstimationHistory(c cmContext.CustomContext, tx *sqlx.Tx, estHistory model.EstimationHistory) bool
