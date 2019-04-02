@@ -1,5 +1,11 @@
 package model
 
+import (
+	"bitbucket.org/exgo-microservices/exgo-common/log"
+	timeUtil "bitbucket.org/exgo-microservices/exgo-common/time"
+	"time"
+)
+
 type (
 	// PaymentSettingData is table in DB
 	PaymentSettingData struct {
@@ -25,3 +31,13 @@ type (
 		BaseModel                `structs:"base_model"`
 	}
 )
+
+// -------- copier --------
+// UpdatedAtStr parse UpdatedAt to string
+func (pm *PaymentSettingData) UpdatedAtStr() string {
+	if pm.BaseModel.UpdatedAt != nil {
+		timePared, _ := timeUtil.ParseTimeLoc(pm.BaseModel.UpdatedAt)
+		return timePared.Format(time.RFC3339)
+	}
+	return ""
+}
