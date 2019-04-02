@@ -10,6 +10,10 @@ vn:
       estimate_success: 'Tính toán giá đơn hàng thành công'
       not_found_payment_setting_data: 'Không tìm thấy thông tin cần thiết cho loại xe này'
       already_estimated: 'Đơn hàng này đã được ước tính chi phí và đã được chấp nhận bởi chủ hàng nên không thể ước tính chi phí lại'
+      get_setting_success: 'Lấy thông tin tính giá thành công'
+      get_setting_fail: 'Lấy thông tin tính giá thất bại'
+      update_setting_success: 'Cập nhật thông tin tính giá thành công'
+      update_setting_fail: 'Cập nhật thông tin tính giá thất bại'
     cancel:
       not_allow: 'Không có quyền hủy đơn hàng này'
     receipt:

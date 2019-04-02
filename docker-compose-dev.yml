@@ -11,6 +11,7 @@ services:
       - env/dev/payment-service-db.env
       - env/dev/payment-service-token.env
     environment:
+      FORMULAR_VERSION: V4_20190326
       USER_SERVICE: https://dev.exgo.vn/user-service
       ORDER_SERVICE: https://dev.exgo.vn/order-service
     ports:
