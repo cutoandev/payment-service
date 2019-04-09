@@ -77,10 +77,10 @@ func ParseDocumentsToStr(docs []string) string {
 	return string(info)
 }
 
-func RollbackTx(c cmContext.CustomContext, tx *sqlx.Tx, transactionName string) {
-	if tx != nil && len(transactionName) > 0 {
+func RollbackTx(c cmContext.CustomContext, tx *sqlx.Tx, transactionName *string) {
+	if tx != nil && transactionName != nil && *transactionName != "" {
 		if err := tx.Rollback(); err != nil {
-			log.ErrorfCtx(c, "Rollback transaction: %s! Error: %+v", transactionName, err)
+			log.ErrorfCtx(c, "Rollback transaction: %s! Error: %+v", *transactionName, err)
 		}
 	}
 }

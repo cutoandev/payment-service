@@ -74,7 +74,8 @@ func (bus *BUS) TopupWallet(c cmContext.CustomContext, info req.TopupInfo) res.R
 	}
 
 	// Start transaction
-	tx := bus.Repo.GetDB().MustBegin()
+	tx, txName := bus.Repo.GetDB().MustBegin(), ""
+	defer RollbackTx(c, tx, &txName)
 
 	params := UpdateMoneyForWalletParams{
 		BalanceType:     enum.BothBalanceType,
@@ -96,6 +97,7 @@ func (bus *BUS) TopupWallet(c cmContext.CustomContext, info req.TopupInfo) res.R
 
 	errRs = bus.updateMoneyInWallet(c, tx, params)
 	if errRs != nil {
+		txName = "bus.updateMoneyInWallet"
 		return *errRs
 	}
 
@@ -105,7 +107,6 @@ func (bus *BUS) TopupWallet(c cmContext.CustomContext, info req.TopupInfo) res.R
 		log.ErrorCtx(c, err)
 		return res.Message(http.StatusBadRequest, "res_msg.wallet.topup_fail", c.GetLocale())
 	}
-
 	return res.Message(http.StatusOK, "res_msg.wallet.topup_success", c.GetLocale())
 }
 

@@ -60,7 +60,7 @@ func (bus *BUS) UpdatePaymentSettingData(c cmContext.CustomContext, reqData req.
 
 	// Start transaction
 	tx, txName := bus.Repo.GetDB().MustBegin(), ""
-	defer RollbackTx(c, tx, txName)
+	defer RollbackTx(c, tx, &txName)
 
 	// Delete payment setting
 	if !bus.Repo.DeletePaymentSettingData(c, tx, setting) {
