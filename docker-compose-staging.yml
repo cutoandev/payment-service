@@ -11,6 +11,7 @@ services:
       - env/staging/payment-service-db.env
       - env/staging/payment-service-token.env
     environment:
+      FORMULAR_VERSION: V4_20190326
       USER_SERVICE: http://user-service.staging.com:4285
       ORDER_SERVICE: http://order-service.staging.com:4285
     ports:

@@ -11,6 +11,7 @@ services:
       - env/pro/payment-service-db.env
       - env/pro/payment-service-token.env
     environment:
+      FORMULAR_VERSION: V4_20190326
       USER_SERVICE: http://user-service.production.com:4285
       ORDER_SERVICE: http://order-service.production.com:4285
     ports:

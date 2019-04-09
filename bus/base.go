@@ -2,10 +2,12 @@ package bus
 
 import (
 	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
+	"bitbucket.org/exgo-microservices/exgo-common/log"
 	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
 	"bitbucket.org/exgo-microservices/exgo-security/auth"
 	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
 	"encoding/json"
+	"github.com/jmoiron/sqlx"
 	"payment-service/model/req"
 	"payment-service/model/res"
 	"payment-service/repository"
@@ -52,6 +54,8 @@ type IBUS interface {
 	GetListTransactionOfUser(c cmContext.CustomContext, usID string, paramsReq req.FilterParams) res.Response
 	GetTopupTransactionHistoriesByFilter(c cmContext.CustomContext, paramsReq req.FilterParams) res.Response
 	GetWalletInfo(c cmContext.CustomContext, usID string, role cmEnum.UserRole) res.Response
+	GetPaymentSettingInfo(c cmContext.CustomContext, vehicleType string) res.Response
+	UpdatePaymentSettingData(c cmContext.CustomContext, settingReq req.PaymentSetting) res.Response
 }
 
 // NewBUS init BUS for order
@@ -71,4 +75,12 @@ func ParseTokenToStr(token modelSE.TokenInfo) string {
 func ParseDocumentsToStr(docs []string) string {
 	info, _ := json.Marshal(map[string]interface{}{"documents": docs})
 	return string(info)
+}
+
+func RollbackTx(c cmContext.CustomContext, tx *sqlx.Tx, transactionName *string) {
+	if tx != nil && transactionName != nil && *transactionName != "" {
+		if err := tx.Rollback(); err != nil {
+			log.ErrorfCtx(c, "Rollback transaction: %s! Error: %+v", *transactionName, err)
+		}
+	}
 }

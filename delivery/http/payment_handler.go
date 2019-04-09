@@ -48,6 +48,12 @@ func NewHTTPPaymentHandler(v *echo.Group, h PaymentHandler) {
 	v.GET("/transaction/history/topup", h.GetTopupTransactionHistoriesByFilter, JWTConfig)
 	// Get wallet info
 	v.GET("/wallet", h.GetWalletInfo, JWTConfig)
+
+	// --- Payment setting data ---
+	// Get payment setting data
+	v.GET("/payment/setting", h.GetPaymentSetting, JWTConfig)
+	// Update payment setting data
+	v.PATCH("/payment/setting", h.UpdatePaymentSettingData, JWTConfig)
 }
 
 // CalculateBaseReceipt will return cost of order
@@ -478,5 +484,69 @@ func (h *PaymentHandler) GetWalletInfo(c echo.Context) error {
 	}
 
 	result := h.BUS.GetWalletInfo(cusCtx, userId, enum.GetUserRoleEnum(userRole))
+	return c.JSON(result.Status, result)
+}
+
+// Get payment setting info
+func (h *PaymentHandler) GetPaymentSetting(c echo.Context) error {
+	cusCtx, cancel, errMsg := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	if len(errMsg) > 0 {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.has_error")),
+		})
+	}
+	defer cancel()
+
+	// Check permission
+	if !cusCtx.GetTokenInfo().IsAdmin() {
+		return c.JSON(http.StatusUnauthorized, res.Response{
+			Status:  http.StatusUnauthorized,
+			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.not_allow_to_access_api")),
+		})
+	}
+
+	result := h.BUS.GetPaymentSettingInfo(cusCtx, c.QueryParam("vehicle_type"))
+	return c.JSON(result.Status, result)
+}
+
+// Update Payment Setting Data
+func (h *PaymentHandler) UpdatePaymentSettingData(c echo.Context) error {
+	cusCtx, cancel, errMsg := cmContext.InitCustomCtx(c, h.BUS.GetCtxTimeout())
+	if len(errMsg) > 0 {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.has_error")),
+		})
+	}
+	defer cancel()
+
+	// Check permission
+	if !cusCtx.GetTokenInfo().IsAdmin() {
+		return c.JSON(http.StatusUnauthorized, res.Response{
+			Status:  http.StatusUnauthorized,
+			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.not_allow_to_access_api")),
+		})
+	}
+
+	// Binding & validate
+	settingReq := req.PaymentSetting{}
+	if err := c.Bind(&settingReq); err != nil {
+		return c.JSON(http.StatusBadRequest, res.Response{
+			Status:  http.StatusBadRequest,
+			Message: err.Error(),
+		})
+	}
+
+	// Validate request data
+	_, errVal := govalidator.ValidateStruct(settingReq, cusCtx.GetLocale())
+	if errVal != nil {
+		return c.JSON(http.StatusNotAcceptable, res.Response{
+			Status:  http.StatusNotAcceptable,
+			Message: errVal.Error(),
+		})
+	}
+
+	result := h.BUS.UpdatePaymentSettingData(cusCtx, settingReq)
 	return c.JSON(result.Status, result)
 }
