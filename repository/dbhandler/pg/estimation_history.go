@@ -1,14 +1,14 @@
 package pg
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/log"
 	"github.com/jmoiron/sqlx"
 	"payment-service/repository/model"
 )
 
 // CreateEstimationHistory insert new estimation history
-func (pg *pgRepo) CreateEstimationHistory(c cmContext.CustomContext, tx *sqlx.Tx, estHistory model.EstimationHistory) bool {
+func (pg *pgRepo) CreateEstimationHistory(c *cmContext.CustomContext, tx *sqlx.Tx, estHistory model.EstimationHistory) bool {
 	q :=
 		`
 		INSERT INTO estimation_history(

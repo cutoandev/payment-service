@@ -1,11 +1,11 @@
 package bus
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
-	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
-	"bitbucket.org/exgo-microservices/exgo-security/auth"
-	modelSE "bitbucket.org/exgo-microservices/exgo-security/model"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/log"
+	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
+	"bitbucket.org/exgo-tech/exgo-security/auth"
+	modelSE "bitbucket.org/exgo-tech/exgo-security/model"
 	"encoding/json"
 	"github.com/jmoiron/sqlx"
 	"payment-service/model/req"
@@ -20,7 +20,7 @@ const ExgoWalletID = "exgo"
 var SysWallet = model.Wallet{
 	ID:       "system",
 	UserID:   "system",
-	UserRole: cmEnum.AdminRole.Str(),
+	UserRole: cmEnum.UserRoleAdmin.Str(),
 	UserName: "System",
 }
 
@@ -44,18 +44,18 @@ type (
 type IBUS interface {
 	GetCtxTimeout() time.Duration
 
-	CalculateBaseReceipt(c cmContext.CustomContext, info req.EstimateInfo) res.Response
-	CalculateExtraReceipt(c cmContext.CustomContext, info req.EstimateInfo) res.Response
-	CreateWallet(c cmContext.CustomContext, info req.WalletInfo) res.Response
-	TopupWallet(c cmContext.CustomContext, info req.TopupInfo) res.Response
-	ConfirmReceipt(c cmContext.CustomContext, info req.ConfirmReceipt) res.Response
-	CompleteOrder(c cmContext.CustomContext, info req.CompleteOrder) res.Response
-	CancelOrder(c cmContext.CustomContext, infoReq req.CancelOrder) res.Response
-	GetListTransactionOfUser(c cmContext.CustomContext, usID string, paramsReq req.FilterParams) res.Response
-	GetTopupTransactionHistoriesByFilter(c cmContext.CustomContext, paramsReq req.FilterParams) res.Response
-	GetWalletInfo(c cmContext.CustomContext, usID string, role cmEnum.UserRole) res.Response
-	GetPaymentSettingInfo(c cmContext.CustomContext, vehicleType string) res.Response
-	UpdatePaymentSettingData(c cmContext.CustomContext, settingReq req.PaymentSetting) res.Response
+	CalculateBaseReceipt(c *cmContext.CustomContext, info req.EstimateInfo) res.Response
+	CalculateExtraReceipt(c *cmContext.CustomContext, info req.EstimateInfo) res.Response
+	CreateWallet(c *cmContext.CustomContext, info req.WalletInfo) res.Response
+	TopupWallet(c *cmContext.CustomContext, info req.TopupInfo) res.Response
+	ConfirmReceipt(c *cmContext.CustomContext, info req.ConfirmReceipt) res.Response
+	CompleteOrder(c *cmContext.CustomContext, info req.CompleteOrder) res.Response
+	CancelOrder(c *cmContext.CustomContext, infoReq req.CancelOrder) res.Response
+	GetListTransactionOfUser(c *cmContext.CustomContext, usID string, paramsReq req.FilterParams) res.Response
+	GetTopupTransactionHistoriesByFilter(c *cmContext.CustomContext, paramsReq req.FilterParams) res.Response
+	GetWalletInfo(c *cmContext.CustomContext, usID string, role cmEnum.UserRole) res.Response
+	GetPaymentSettingInfo(c *cmContext.CustomContext, vehicleType string) res.Response
+	UpdatePaymentSettingData(c *cmContext.CustomContext, settingReq req.PaymentSetting) res.Response
 }
 
 // NewBUS init BUS for order
@@ -77,7 +77,7 @@ func ParseDocumentsToStr(docs []string) string {
 	return string(info)
 }
 
-func RollbackTx(c cmContext.CustomContext, tx *sqlx.Tx, transactionName *string) {
+func RollbackTx(c *cmContext.CustomContext, tx *sqlx.Tx, transactionName *string) {
 	if tx != nil && transactionName != nil && *transactionName != "" {
 		if err := tx.Rollback(); err != nil {
 			log.ErrorfCtx(c, "Rollback transaction: %s! Error: %+v", *transactionName, err)

@@ -1,8 +1,8 @@
 package req
 
 import (
-	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
-	timeUtil "bitbucket.org/exgo-microservices/exgo-common/time"
+	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
+	timeUtil "bitbucket.org/exgo-tech/exgo-common/time"
 	"time"
 )
 

@@ -1,11 +1,11 @@
 package main
 
 import (
-	"bitbucket.org/exgo-microservices/exgo-common/lang"
+	"bitbucket.org/exgo-tech/exgo-common/lang"
 	"payment-service/config"
 	"strconv"
 
-	"bitbucket.org/exgo-microservices/exgo-common/log"
+	"bitbucket.org/exgo-tech/exgo-common/log"
 )
 
 func main() {

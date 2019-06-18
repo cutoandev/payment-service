@@ -1,11 +1,11 @@
 package service
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/log"
 	"encoding/json"
 	"fmt"
-	"github.com/labstack/echo"
+	"github.com/labstack/echo/v4"
 	"io/ioutil"
 	"net/http"
 	"os"
@@ -14,7 +14,7 @@ import (
 )
 
 // GetShippersByIDs gets shipper information from User Service
-func GetShippersByIDs(c cmContext.CustomContext, ids []string) (ok bool, res *service.Shippers) {
+func GetShippersByIDs(c *cmContext.CustomContext, ids []string) (ok bool, res *service.Shippers) {
 	ctx, cncl := cmContext.InitNewCtxFromCustomCtx(c)
 	defer cncl()
 

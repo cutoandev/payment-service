@@ -1,10 +1,10 @@
 package bus
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
-	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
-	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/log"
+	cmMath "bitbucket.org/exgo-tech/exgo-common/math"
+	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
 	"encoding/json"
 	"github.com/fatih/structs"
 	"github.com/lucsky/cuid"
@@ -15,11 +15,11 @@ import (
 )
 
 // CalculateBaseReceipt will return receipt fee without fee
-func (bus *BUS) CalculateBaseReceipt(c cmContext.CustomContext, reqData req.EstimateInfo) res.Response {
+func (bus *BUS) CalculateBaseReceipt(c *cmContext.CustomContext, reqData req.EstimateInfo) res.Response {
 	log.InfofCtx(c, "Calculate base receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
 	// Get payment info for driver
-	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c, reqData.BootID, cmEnum.DriverRole)
+	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c, reqData.BootID, cmEnum.UserRoleDriver)
 	if pmInfoDriver == nil || getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", c.GetLocale())
 	}
@@ -150,7 +150,7 @@ func (bus *BUS) calculateBaseReceiptForDriver(reqData req.EstimateInfo, pmSettin
 }
 
 // createReceiptAndEstHistory will create receipt and estimation history in DB
-func (bus *BUS) createEstHistory(c cmContext.CustomContext, estInfo req.EstimateInfo, vhPaymentInfo model.PaymentSettingData) bool {
+func (bus *BUS) createEstHistory(c *cmContext.CustomContext, estInfo req.EstimateInfo, vhPaymentInfo model.PaymentSettingData) bool {
 	// Parse EstimateInfo struct to JSON
 	odInfo, err := json.Marshal(structs.Map(estInfo))
 	if err != nil {

@@ -1,9 +1,9 @@
 package bus
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
-	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/log"
+	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
 	"github.com/fatih/structs"
 	"github.com/jinzhu/copier"
 	"net/http"
@@ -14,11 +14,11 @@ import (
 )
 
 // GetWalletInfo will return wallet info of user
-func (bus *BUS) GetPaymentSettingInfo(c cmContext.CustomContext, vehicleType string) res.Response {
+func (bus *BUS) GetPaymentSettingInfo(c *cmContext.CustomContext, vehicleType string) res.Response {
 	log.InfofCtx(c, "Get payment setting data.")
 	// Get one payment setting
 	if len(vehicleType) > 0 {
-		rs, getErr := bus.Repo.GetPaymentSettingDataByRole(c, vehicleType, cmEnum.DriverRole)
+		rs, getErr := bus.Repo.GetPaymentSettingDataByRole(c, vehicleType, cmEnum.UserRoleDriver)
 		if getErr {
 			return res.Message(http.StatusBadRequest, "res_msg.payment.get_setting_fail", c.GetLocale())
 		}
@@ -49,7 +49,7 @@ func (bus *BUS) GetPaymentSettingInfo(c cmContext.CustomContext, vehicleType str
 }
 
 // UpdatePaymentSettingData will update payment setting data
-func (bus *BUS) UpdatePaymentSettingData(c cmContext.CustomContext, reqData req.PaymentSetting) res.Response {
+func (bus *BUS) UpdatePaymentSettingData(c *cmContext.CustomContext, reqData req.PaymentSetting) res.Response {
 	log.InfofCtx(c, "Update payment setting data. Request data: %+v", reqData)
 
 	setting := model.PaymentSettingData{}

@@ -1,11 +1,11 @@
 package bus
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/lang"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
-	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
-	"bitbucket.org/exgo-microservices/exgo-common/slice"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/lang"
+	"bitbucket.org/exgo-tech/exgo-common/log"
+	cmMath "bitbucket.org/exgo-tech/exgo-common/math"
+	"bitbucket.org/exgo-tech/exgo-common/slice"
 	"fmt"
 	"github.com/jinzhu/copier"
 	"net/http"
@@ -18,7 +18,7 @@ import (
 )
 
 // GetListTransactionOfUser return transactions of user
-func (bus *BUS) GetListTransactionOfUser(c cmContext.CustomContext, usID string, paramsReq req.FilterParams) res.Response {
+func (bus *BUS) GetListTransactionOfUser(c *cmContext.CustomContext, usID string, paramsReq req.FilterParams) res.Response {
 	log.InfofCtx(c, "Get list transaction of user ID: %s. Request data: %+v", usID, paramsReq)
 
 	if paramsReq.SortBy == "" {
@@ -75,7 +75,7 @@ func (bus *BUS) GetListTransactionOfUser(c cmContext.CustomContext, usID string,
 }
 
 // GetListTransactionOfUser return transactions of user
-func (bus *BUS) GetTopupTransactionHistoriesByFilter(c cmContext.CustomContext, paramsReq req.FilterParams) res.Response {
+func (bus *BUS) GetTopupTransactionHistoriesByFilter(c *cmContext.CustomContext, paramsReq req.FilterParams) res.Response {
 	log.InfofCtx(c, "Get topup transaction histories. Request data: %+v", paramsReq)
 
 	if paramsReq.SortBy == "" {

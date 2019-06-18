@@ -1,9 +1,9 @@
 package pg
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
-	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/log"
+	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
 	"database/sql"
 	"github.com/jmoiron/sqlx"
 	"os"
@@ -11,7 +11,7 @@ import (
 )
 
 // GetPaymentSettingDataByRole gets vehicle payment info by id
-func (pg *pgRepo) GetPaymentSettingDataByRole(c cmContext.CustomContext, vhType string, role cmEnum.UserRole) (info *model.PaymentSettingData, getErr bool) {
+func (pg *pgRepo) GetPaymentSettingDataByRole(c *cmContext.CustomContext, vhType string, role cmEnum.UserRole) (info *model.PaymentSettingData, getErr bool) {
 	args := map[string]interface{}{
 		"vehicle_type": vhType,
 		"user_role":    role.Str(),
@@ -47,7 +47,7 @@ func (pg *pgRepo) GetPaymentSettingDataByRole(c cmContext.CustomContext, vhType 
 }
 
 // GetAllPaymentSetting gets all payment setting info
-func (pg *pgRepo) GetAllPaymentSetting(c cmContext.CustomContext) (rs []*model.PaymentSettingData, getErr bool) {
+func (pg *pgRepo) GetAllPaymentSetting(c *cmContext.CustomContext) (rs []*model.PaymentSettingData, getErr bool) {
 	args := map[string]interface{}{
 		"version": os.Getenv("FORMULAR_VERSION"),
 	}
@@ -78,7 +78,7 @@ func (pg *pgRepo) GetAllPaymentSetting(c cmContext.CustomContext) (rs []*model.P
 }
 
 // InsertPaymentSettingData will update payment setting data
-func (pg *pgRepo) InsertPaymentSettingData(c cmContext.CustomContext, tx *sqlx.Tx, setting model.PaymentSettingData) bool {
+func (pg *pgRepo) InsertPaymentSettingData(c *cmContext.CustomContext, tx *sqlx.Tx, setting model.PaymentSettingData) bool {
 	q :=
 		`INSERT INTO "payment_setting_data"
 			(vehicle_type, user_role, velocity, unit_price, unit_time_price, base_fare, stop_fee, waiting_fee, max_waiting_minutes,
@@ -106,7 +106,7 @@ func (pg *pgRepo) InsertPaymentSettingData(c cmContext.CustomContext, tx *sqlx.T
 }
 
 // DeletePaymentSettingData will delete payment setting data
-func (pg *pgRepo) DeletePaymentSettingData(c cmContext.CustomContext, tx *sqlx.Tx, setting model.PaymentSettingData) bool {
+func (pg *pgRepo) DeletePaymentSettingData(c *cmContext.CustomContext, tx *sqlx.Tx, setting model.PaymentSettingData) bool {
 	q :=
 		`	UPDATE "payment_setting_data"
 			SET deleted_at = now()

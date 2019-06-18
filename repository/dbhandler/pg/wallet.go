@@ -1,8 +1,8 @@
 package pg
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/log"
 	"database/sql"
 	"fmt"
 	"github.com/jmoiron/sqlx"
@@ -11,7 +11,7 @@ import (
 )
 
 // CreateWallet will create wallet for user
-func (pg *pgRepo) CreateWallet(c cmContext.CustomContext, tx *sqlx.Tx, wl model.Wallet) bool {
+func (pg *pgRepo) CreateWallet(c *cmContext.CustomContext, tx *sqlx.Tx, wl model.Wallet) bool {
 	q :=
 		`INSERT INTO wallet
 			(id, user_id, user_role, status)
@@ -41,7 +41,7 @@ func (pg *pgRepo) CreateWallet(c cmContext.CustomContext, tx *sqlx.Tx, wl model.
 }
 
 // GetWalletByUser gets wallet by user id
-func (pg *pgRepo) GetWalletByUser(c cmContext.CustomContext, usID string, usRole string) (info *model.Wallet, getErr bool) {
+func (pg *pgRepo) GetWalletByUser(c *cmContext.CustomContext, usID string, usRole string) (info *model.Wallet, getErr bool) {
 	args := map[string]interface{}{
 		"user_id":   usID,
 		"user_role": usRole,
@@ -77,7 +77,7 @@ func (pg *pgRepo) GetWalletByUser(c cmContext.CustomContext, usID string, usRole
 }
 
 // UpdateBalanceWallet will update available + ledger balance for wallet
-func (pg *pgRepo) UpdateBalanceWallet(c cmContext.CustomContext, tx *sqlx.Tx, wl model.Wallet, money float64, blType enum.BalanceType) bool {
+func (pg *pgRepo) UpdateBalanceWallet(c *cmContext.CustomContext, tx *sqlx.Tx, wl model.Wallet, money float64, blType enum.BalanceType) bool {
 	args := map[string]interface{}{
 		"id":                  wl.ID,
 		"money":               money,

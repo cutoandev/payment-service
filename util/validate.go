@@ -1,7 +1,7 @@
 package util
 
 import (
-	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
+	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
 )
 
 func CanGetFineFee(status cmEnum.OrderStatus) bool {

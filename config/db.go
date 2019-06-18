@@ -1,7 +1,7 @@
 package config
 
 import (
-	"bitbucket.org/exgo-microservices/exgo-common/log"
+	"bitbucket.org/exgo-tech/exgo-common/log"
 	"fmt"
 	"os"
 

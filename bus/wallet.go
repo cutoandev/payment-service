@@ -1,10 +1,10 @@
 package bus
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/lang"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
-	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/lang"
+	"bitbucket.org/exgo-tech/exgo-common/log"
+	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
 	"encoding/json"
 	"github.com/fatih/structs"
 	"github.com/jinzhu/copier"
@@ -35,7 +35,7 @@ type (
 )
 
 // CreateWallet will create wallet for user
-func (bus *BUS) CreateWallet(c cmContext.CustomContext, info req.WalletInfo) res.Response {
+func (bus *BUS) CreateWallet(c *cmContext.CustomContext, info req.WalletInfo) res.Response {
 	// Get exist wallet to validate
 	exWallet, getErr := bus.Repo.GetWalletByUser(c, info.UserID, cmEnum.GetUserRoleEnum(info.UserRole).Str())
 	if getErr {
@@ -59,7 +59,7 @@ func (bus *BUS) CreateWallet(c cmContext.CustomContext, info req.WalletInfo) res
 }
 
 // TopupWallet will topup wallet for user
-func (bus *BUS) TopupWallet(c cmContext.CustomContext, info req.TopupInfo) res.Response {
+func (bus *BUS) TopupWallet(c *cmContext.CustomContext, info req.TopupInfo) res.Response {
 	// Init payer's wallet info. Here is CS
 	payerWallet := &model.Wallet{
 		UserID:   c.TokenInfo.UserID,
@@ -89,9 +89,9 @@ func (bus *BUS) TopupWallet(c cmContext.CustomContext, info req.TopupInfo) res.R
 	}
 
 	switch cmEnum.GetUserRoleEnum(info.UserRole) {
-	case cmEnum.DriverRole:
+	case cmEnum.UserRoleDriver:
 		params.Order.DriverID = info.UserID
-	case cmEnum.ShipperRole:
+	case cmEnum.UserRoleShipper:
 		params.Order.DriverID = info.UserID
 	}
 
@@ -111,7 +111,7 @@ func (bus *BUS) TopupWallet(c cmContext.CustomContext, info req.TopupInfo) res.R
 }
 
 // GetWalletInfo will return wallet info of user
-func (bus *BUS) GetWalletInfo(c cmContext.CustomContext, usID string, role cmEnum.UserRole) res.Response {
+func (bus *BUS) GetWalletInfo(c *cmContext.CustomContext, usID string, role cmEnum.UserRole) res.Response {
 	usWallet, errRs := bus.getWallet(c, usID, role)
 	if errRs != nil {
 		return *errRs
@@ -125,7 +125,7 @@ func (bus *BUS) GetWalletInfo(c cmContext.CustomContext, usID string, role cmEnu
 
 // ------- Private Funcs -------
 
-func (bus *BUS) getWallet(c cmContext.CustomContext, userID string, role cmEnum.UserRole) (wl *model.Wallet, errRes *res.Response) {
+func (bus *BUS) getWallet(c *cmContext.CustomContext, userID string, role cmEnum.UserRole) (wl *model.Wallet, errRes *res.Response) {
 	// Get exist wallet to validate
 	exWallet, getErr := bus.Repo.GetWalletByUser(c, userID, role.Str())
 	if getErr {
@@ -138,11 +138,11 @@ func (bus *BUS) getWallet(c cmContext.CustomContext, userID string, role cmEnum.
 	if exWallet == nil {
 		msg := string(lang.I18n().T(c.GetLocale(), "res_msg.wallet.not_found"))
 		switch role {
-		case cmEnum.DriverRole:
+		case cmEnum.UserRoleDriver:
 			msg = string(lang.I18n().T(c.GetLocale(), "res_msg.wallet.not_found_for_driver"))
-		case cmEnum.ShipperRole:
+		case cmEnum.UserRoleShipper:
 			msg = string(lang.I18n().T(c.GetLocale(), "res_msg.wallet.not_found_for_shipper"))
-		case cmEnum.TruckOperatorRole:
+		case cmEnum.UserRoleCarrier:
 			msg = string(lang.I18n().T(c.GetLocale(), "res_msg.wallet.not_found_for_truck_operator"))
 		}
 		return exWallet, &res.Response{Status: http.StatusForbidden, Message: msg}
@@ -150,7 +150,7 @@ func (bus *BUS) getWallet(c cmContext.CustomContext, userID string, role cmEnum.
 	return exWallet, nil
 }
 
-func (bus *BUS) updateMoneyInWallet(c cmContext.CustomContext, tx *sqlx.Tx, info UpdateMoneyForWalletParams) (errRes *res.Response) {
+func (bus *BUS) updateMoneyInWallet(c *cmContext.CustomContext, tx *sqlx.Tx, info UpdateMoneyForWalletParams) (errRes *res.Response) {
 	tempTsHistory := model.TransactionHistory{
 		ID:              cuid.New(),
 		ShipperID:       &info.Order.ShipperID,
@@ -216,12 +216,12 @@ func (bus *BUS) updateMoneyInWallet(c cmContext.CustomContext, tx *sqlx.Tx, info
 	// Set payment type for creating transaction
 	paymentType := ""
 	switch cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
-	case cmEnum.CashPaymentType:
-		paymentType = cmEnum.CashPaymentType.Str()
-	case cmEnum.TopupPaymentType:
-		paymentType = cmEnum.TopupPaymentType.Str()
-	case cmEnum.UnknownPaymentType:
-		paymentType = cmEnum.UnknownPaymentType.Str()
+	case cmEnum.PaymentTypeCash:
+		paymentType = cmEnum.PaymentTypeCash.Str()
+	case cmEnum.PaymentTypeTopup:
+		paymentType = cmEnum.PaymentTypeTopup.Str()
+	case cmEnum.PaymentTypeUnknown:
+		paymentType = cmEnum.PaymentTypeUnknown.Str()
 	}
 	if len(paymentType) > 0 {
 		tempTsHistory.PaymentType = &paymentType

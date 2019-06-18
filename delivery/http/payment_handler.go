@@ -1,15 +1,16 @@
 package http
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/govalidator"
-	"bitbucket.org/exgo-microservices/exgo-common/lang"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
-	"bitbucket.org/exgo-microservices/exgo-common/model/enum"
-	"bitbucket.org/exgo-microservices/exgo-security/ability"
-	"bitbucket.org/exgo-microservices/exgo-security/auth"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/govalidator"
+	"bitbucket.org/exgo-tech/exgo-common/lang"
+	"bitbucket.org/exgo-tech/exgo-common/log"
+	"bitbucket.org/exgo-tech/exgo-common/model/enum"
+	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
+	"bitbucket.org/exgo-tech/exgo-security/ability"
+	"bitbucket.org/exgo-tech/exgo-security/auth"
 	"encoding/json"
-	"github.com/labstack/echo"
+	"github.com/labstack/echo/v4"
 	"net/http"
 	"os"
 	"payment-service/bus"
@@ -67,7 +68,7 @@ func (h *PaymentHandler) CalculateBaseReceipt(c echo.Context) error {
 	}
 	defer cancel()
 
-	if !ability.CanAccess(cusCtx.GetTokenInfo(), enum.ShipperRole.Str(), "Payment_CalculateBaseReceipt") {
+	if !ability.CanAccess(cusCtx.GetTokenInfo(), cmEnum.UserRoleShipper.Str(), "Payment_CalculateBaseReceipt") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
 			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.not_allow_to_access_api")),
@@ -113,7 +114,7 @@ func (h *PaymentHandler) CalculateExtraReceipt(c echo.Context) error {
 	}
 	defer cancel()
 
-	if !ability.CanAccess(cusCtx.GetTokenInfo(), enum.DriverRole.Str(), "Payment_CalculateExtraReceipt") &&
+	if !ability.CanAccess(cusCtx.GetTokenInfo(), cmEnum.UserRoleDriver.Str(), "Payment_CalculateExtraReceipt") &&
 		cusCtx.GetTokenInfo().IsManagerUser() {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
@@ -278,7 +279,7 @@ func (h *PaymentHandler) CancelOrder(c echo.Context) error {
 	// Only for internal call
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
 		!cusCtx.GetTokenInfo().IsShipper() && !cusCtx.GetTokenInfo().IsDriver() &&
-		!cusCtx.GetTokenInfo().IsTruckOperator() && !cusCtx.GetTokenInfo().IsManagerUser() {
+		!cusCtx.GetTokenInfo().IsCarrier() && !cusCtx.GetTokenInfo().IsManagerUser() {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
 			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.not_allow_to_access_api")),
@@ -361,7 +362,7 @@ func (h *PaymentHandler) GetTransactionHistoriesOfUser(c echo.Context) error {
 	// Check permission
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
 		!cusCtx.GetTokenInfo().IsManagerUser() &&
-		!ability.CanAccess(cusCtx.GetTokenInfo(), enum.ShipperRole.Str(), "Payment_GetTransactionHistories") {
+		!ability.CanAccess(cusCtx.GetTokenInfo(), cmEnum.UserRoleShipper.Str(), "Payment_GetTransactionHistories") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
 			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.not_allow_to_access_api")),
@@ -466,7 +467,7 @@ func (h *PaymentHandler) GetWalletInfo(c echo.Context) error {
 	// Check permission
 	if c.Request().Header.Get("Token-Internal") != os.Getenv("TOKEN_INTERNAL") &&
 		!cusCtx.GetTokenInfo().IsManagerUser() &&
-		!ability.CanAccess(cusCtx.GetTokenInfo(), enum.ShipperRole.Str(), "Payment_GetWalletInfo") {
+		!ability.CanAccess(cusCtx.GetTokenInfo(), cmEnum.UserRoleShipper.Str(), "Payment_GetWalletInfo") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
 			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.not_allow_to_access_api")),
@@ -480,7 +481,7 @@ func (h *PaymentHandler) GetWalletInfo(c echo.Context) error {
 	}
 	if cusCtx.GetTokenInfo().IsShipper() {
 		userId = cusCtx.GetTokenInfo().UserID
-		userRole = enum.ShipperRole.Str()
+		userRole = cmEnum.UserRoleShipper.Str()
 	}
 
 	result := h.BUS.GetWalletInfo(cusCtx, userId, enum.GetUserRoleEnum(userRole))

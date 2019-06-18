@@ -1,10 +1,10 @@
 package bus
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
-	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
-	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/log"
+	cmMath "bitbucket.org/exgo-tech/exgo-common/math"
+	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
 	"github.com/jmoiron/sqlx"
 	"net/http"
 	"os"
@@ -39,7 +39,7 @@ type (
 )
 
 // Send $ from Shipper's available balance wallet to Exgo's available balance wallet for holding
-func (bus *BUS) ConfirmReceipt(c cmContext.CustomContext, info req.ConfirmReceipt) res.Response {
+func (bus *BUS) ConfirmReceipt(c *cmContext.CustomContext, info req.ConfirmReceipt) res.Response {
 	log.InfofCtx(c, "Confirm receipt for order id: %s. Request data: %+v", info.Order.ID, info)
 
 	// CheckOwner
@@ -60,13 +60,13 @@ func (bus *BUS) ConfirmReceipt(c cmContext.CustomContext, info req.ConfirmReceip
 	// Get shipper's wallet to validate
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		shWallet, errShWallet = bus.getWallet(c, info.Order.ShipperID, cmEnum.ShipperRole)
+		shWallet, errShWallet = bus.getWallet(c, info.Order.ShipperID, cmEnum.UserRoleShipper)
 	}(wg)
 
 	// Get EXGO's wallet to validate
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		exWallet, errExWallet = bus.getWallet(c, ExgoWalletID, cmEnum.AdminRole)
+		exWallet, errExWallet = bus.getWallet(c, ExgoWalletID, cmEnum.UserRoleAdmin)
 	}(wg)
 
 	// Call service to get receipt
@@ -87,14 +87,14 @@ func (bus *BUS) ConfirmReceipt(c cmContext.CustomContext, info req.ConfirmReceip
 	}
 
 	// Validate $ in shipper wallet
-	if cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) != cmEnum.CashPaymentType && shWallet.AvailableBalance < rc.Data.Total {
+	if cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) != cmEnum.PaymentTypeCash && shWallet.AvailableBalance < rc.Data.Total {
 		return res.Message(http.StatusBadRequest, "res_msg.transaction.shipper_available_balance_not_enough", c.GetLocale())
 	}
 
 	// --- Start transaction
 	tx := bus.Repo.GetDB().MustBegin()
 
-	if cmEnum.TopupPaymentType == cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
+	if cmEnum.PaymentTypeTopup == cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
 		// Subtract Total price from Shipper's AVAILABLE wallet
 		if errRs := bus.updateMoneyInWallet(c, tx, UpdateMoneyForWalletParams{
 			Order:           info.Order,
@@ -124,7 +124,7 @@ func (bus *BUS) ConfirmReceipt(c cmContext.CustomContext, info req.ConfirmReceip
 		}); errRs != nil {
 			return *errRs
 		}
-	} else if cmEnum.CashPaymentType == cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
+	} else if cmEnum.PaymentTypeCash == cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
 		// Transaction ghi nhận thông shipper đã đồng ý cho receipt này dạng cash
 		// Không cần có: BalanceType, PayerWallet
 		if errRs := bus.updateMoneyInWallet(c, tx, UpdateMoneyForWalletParams{
@@ -151,13 +151,13 @@ func (bus *BUS) ConfirmReceipt(c cmContext.CustomContext, info req.ConfirmReceip
 }
 
 // Send $ back from Exgo's available balance wallet back to shipper's available balance wallet for holding
-func (bus *BUS) CancelOrder(c cmContext.CustomContext, info req.CancelOrder) res.Response {
+func (bus *BUS) CancelOrder(c *cmContext.CustomContext, info req.CancelOrder) res.Response {
 	log.InfofCtx(c, "Cancel order id: %s. Request data: %+v", info.Order.ID, info)
 
 	// CheckOwner
 	if c.TokenInfo.IsShipper() && c.TokenInfo.UserID != info.Order.ShipperID ||
 		c.TokenInfo.IsDriver() && c.TokenInfo.UserID != info.Order.DriverID ||
-		(c.TokenInfo.IsTruckOperator() && c.TokenInfo.UserID != info.Order.TruckOperatorID) {
+		(c.TokenInfo.IsCarrier() && c.TokenInfo.UserID != info.Order.TruckOperatorID) {
 		return res.Message(http.StatusUnauthorized, "res_msg.cancel.not_allow", c.GetLocale())
 	}
 
@@ -171,7 +171,7 @@ func (bus *BUS) CancelOrder(c cmContext.CustomContext, info req.CancelOrder) res
 		go func(wg *sync.WaitGroup) {
 			defer wg.Done()
 			if info.Order.DriverID != "" {
-				drWallet, errDrWallet = bus.getWallet(c, info.Order.DriverID, cmEnum.DriverRole)
+				drWallet, errDrWallet = bus.getWallet(c, info.Order.DriverID, cmEnum.UserRoleDriver)
 			}
 		}(wg)
 	}
@@ -179,21 +179,21 @@ func (bus *BUS) CancelOrder(c cmContext.CustomContext, info req.CancelOrder) res
 	wg.Add(1)
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		shWallet, errShWallet = bus.getWallet(c, info.Order.ShipperID, cmEnum.ShipperRole)
+		shWallet, errShWallet = bus.getWallet(c, info.Order.ShipperID, cmEnum.UserRoleShipper)
 	}(wg)
 	// Get truck operator's wallet to validate
 	if len(info.Order.TruckOperatorID) > 0 {
 		wg.Add(1)
 		go func(wg *sync.WaitGroup) {
 			defer wg.Done()
-			toWallet, errToWallet = bus.getWallet(c, info.Order.TruckOperatorID, cmEnum.TruckOperatorRole)
+			toWallet, errToWallet = bus.getWallet(c, info.Order.TruckOperatorID, cmEnum.UserRoleCarrier)
 		}(wg)
 	}
 	// Get EXGO's wallet to validate
 	wg.Add(1)
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		exWallet, errExWallet = bus.getWallet(c, ExgoWalletID, cmEnum.AdminRole)
+		exWallet, errExWallet = bus.getWallet(c, ExgoWalletID, cmEnum.UserRoleAdmin)
 	}(wg)
 	// Call service to get receipt
 	wg.Add(1)
@@ -223,7 +223,7 @@ func (bus *BUS) CancelOrder(c cmContext.CustomContext, info req.CancelOrder) res
 	tx := bus.Repo.GetDB().MustBegin()
 
 	// Nếu Order là dạng đã trừ tiền trong ví (Topup) thì phải hoàn tiền lại
-	if cmEnum.TopupPaymentType == cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
+	if cmEnum.PaymentTypeTopup == cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
 		// Tạm trừ tiền tổng của hóa đơn từ ví khả dụng của EXGO để chuyển vào ví của SHIPPER
 		if errRs := bus.updateMoneyInWallet(c, tx, UpdateMoneyForWalletParams{
 			Order:           info.Order,
@@ -281,7 +281,7 @@ func (bus *BUS) CancelOrder(c cmContext.CustomContext, info req.CancelOrder) res
 }
 
 // CompleteOrder will handle for complete order
-func (bus *BUS) CompleteOrder(c cmContext.CustomContext, info req.CompleteOrder) res.Response {
+func (bus *BUS) CompleteOrder(c *cmContext.CustomContext, info req.CompleteOrder) res.Response {
 	log.InfofCtx(c, "Complete order id: %s. Request data: %+v", info.Order.ID, info)
 
 	// CheckOwner
@@ -302,19 +302,19 @@ func (bus *BUS) CompleteOrder(c cmContext.CustomContext, info req.CompleteOrder)
 	// Get driver's wallet to validate
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		drWallet, errDrWallet = bus.getWallet(c, info.Order.DriverID, cmEnum.DriverRole)
+		drWallet, errDrWallet = bus.getWallet(c, info.Order.DriverID, cmEnum.UserRoleDriver)
 	}(wg)
 
 	// Get shipper's wallet to validate
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		shWallet, errShWallet = bus.getWallet(c, info.Order.ShipperID, cmEnum.ShipperRole)
+		shWallet, errShWallet = bus.getWallet(c, info.Order.ShipperID, cmEnum.UserRoleShipper)
 	}(wg)
 
 	// Get EXGO's wallet to validate
 	go func(wg *sync.WaitGroup) {
 		defer wg.Done()
-		exWallet, errExWallet = bus.getWallet(c, ExgoWalletID, cmEnum.AdminRole)
+		exWallet, errExWallet = bus.getWallet(c, ExgoWalletID, cmEnum.UserRoleAdmin)
 	}(wg)
 
 	// Call service to get Driver's receipt
@@ -347,7 +347,7 @@ func (bus *BUS) CompleteOrder(c cmContext.CustomContext, info req.CompleteOrder)
 	tx := bus.Repo.GetDB().MustBegin()
 
 	// Nếu Order là dạng đã trừ tiền trong ví (Topup) thì phải chuyển tiền cho Ví Driver
-	if cmEnum.TopupPaymentType == cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
+	if cmEnum.PaymentTypeTopup == cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
 		// Hệ thống tạm trừ tổng giá trị đã estimate của đơn hàng từ tài khoản khả dụng của exgo để chuyển cho tài xế
 		if errRs := bus.updateMoneyInWallet(c, tx, UpdateMoneyForWalletParams{
 			Order:           info.Order,
@@ -409,7 +409,7 @@ func (bus *BUS) CompleteOrder(c cmContext.CustomContext, info req.CompleteOrder)
 		if errRs := bus.otherFeeTotalWhenCompleted(c, tx, paramsForExtraFee); errRs != nil {
 			return *errRs
 		}
-	} else if cmEnum.CashPaymentType == cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
+	} else if cmEnum.PaymentTypeCash == cmEnum.GetPaymentTypeEnum(info.Order.PaymentType) {
 		// Transaction ghi nhận thông driver đã bấm hoàn thành order
 		// Không cần có: BalanceType, PayerWallet, PayeeWallet
 		if errRs := bus.updateMoneyInWallet(c, tx, UpdateMoneyForWalletParams{
@@ -437,7 +437,7 @@ func (bus *BUS) CompleteOrder(c cmContext.CustomContext, info req.CompleteOrder)
 
 // ------- Private Funcs -------
 
-func (bus *BUS) tipFeeTotalWhenCompleted(c cmContext.CustomContext, tx *sqlx.Tx, params ParamsForHandleExtraFeeWhenCompleted) *res.Response {
+func (bus *BUS) tipFeeTotalWhenCompleted(c *cmContext.CustomContext, tx *sqlx.Tx, params ParamsForHandleExtraFeeWhenCompleted) *res.Response {
 	// Trừ tổng tiền boa phát sinh thêm phải trả mà shipper thêm vào sau khi xác nhận đơn hàng
 	if params.ShipperRc.Data.ExTipFeeTotal > 0 {
 		// Hệ thống tạm trừ tổng tiền boa phát sinh thêm vào ví khả dụng của shipper
@@ -508,7 +508,7 @@ func (bus *BUS) tipFeeTotalWhenCompleted(c cmContext.CustomContext, tx *sqlx.Tx,
 	return nil
 }
 
-func (bus *BUS) waitingFeeTotalWhenCompleted(c cmContext.CustomContext, tx *sqlx.Tx, params ParamsForHandleExtraFeeWhenCompleted) *res.Response {
+func (bus *BUS) waitingFeeTotalWhenCompleted(c *cmContext.CustomContext, tx *sqlx.Tx, params ParamsForHandleExtraFeeWhenCompleted) *res.Response {
 	// Trừ tổng tiền chờ phát sinh thêm phải trả vào ví khả dụng của shipper
 	if params.ShipperRc.Data.ExWaitingFeeTotal > 0 {
 		// Hệ thống tạm trừ tổng tiền chờ phát sinh thêm vào ví khả dụng của shipper
@@ -579,7 +579,7 @@ func (bus *BUS) waitingFeeTotalWhenCompleted(c cmContext.CustomContext, tx *sqlx
 	return nil
 }
 
-func (bus *BUS) otherFeeTotalWhenCompleted(c cmContext.CustomContext, tx *sqlx.Tx, params ParamsForHandleExtraFeeWhenCompleted) *res.Response {
+func (bus *BUS) otherFeeTotalWhenCompleted(c *cmContext.CustomContext, tx *sqlx.Tx, params ParamsForHandleExtraFeeWhenCompleted) *res.Response {
 	// Trừ tổng tiền "chi phí khác" phát sinh thêm từ ví khả dụng của shipper vào exgo
 	// Chi phí này đc driver thêm vào trong lúc chạy đơn hàng
 	if params.ShipperRc.Data.ExOtherFeeTotal > 0 {
@@ -651,7 +651,7 @@ func (bus *BUS) otherFeeTotalWhenCompleted(c cmContext.CustomContext, tx *sqlx.T
 	return nil
 }
 
-func (bus *BUS) addFineFeeToWallet(c cmContext.CustomContext, tx *sqlx.Tx, params ParamsForHandleCanceledOrder) *res.Response {
+func (bus *BUS) addFineFeeToWallet(c *cmContext.CustomContext, tx *sqlx.Tx, params ParamsForHandleCanceledOrder) *res.Response {
 	if c.TokenInfo.IsManagerUser() {
 		return nil
 	}
@@ -660,12 +660,12 @@ func (bus *BUS) addFineFeeToWallet(c cmContext.CustomContext, tx *sqlx.Tx, param
 	// TODO: Hiện tại chỉ tính cho Shipper. Chưa có logic khi những role khác cancel
 	if c.TokenInfo.IsShipper() {
 		// Validate vehicleId
-		vehicleId := cmEnum.ContainerVehicleType.Str()
-		if cmEnum.GetTransportTypeEnum(params.ReqInfo.Order.TransportType) == cmEnum.VanOrder {
+		vehicleId := cmEnum.VehicleTypeContainer.Str()
+		if cmEnum.GetTripTypeEnum(params.ReqInfo.Order.TransportType) == cmEnum.TripTypeVan {
 			vehicleId = params.ReqInfo.Order.BootID
 		}
 		// Get payment infor setting
-		pmDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c, vehicleId, cmEnum.DriverRole)
+		pmDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c, vehicleId, cmEnum.UserRoleDriver)
 		if pmDriver == nil || getErr {
 			if err := tx.Rollback(); err != nil {
 				log.ErrorCtx(c, "Rollback addFineFeeToWallet()! Error:", err)
@@ -700,7 +700,7 @@ func (bus *BUS) addFineFeeToWallet(c cmContext.CustomContext, tx *sqlx.Tx, param
 			paramsForUpdateWallet.PayeeWallet = params.Wallets.DriverWallet
 			paramsForUpdateWallet.Description = "available_balance.sys_subtract_fine_fee_from_driver_description"
 		}
-	} else if c.TokenInfo.IsTruckOperator() { // Vào ví Truck Operator
+	} else if c.TokenInfo.IsCarrier() { // Vào ví Truck Operator
 		paramsForUpdateWallet.PayeeWallet = params.Wallets.TruckOperatorWallet
 		paramsForUpdateWallet.Description = "available_balance.sys_subtract_fine_fee_from_truck_operator_description"
 	}
@@ -733,7 +733,7 @@ func (bus *BUS) addFineFeeToWallet(c cmContext.CustomContext, tx *sqlx.Tx, param
 			paramsForUpdateWallet.PayerWallet = params.Wallets.DriverWallet
 			paramsForUpdateWallet.Description = "available_balance.driver_add_fine_fee_to_exgo_description"
 		}
-	} else if c.TokenInfo.IsTruckOperator() { // Từ ví của Truck Operator
+	} else if c.TokenInfo.IsCarrier() { // Từ ví của Truck Operator
 		paramsForUpdateWallet.PayerWallet = params.Wallets.TruckOperatorWallet
 		paramsForUpdateWallet.Description = "available_balance.truck_operator_add_fine_fee_to_exgo_description"
 	}
@@ -777,7 +777,7 @@ func (bus *BUS) addFineFeeToWallet(c cmContext.CustomContext, tx *sqlx.Tx, param
 	return nil
 }
 
-func calculateFineFeeWhenCancelOrder(c cmContext.CustomContext, od req.CancelOrder, pmSetting model.PaymentSettingData) float64 {
+func calculateFineFeeWhenCancelOrder(c *cmContext.CustomContext, od req.CancelOrder, pmSetting model.PaymentSettingData) float64 {
 	C := pmSetting.BaseFare + pmSetting.BaseFare*(pmSetting.BookingFee+pmSetting.TruckOperatorProfit)
 	a := pmSetting.UnitPrice + pmSetting.UnitPrice*(pmSetting.BookingFee+pmSetting.TruckOperatorProfit)
 	fee := 0.0
