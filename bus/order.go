@@ -662,7 +662,7 @@ func (bus *BUS) addFineFeeToWallet(c *cmContext.CustomContext, tx *sqlx.Tx, para
 		// Validate vehicleId
 		vehicleId := cmEnum.VehicleTypeContainer.Str()
 		if cmEnum.GetTripTypeEnum(params.ReqInfo.Order.TransportType) == cmEnum.TripTypeVan {
-			vehicleId = params.ReqInfo.Order.BootID
+			vehicleId = params.ReqInfo.Order.TrunkID
 		}
 		// Get payment infor setting
 		pmDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c, vehicleId, cmEnum.UserRoleDriver)

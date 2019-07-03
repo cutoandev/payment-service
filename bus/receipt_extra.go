@@ -19,7 +19,7 @@ func (bus *BUS) CalculateExtraReceipt(c *cmContext.CustomContext, reqData req.Es
 	log.InfofCtx(c, "Calculate extra receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
 	// Get payment info for driver
-	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c, reqData.BootID, cmEnum.UserRoleDriver)
+	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c, reqData.TrunkID, cmEnum.UserRoleDriver)
 	if pmInfoDriver == nil || getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", c.GetLocale())
 	}
