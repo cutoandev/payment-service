@@ -1,7 +1,5 @@
 FROM golang:1.12.1-alpine
 
-RUN apk update && apk add git
-
 ENV GOPATH /go
 ENV PATH $GOPATH/bin:/usr/local/go/bin:$PATH
 
