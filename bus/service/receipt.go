@@ -1,11 +1,11 @@
 package service
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/log"
 	"encoding/json"
 	"fmt"
-	"github.com/labstack/echo"
+	"github.com/labstack/echo/v4"
 	"io/ioutil"
 	"net/http"
 	"os"
@@ -13,7 +13,7 @@ import (
 )
 
 // GetReceiptByID gets receipt from order-service
-func GetReceiptByID(c cmContext.CustomContext, id string) *service.Receipt {
+func GetReceiptByID(c *cmContext.CustomContext, id string) *service.Receipt {
 	ctx, cncl := cmContext.InitNewCtxFromCustomCtx(c)
 	defer cncl()
 

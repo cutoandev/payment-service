@@ -36,7 +36,7 @@ vn:
       name: 'Tên'
       weight: 'Trọng lượng'
       distance: 'Khoảng cách'
-      boot_type: 'Loại thùng hàng'
+      trunk_type: 'Loại thùng hàng'
       page: 'Số trang'
       page_size: 'Số lượng 1 trang'
       vehicle_type: 'Loại xe'

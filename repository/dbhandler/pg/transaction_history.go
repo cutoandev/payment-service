@@ -1,8 +1,8 @@
 package pg
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/log"
 	"database/sql"
 	"fmt"
 	"github.com/fatih/structs"
@@ -13,7 +13,7 @@ import (
 )
 
 // CreateTransactionHistory will create new transaction
-func (pg *pgRepo) CreateTransactionHistory(c cmContext.CustomContext, tx *sqlx.Tx, tr model.TransactionHistory) bool {
+func (pg *pgRepo) CreateTransactionHistory(c *cmContext.CustomContext, tx *sqlx.Tx, tr model.TransactionHistory) bool {
 	q :=
 		`INSERT INTO transaction_history(
 			id, wallet_id, shipper_id, driver_id, order_id, receipt_id, payment_type,
@@ -45,7 +45,7 @@ func (pg *pgRepo) CreateTransactionHistory(c cmContext.CustomContext, tx *sqlx.T
 }
 
 // GetTranHistoryByReceiptIDAndTranType gets transaction history by order_id and transaction_type
-func (pg *pgRepo) GetTranHistoryByReceiptIDAndTranType(c cmContext.CustomContext, rcID string, exType enum.TransactionType) (rs *model.TransactionHistory, getErr bool) {
+func (pg *pgRepo) GetTranHistoryByReceiptIDAndTranType(c *cmContext.CustomContext, rcID string, exType enum.TransactionType) (rs *model.TransactionHistory, getErr bool) {
 	args := map[string]interface{}{
 		"receipt_id":       rcID,
 		"transaction_type": exType.Str(),
@@ -78,7 +78,7 @@ func (pg *pgRepo) GetTranHistoryByReceiptIDAndTranType(c cmContext.CustomContext
 }
 
 // GetTransHistoriesOfUser gets transaction histories by user id and role
-func (pg *pgRepo) GetTransHistoriesOfUser(c cmContext.CustomContext, usID string, paramsReq req.FilterParams) (rs []*model.TransactionHistory, getErr bool) {
+func (pg *pgRepo) GetTransHistoriesOfUser(c *cmContext.CustomContext, usID string, paramsReq req.FilterParams) (rs []*model.TransactionHistory, getErr bool) {
 	args := structs.Map(paramsReq)
 	args["page"] = paramsReq.Page * paramsReq.PageSize
 	args["except_statuses"] = []string{enum.SysTransactionStatus.Str()}
@@ -134,7 +134,7 @@ func (pg *pgRepo) GetTransHistoriesOfUser(c cmContext.CustomContext, usID string
 }
 
 // GetTopupTransHistoriesByFilter gets transaction histories by filter
-func (pg *pgRepo) GetTopupTransHistoriesByFilter(c cmContext.CustomContext, paramsReq req.FilterParams) (rs []*model.TopupTransactionHistory, getErr bool) {
+func (pg *pgRepo) GetTopupTransHistoriesByFilter(c *cmContext.CustomContext, paramsReq req.FilterParams) (rs []*model.TopupTransactionHistory, getErr bool) {
 	args := structs.Map(paramsReq)
 	args["page"] = paramsReq.Page * paramsReq.PageSize
 	args["statuses"] = []string{
@@ -193,7 +193,7 @@ func (pg *pgRepo) GetTopupTransHistoriesByFilter(c cmContext.CustomContext, para
 }
 
 // GetTotalTopupTransHistoriesByFilter
-func (pg *pgRepo) GetTotalTopupTransHistoriesByFilter(c cmContext.CustomContext, paramsReq req.FilterParams) (count int, getErr bool) {
+func (pg *pgRepo) GetTotalTopupTransHistoriesByFilter(c *cmContext.CustomContext, paramsReq req.FilterParams) (count int, getErr bool) {
 	args := structs.Map(paramsReq)
 	args["statuses"] = []string{
 		enum.TopupTransactionStatus.Str(),

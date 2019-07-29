@@ -1,7 +1,7 @@
 package service
 
 type (
-	// Boot is model JSON from user-service
+	// Trunk is model JSON from user-service
 	Receipt struct {
 		Status  int    `json:"status,omitempty"`
 		Message string `json:"message,omitempty"`

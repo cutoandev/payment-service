@@ -10,10 +10,10 @@ import (
 	"strconv"
 	"time"
 
-	"bitbucket.org/exgo-microservices/exgo-common/log"
-	"bitbucket.org/exgo-microservices/exgo-security/auth"
-	"github.com/labstack/echo"
-	"github.com/labstack/echo/middleware"
+	"bitbucket.org/exgo-tech/exgo-common/log"
+	"bitbucket.org/exgo-tech/exgo-security/auth"
+	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v4/middleware"
 	echoLog "github.com/labstack/gommon/log"
 )
 

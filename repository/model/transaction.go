@@ -1,9 +1,9 @@
 package model
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
-	timeUtil "bitbucket.org/exgo-microservices/exgo-common/time"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/log"
+	timeUtil "bitbucket.org/exgo-tech/exgo-common/time"
 	"encoding/json"
 	"time"
 )
@@ -55,7 +55,7 @@ func (ts TransactionHistory) CreatedAtStr() string {
 	return ""
 }
 
-func (ts TopupTransactionHistory) Documents(c cmContext.CustomContext) []string {
+func (ts TopupTransactionHistory) Documents(c *cmContext.CustomContext) []string {
 	temp := DocumentList{}
 	err := json.Unmarshal([]byte(ts.DocumentsStr), &temp)
 	if err != nil {

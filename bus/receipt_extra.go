@@ -1,11 +1,11 @@
 package bus
 
 import (
-	cmContext "bitbucket.org/exgo-microservices/exgo-common/context"
-	"bitbucket.org/exgo-microservices/exgo-common/lang"
-	"bitbucket.org/exgo-microservices/exgo-common/log"
-	cmMath "bitbucket.org/exgo-microservices/exgo-common/math"
-	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
+	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
+	"bitbucket.org/exgo-tech/exgo-common/lang"
+	"bitbucket.org/exgo-tech/exgo-common/log"
+	cmMath "bitbucket.org/exgo-tech/exgo-common/math"
+	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
 	"fmt"
 	"github.com/fatih/structs"
 	"net/http"
@@ -15,11 +15,11 @@ import (
 )
 
 // CalculateExtraReceipt will return extra fee list
-func (bus *BUS) CalculateExtraReceipt(c cmContext.CustomContext, reqData req.EstimateInfo) res.Response {
+func (bus *BUS) CalculateExtraReceipt(c *cmContext.CustomContext, reqData req.EstimateInfo) res.Response {
 	log.InfofCtx(c, "Calculate extra receipt for order id: %s. Request data: %+v", reqData.OrderID, reqData)
 
 	// Get payment info for driver
-	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c, reqData.BootID, cmEnum.DriverRole)
+	pmInfoDriver, getErr := bus.Repo.GetPaymentSettingDataByRole(c, reqData.TrunkID, cmEnum.UserRoleDriver)
 	if pmInfoDriver == nil || getErr {
 		return res.Message(http.StatusBadRequest, "res_msg.payment.not_found_payment_setting_data", c.GetLocale())
 	}
@@ -29,23 +29,23 @@ func (bus *BUS) CalculateExtraReceipt(c cmContext.CustomContext, reqData req.Est
 
 	return res.Data(http.StatusOK, "res_msg.payment.estimate_success", c.GetLocale(),
 		map[string]interface{}{
-			"driver":  structs.Map(bus.calculatePriceForExtraReceipt(c, reqData, *pmInfoDriver, cmEnum.DriverRole)),
-			"shipper": structs.Map(bus.calculatePriceForExtraReceipt(c, reqData, *pmInfoDriver, cmEnum.ShipperRole)),
+			"driver":  structs.Map(bus.calculatePriceForExtraReceipt(c, reqData, *pmInfoDriver, cmEnum.UserRoleDriver)),
+			"shipper": structs.Map(bus.calculatePriceForExtraReceipt(c, reqData, *pmInfoDriver, cmEnum.UserRoleShipper)),
 		},
 	)
 }
 
 // ------- Private Funcs -------
 
-func (bus *BUS) calculatePriceForExtraReceipt(c cmContext.CustomContext, reqData req.EstimateInfo, pmSetting model.PaymentSettingData, role cmEnum.UserRole) (exRc res.ExtraReceipt) {
+func (bus *BUS) calculatePriceForExtraReceipt(c *cmContext.CustomContext, reqData req.EstimateInfo, pmSetting model.PaymentSettingData, role cmEnum.UserRole) (exRc res.ExtraReceipt) {
 	exRc.Version = pmSetting.Version
 	BookingProfitFee := pmSetting.BookingFee + pmSetting.TruckOperatorProfit // % của Booking fee + Truck owner profit
 	w := 0.0
 
 	switch role {
-	case cmEnum.DriverRole:
+	case cmEnum.UserRoleDriver:
 		w = pmSetting.WaitingFee
-	case cmEnum.ShipperRole:
+	case cmEnum.UserRoleShipper:
 		w = pmSetting.WaitingFee + pmSetting.WaitingFee*BookingProfitFee
 	default:
 		return

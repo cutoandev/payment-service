@@ -1,8 +1,8 @@
 package req
 
 import (
-	cmEnum "bitbucket.org/exgo-microservices/exgo-common/model/enum"
-	timeUtil "bitbucket.org/exgo-microservices/exgo-common/time"
+	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
+	timeUtil "bitbucket.org/exgo-tech/exgo-common/time"
 	"time"
 )
 
@@ -15,7 +15,7 @@ type (
 		DriverID        string `json:"driver_id" valid:"emoji,length(20|30)"`
 		TruckOperatorID string `json:"truck_operator_id" valid:"emoji,length(20|30)"`
 		TransportType   string `json:"transport_type" valid:"required,emoji"`
-		BootID          string `json:"boot_id" valid:"required,emoji"`
+		TrunkID          string `json:"trunk_id" valid:"required,emoji"`
 		FirstCheckInStr string `json:"first_check_in" valid:"required,rfc3339"`
 	}
 
