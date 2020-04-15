@@ -339,7 +339,7 @@ func (bus *BUS) CompleteOrder(c *cmContext.CustomContext, info req.CompleteOrder
 	if errExWallet != nil {
 		return *errExWallet
 	}
-	if drRc == nil || drRc.Data.Total == 0 || shRc == nil || shRc.Data.Total == 0 {
+	if drRc == nil || shRc == nil {
 		return res.Message(http.StatusBadRequest, "res_msg.receipt.not_found", c.GetLocale())
 	}
 
