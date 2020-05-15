@@ -8,3 +8,5 @@ INSERT INTO "payment_setting_data"
 VALUES
 -- Driver
 ('1.5T', 'Driver', 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 'V_DEMO');
+-- Đơn giá ở đây đã được làm tròn
+-- +migrate StatementEnd
