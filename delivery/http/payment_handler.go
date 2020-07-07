@@ -68,7 +68,8 @@ func (h *PaymentHandler) CalculateBaseReceipt(c echo.Context) error {
 	}
 	defer cancel()
 
-	if !ability.CanAccess(cusCtx.GetTokenInfo(), cmEnum.UserRoleShipper.Str(), "Payment_CalculateBaseReceipt") {
+	if !ability.CanAccess(cusCtx.GetTokenInfo(), cmEnum.UserRoleShipper.Str(), "Payment_CalculateBaseReceipt") &&
+		!ability.CanAccess(cusCtx.GetTokenInfo(), cmEnum.UserRoleCarrier.Str(), "Payment_CalculateBaseReceipt") {
 		return c.JSON(http.StatusUnauthorized, res.Response{
 			Status:  http.StatusUnauthorized,
 			Message: string(lang.I18n().T(cusCtx.GetLocale(), "res_msg.not_allow_to_access_api")),
