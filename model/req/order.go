@@ -8,14 +8,14 @@ import (
 
 type (
 	OrderBaseInfo struct {
-		ID              string `json:"id" valid:"required,emoji,length(20|30)"`
+		ID              string `json:"id" valid:"required,emoji,length(6|30)"`
 		Status          string `json:"status" valid:"required,emoji"`
 		PaymentType     string `json:"payment_type" valid:"required,emoji,in(Cash)"`
 		ShipperID       string `json:"shipper_id" valid:"required,emoji,length(20|30)"`
 		DriverID        string `json:"driver_id" valid:"emoji,length(20|30)"`
 		TruckOperatorID string `json:"truck_operator_id" valid:"emoji,length(20|30)"`
 		TransportType   string `json:"transport_type" valid:"required,emoji"`
-		TrunkID          string `json:"trunk_id" valid:"required,emoji"`
+		TrunkID         string `json:"trunk_id" valid:"required,emoji"`
 		FirstCheckInStr string `json:"first_check_in" valid:"required,rfc3339"`
 	}
 
