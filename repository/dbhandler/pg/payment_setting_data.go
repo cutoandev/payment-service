@@ -1,9 +1,9 @@
 package pg
 
 import (
-	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
-	"bitbucket.org/exgo-tech/exgo-common/log"
-	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
+	cmContext "bitbucket.org/greensys-tech/common/context"
+	"bitbucket.org/greensys-tech/common/log"
+	cmEnum "bitbucket.org/greensys-tech/common/model/enum"
 	"database/sql"
 	"github.com/jmoiron/sqlx"
 	"os"

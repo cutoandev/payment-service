@@ -1,8 +1,8 @@
 package pg
 
 import (
-	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
-	"bitbucket.org/exgo-tech/exgo-common/log"
+	cmContext "bitbucket.org/greensys-tech/common/context"
+	"bitbucket.org/greensys-tech/common/log"
 	"database/sql"
 	"fmt"
 	"github.com/jmoiron/sqlx"

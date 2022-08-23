@@ -1,0 +1,56 @@
+####################################################
+###                 APP SETTING                  ###
+####################################################
+export INFO_ENV=
+export SERVER_HOSTNAME=
+export SERVER_PORT=
+export CONTEXT_TIMEOUT=
+export SERVICE=
+export DOMAIN=
+export LOG=
+
+####################################################
+###                     RDS                      ###
+####################################################
+export DB_ADAPTER=
+export DB_HOST=
+export DB_PORT=
+export DB_NAME=
+export DB_USERNAME=
+export DB_PASSWORD=
+export CONN_MAX_LIFETIME=
+export MAX_OPEN_CONNS=
+export MAX_IDLE_CONNS=
+
+####################################################
+###                    REDIS                     ###
+####################################################
+export REDIS_ADDR=
+export REDIS_PORT=
+export REDIS_PASS=
+export REDIS_DB=
+
+####################################################
+###                    TOKEN                     ###
+####################################################
+export SECRET_KEY_JWT=
+export TOKEN_INTERNAL=
+export GOOGLE_API_KEY=
+
+####################################################
+###                   SERVICE                    ###
+####################################################
+export NOTIFY_PORT=
+export USER_PORT=
+export ORDER_PORT=
+export BOOKING_PORT=
+export PAYMENT_PORT=
+export COMPANY_PORT=
+export DOC_PORT=
+export RATING_PORT=
+export GPS_PORT=
+
+####################################################
+###                   CONFIG                     ###
+####################################################
+export FORMULAR_VERSION=

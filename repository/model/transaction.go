@@ -1,9 +1,9 @@
 package model
 
 import (
-	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
-	"bitbucket.org/exgo-tech/exgo-common/log"
-	timeUtil "bitbucket.org/exgo-tech/exgo-common/time"
+	cmContext "bitbucket.org/greensys-tech/common/context"
+	"bitbucket.org/greensys-tech/common/log"
+	timeUtil "bitbucket.org/greensys-tech/common/time"
 	"encoding/json"
 	"time"
 )

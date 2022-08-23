@@ -1,8 +1,8 @@
 package service
 
 import (
-	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
-	"bitbucket.org/exgo-tech/exgo-common/log"
+	cmContext "bitbucket.org/greensys-tech/common/context"
+	"bitbucket.org/greensys-tech/common/log"
 	"encoding/json"
 	"fmt"
 	"github.com/labstack/echo/v4"

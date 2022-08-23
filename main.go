@@ -1,11 +1,11 @@
 package main
 
 import (
-	"bitbucket.org/exgo-tech/exgo-common/lang"
+	"bitbucket.org/greensys-tech/common/lang"
 	"payment-service/config"
 	"strconv"
 
-	"bitbucket.org/exgo-tech/exgo-common/log"
+	"bitbucket.org/greensys-tech/common/log"
 )
 
 func main() {

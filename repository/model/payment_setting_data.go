@@ -1,7 +1,7 @@
 package model
 
 import (
-	timeUtil "bitbucket.org/exgo-tech/exgo-common/time"
+	timeUtil "bitbucket.org/greensys-tech/common/time"
 	"time"
 )
 

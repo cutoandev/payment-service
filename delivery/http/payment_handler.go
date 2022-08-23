@@ -1,14 +1,14 @@
 package http
 
 import (
-	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
-	"bitbucket.org/exgo-tech/exgo-common/govalidator"
-	"bitbucket.org/exgo-tech/exgo-common/lang"
-	"bitbucket.org/exgo-tech/exgo-common/log"
-	"bitbucket.org/exgo-tech/exgo-common/model/enum"
-	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
-	"bitbucket.org/exgo-tech/exgo-security/ability"
-	"bitbucket.org/exgo-tech/exgo-security/auth"
+	cmContext "bitbucket.org/greensys-tech/common/context"
+	"bitbucket.org/greensys-tech/common/govalidator"
+	"bitbucket.org/greensys-tech/common/lang"
+	"bitbucket.org/greensys-tech/common/log"
+	"bitbucket.org/greensys-tech/common/model/enum"
+	cmEnum "bitbucket.org/greensys-tech/common/model/enum"
+	"bitbucket.org/greensys-tech/security/ability"
+	"bitbucket.org/greensys-tech/security/auth"
 	"encoding/json"
 	"github.com/labstack/echo/v4"
 	"net/http"

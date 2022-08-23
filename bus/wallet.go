@@ -1,10 +1,10 @@
 package bus
 
 import (
-	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
-	"bitbucket.org/exgo-tech/exgo-common/lang"
-	"bitbucket.org/exgo-tech/exgo-common/log"
-	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
+	cmContext "bitbucket.org/greensys-tech/common/context"
+	"bitbucket.org/greensys-tech/common/lang"
+	"bitbucket.org/greensys-tech/common/log"
+	cmEnum "bitbucket.org/greensys-tech/common/model/enum"
 	"encoding/json"
 	"github.com/fatih/structs"
 	"github.com/jinzhu/copier"

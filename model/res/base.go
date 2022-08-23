@@ -1,6 +1,6 @@
 package res
 
-import "bitbucket.org/exgo-tech/exgo-common/lang"
+import "bitbucket.org/greensys-tech/common/lang"
 
 // Response struct for return
 type Response struct {

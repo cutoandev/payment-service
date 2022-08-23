@@ -2,20 +2,43 @@ version: '2'
 
 services:
   payment-service:
-    container_name: payment-service-dev
+    container_name: ${SERVICE}-dev
     build:
       context: .
-    image: payment-service-dev:1.0
-    env_file:
-      - env/dev/payment-service-app.env
-      - env/dev/payment-service-db.env
-      - env/dev/payment-service-token.env
+    image: ${SERVICE}-dev:1.0
     environment:
-      FORMULAR_VERSION: V4_20190326
-      USER_SERVICE: https://dev.exgo.vn/user-service
-      ORDER_SERVICE: https://dev.exgo.vn/order-service
+      INFO_ENV: ${INFO_ENV}
+      SERVER_HOSTNAME: ${SERVER_HOSTNAME}
+      SERVER_PORT: ${SERVER_PORT}
+      CONTEXT_TIMEOUT: ${CONTEXT_TIMEOUT}
+      DB_ADAPTER: ${DB_ADAPTER}
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      CONN_MAX_LIFETIME: ${CONN_MAX_LIFETIME}
+      MAX_OPEN_CONNS: ${MAX_OPEN_CONNS}
+      MAX_IDLE_CONNS: ${MAX_IDLE_CONNS}
+      REDIS_ADDR: ${REDIS_ADDR}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_PASS: ${REDIS_PASS}
+      REDIS_DB: ${REDIS_DB}
+      SECRET_KEY_JWT: ${SECRET_KEY_JWT}
+      TOKEN_INTERNAL: ${TOKEN_INTERNAL}
+      FB_REALTIME_DB: ${FB_REALTIME_DB}
+      NOTIFY_SERVICE: ${DOMAIN}:${NOTIFY_PORT}
+      FB_PUSH_NOTIFICATION: ${DOMAIN}:${NOTIFY_PORT}/v1/push
+      USER_SERVICE: ${DOMAIN}:${USER_PORT}
+      ORDER_SERVICE: ${DOMAIN}:${ORDER_PORT}
+      BOOKING_SERVICE: ${DOMAIN}:${BOOKING_PORT}
+      PAYMENT_SERVICE: ${DOMAIN}:${PAYMENT_PORT}
+      COMPANY_SERVICE: ${DOMAIN}:${COMPANY_PORT}
+      DOC_SERVICE: ${DOMAIN}:${DOC_PORT}
+      RATING_SERVICE: ${DOMAIN}:${RATING_PORT}
+      GPS_SERVICE: ${DOMAIN}:${GPS_PORT}
+      FORMULAR_VERSION: ${FORMULAR_VERSION}
     ports:
-      - "4007:3000"
+      - ${PAYMENT_PORT}:${SERVER_PORT}
     volumes:
-      - ~/exgo.vn/log_files/payment-service:/go/src/payment-service/log_files/
-
+      - ~/log_files/${SERVICE}:/go/src/${SERVICE}/log_files/

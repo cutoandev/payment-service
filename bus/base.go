@@ -1,11 +1,11 @@
 package bus
 
 import (
-	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
-	"bitbucket.org/exgo-tech/exgo-common/log"
-	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
-	"bitbucket.org/exgo-tech/exgo-security/auth"
-	modelSE "bitbucket.org/exgo-tech/exgo-security/model"
+	cmContext "bitbucket.org/greensys-tech/common/context"
+	"bitbucket.org/greensys-tech/common/log"
+	cmEnum "bitbucket.org/greensys-tech/common/model/enum"
+	"bitbucket.org/greensys-tech/security/auth"
+	modelSE "bitbucket.org/greensys-tech/security/model"
 	"encoding/json"
 	"github.com/jmoiron/sqlx"
 	"payment-service/model/req"

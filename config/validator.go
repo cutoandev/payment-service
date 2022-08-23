@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"regexp"
 
-	"bitbucket.org/exgo-tech/exgo-common/log"
+	"bitbucket.org/greensys-tech/common/log"
 	"github.com/asaskevich/govalidator"
 )
 

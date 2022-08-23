@@ -1,8 +1,8 @@
 package repository
 
 import (
-	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
-	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
+	cmContext "bitbucket.org/greensys-tech/common/context"
+	cmEnum "bitbucket.org/greensys-tech/common/model/enum"
 	"github.com/jmoiron/sqlx"
 	"payment-service/model/enum"
 	"payment-service/model/req"

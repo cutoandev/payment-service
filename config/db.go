@@ -1,7 +1,7 @@
 package config
 
 import (
-	"bitbucket.org/exgo-tech/exgo-common/log"
+	"bitbucket.org/greensys-tech/common/log"
 	"fmt"
 	"os"
 

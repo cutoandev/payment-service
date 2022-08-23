@@ -1,11 +1,11 @@
 package bus
 
 import (
-	cmContext "bitbucket.org/exgo-tech/exgo-common/context"
-	"bitbucket.org/exgo-tech/exgo-common/lang"
-	"bitbucket.org/exgo-tech/exgo-common/log"
-	cmMath "bitbucket.org/exgo-tech/exgo-common/math"
-	cmEnum "bitbucket.org/exgo-tech/exgo-common/model/enum"
+	cmContext "bitbucket.org/greensys-tech/common/context"
+	"bitbucket.org/greensys-tech/common/lang"
+	"bitbucket.org/greensys-tech/common/log"
+	cmMath "bitbucket.org/greensys-tech/common/math"
+	cmEnum "bitbucket.org/greensys-tech/common/model/enum"
 	"fmt"
 	"github.com/fatih/structs"
 	"net/http"

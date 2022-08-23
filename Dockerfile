@@ -9,7 +9,6 @@ WORKDIR $GOPATH/src/payment-service
 
 COPY app-service ./
 COPY log_files ./log_files
-COPY env ./env
 COPY config/i18n ./config/i18n
 
 ENTRYPOINT ["./app-service"]
