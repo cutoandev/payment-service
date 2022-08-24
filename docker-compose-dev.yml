@@ -41,4 +41,4 @@ services:
     ports:
       - ${PAYMENT_PORT}:${SERVER_PORT}
     volumes:
-      - ~/log_files/${SERVICE}:/go/src/${SERVICE}/log_files/
+      - ${LOG}:/go/src/${SERVICE}/log_files/
