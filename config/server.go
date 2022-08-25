@@ -1,7 +1,6 @@
 package config
 
 import (
-	"github.com/labstack/gommon/random"
 	"net/http"
 	"os"
 	paymentBUS "payment-service/bus"
@@ -11,10 +10,12 @@ import (
 	"time"
 
 	"bitbucket.org/greensys-tech/common/log"
+	redis "bitbucket.org/greensys-tech/redis"
 	"bitbucket.org/greensys-tech/security/auth"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 	echoLog "github.com/labstack/gommon/log"
+	"github.com/labstack/gommon/random"
 )
 
 // Server API
@@ -45,6 +46,17 @@ func registerHandler(v *echo.Group) {
 	deliveryHTTP.NewHTTPPaymentHandler(v, httpCompanyHandler)
 }
 
+// ConnectRedis create redis connection
+func ConnectRedis() {
+	port, _ := strconv.Atoi(os.Getenv("REDIS_PORT"))
+	db, _ := strconv.Atoi(os.Getenv("REDIS_DB"))
+	redis.Connect(
+		os.Getenv("REDIS_ADDR"),
+		port,
+		os.Getenv("REDIS_PASS"),
+		db)
+}
+
 // RequestID middleware adds request ID
 func RequestID(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
@@ -57,6 +69,8 @@ func RequestID(next echo.HandlerFunc) echo.HandlerFunc {
 
 // InitServer echo web server
 func InitServer() {
+	ConnectRedis()
+
 	Server = echo.New()
 	Server.Use(RequestID)
 	Server.Use(middleware.SecureWithConfig(middleware.SecureConfig{
