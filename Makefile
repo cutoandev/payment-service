@@ -4,6 +4,6 @@ dev:
 	docker-compose -f docker-compose-dev.yml up -d --force-recreate
 
 prod:
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o app-service
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o app-service
 	docker rmi -f payment-service-prod:1.0
 	docker-compose -f docker-compose-prod.yml up -d --force-recreate
