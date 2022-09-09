@@ -3,7 +3,7 @@ module payment-service
 go 1.12
 
 require (
-	bitbucket.org/greensys-tech/common v1.1.1
+	bitbucket.org/greensys-tech/common v1.1.2
 	bitbucket.org/greensys-tech/redis v1.1.0
 	bitbucket.org/greensys-tech/security v1.1.2
 	github.com/asaskevich/govalidator v0.0.0-20190424111038-f61b66f89f4a
