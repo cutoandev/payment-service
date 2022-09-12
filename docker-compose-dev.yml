@@ -42,3 +42,4 @@ services:
       - ${PAYMENT_PORT}:${SERVER_PORT}
     volumes:
       - ${LOG}:/go/src/${SERVICE}/log_files/
+    restart: always
