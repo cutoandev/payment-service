@@ -1,33 +1,33 @@
 package pg
 
 import (
-	cmContext "bitbucket.org/greensys-tech/common/context"
-	"bitbucket.org/greensys-tech/common/log"
-	"github.com/jmoiron/sqlx"
-	"payment-service/repository/model"
+  cmContext "gitlab.com/greensys1/common/context"
+  "gitlab.com/greensys1/common/log"
+  "github.com/jmoiron/sqlx"
+  "payment-service/repository/model"
 )
 
 // CreateEstimationHistory insert new estimation history
 func (pg *pgRepo) CreateEstimationHistory(c *cmContext.CustomContext, tx *sqlx.Tx, estHistory model.EstimationHistory) bool {
-	q :=
-		`
+  q :=
+    `
 		INSERT INTO estimation_history(
 			id, order_id, shipper_id, order_info, payment_setting_data)
 		VALUES (
 			:id, :order_id, :shipper_id, :order_info, :payment_setting_data)`
-	log.InfofCtx(c, "Create history for estimation request")
+  log.InfofCtx(c, "Create history for estimation request")
 
-	var err error
-	if tx != nil {
-		_, err = tx.NamedExecContext(c.GetContext(), q, estHistory)
-	} else {
-		_, err = pg.DB.NamedExecContext(c.GetContext(), q, estHistory)
-	}
+  var err error
+  if tx != nil {
+    _, err = tx.NamedExecContext(c.GetContext(), q, estHistory)
+  } else {
+    _, err = pg.DB.NamedExecContext(c.GetContext(), q, estHistory)
+  }
 
-	if err != nil {
-		log.WarnfCtx(c, "Fail! CreateEstimationHistory: %+v", estHistory)
-		log.ErrorCtx(c, err)
-		return false
-	}
-	return true
+  if err != nil {
+    log.WarnfCtx(c, "Fail! CreateEstimationHistory: %+v", estHistory)
+    log.ErrorCtx(c, err)
+    return false
+  }
+  return true
 }

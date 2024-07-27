@@ -1,147 +1,147 @@
 package bus
 
 import (
-	cmContext "bitbucket.org/greensys-tech/common/context"
-	"bitbucket.org/greensys-tech/common/lang"
-	"bitbucket.org/greensys-tech/common/log"
-	cmMath "bitbucket.org/greensys-tech/common/math"
-	"bitbucket.org/greensys-tech/common/slice"
-	"fmt"
-	"github.com/jinzhu/copier"
-	"net/http"
-	"payment-service/bus/service"
-	"payment-service/model/constant"
-	"payment-service/model/enum"
-	"payment-service/model/req"
-	"payment-service/model/res"
-	"payment-service/repository/model"
+  cmContext "gitlab.com/greensys1/common/context"
+  "gitlab.com/greensys1/common/lang"
+  "gitlab.com/greensys1/common/log"
+  cmMath "gitlab.com/greensys1/common/math"
+  "gitlab.com/greensys1/common/slice"
+  "fmt"
+  "github.com/jinzhu/copier"
+  "net/http"
+  "payment-service/bus/service"
+  "payment-service/model/constant"
+  "payment-service/model/enum"
+  "payment-service/model/req"
+  "payment-service/model/res"
+  "payment-service/repository/model"
 )
 
 // GetListTransactionOfUser return transactions of user
 func (bus *BUS) GetListTransactionOfUser(c *cmContext.CustomContext, usID string, paramsReq req.FilterParams) res.Response {
-	log.InfofCtx(c, "Get list transaction of user ID: %s. Request data: %+v", usID, paramsReq)
+  log.InfofCtx(c, "Get list transaction of user ID: %s. Request data: %+v", usID, paramsReq)
 
-	if paramsReq.SortBy == "" {
-		paramsReq.SortBy = "created_at"
-	}
-	if paramsReq.SortType == "" {
-		paramsReq.SortType = "DESC"
-	}
+  if paramsReq.SortBy == "" {
+    paramsReq.SortBy = "created_at"
+  }
+  if paramsReq.SortType == "" {
+    paramsReq.SortType = "DESC"
+  }
 
-	// Set to in one day if another filter date nil
-	if paramsReq.StartDate != nil || paramsReq.EndDate != nil {
-		if paramsReq.StartDate == nil {
-			paramsReq.StartDate = paramsReq.EndDate
-		} else if paramsReq.EndDate == nil {
-			paramsReq.EndDate = paramsReq.StartDate
-		}
-	}
+  // Set to in one day if another filter date nil
+  if paramsReq.StartDate != nil || paramsReq.EndDate != nil {
+    if paramsReq.StartDate == nil {
+      paramsReq.StartDate = paramsReq.EndDate
+    } else if paramsReq.EndDate == nil {
+      paramsReq.EndDate = paramsReq.StartDate
+    }
+  }
 
-	// Get transaction history list for user
-	tsHistories, getErr := bus.Repo.GetTransHistoriesOfUser(c, usID, paramsReq)
-	if getErr || tsHistories == nil {
-		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", c.GetLocale())
-	}
+  // Get transaction history list for user
+  tsHistories, getErr := bus.Repo.GetTransHistoriesOfUser(c, usID, paramsReq)
+  if getErr || tsHistories == nil {
+    return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", c.GetLocale())
+  }
 
-	tsHistoriesRs := []res.TransactionHistory{}
-	for _, ts := range tsHistories {
-		tempRs := res.TransactionHistory{}
-		if err := copier.Copy(&tempRs, &ts); err != nil {
-			log.ErrorfCtx(c, constant.CopierError, err, ts)
-		}
-		tempRs.Name = string(lang.I18n().T(c.GetLocale(),
-			fmt.Sprintf("res_msg.transaction_history.%s", enum.GetTransactionStatusEnum(ts.TransactionType).Str()),
-			map[string]interface{}{
-				"order_id": ts.OrderID,
-			}))
+  tsHistoriesRs := []res.TransactionHistory{}
+  for _, ts := range tsHistories {
+    tempRs := res.TransactionHistory{}
+    if err := copier.Copy(&tempRs, &ts); err != nil {
+      log.ErrorfCtx(c, constant.CopierError, err, ts)
+    }
+    tempRs.Name = string(lang.I18n().T(c.GetLocale(),
+      fmt.Sprintf("res_msg.transaction_history.%s", enum.GetTransactionStatusEnum(ts.TransactionType).Str()),
+      map[string]interface{}{
+        "order_id": ts.OrderID,
+      }))
 
-		// If transaction type is Cancel. Add - before
-		specialStatues := map[string]bool{
-			enum.ConfirmReceiptTransactionStatus.Str(): true,
-			enum.CancelOrderTransactionStatus.Str():    true,
-		}
-		if specialStatues[ts.TransactionType] {
-			ts.ChangeValue = -ts.ChangeValue
-		}
-		tempRs.ChangeValue = cmMath.Round(ts.ChangeValue)
-		tsHistoriesRs = append(tsHistoriesRs, tempRs)
-	}
+    // If transaction type is Cancel. Add - before
+    specialStatues := map[string]bool{
+      enum.ConfirmReceiptTransactionStatus.Str(): true,
+      enum.CancelOrderTransactionStatus.Str():    true,
+    }
+    if specialStatues[ts.TransactionType] {
+      ts.ChangeValue = -ts.ChangeValue
+    }
+    tempRs.ChangeValue = cmMath.Round(ts.ChangeValue)
+    tsHistoriesRs = append(tsHistoriesRs, tempRs)
+  }
 
-	return res.Data(http.StatusOK, "res_msg.history.get_list_success", c.GetLocale(),
-		map[string]interface{}{
-			"transaction_histories": tsHistoriesRs,
-		},
-	)
+  return res.Data(http.StatusOK, "res_msg.history.get_list_success", c.GetLocale(),
+    map[string]interface{}{
+      "transaction_histories": tsHistoriesRs,
+    },
+  )
 }
 
 // GetListTransactionOfUser return transactions of user
 func (bus *BUS) GetTopupTransactionHistoriesByFilter(c *cmContext.CustomContext, paramsReq req.FilterParams) res.Response {
-	log.InfofCtx(c, "Get topup transaction histories. Request data: %+v", paramsReq)
+  log.InfofCtx(c, "Get topup transaction histories. Request data: %+v", paramsReq)
 
-	if paramsReq.SortBy == "" {
-		paramsReq.SortBy = "created_at"
-	}
-	if paramsReq.SortType == "" {
-		paramsReq.SortType = "DESC"
-	}
+  if paramsReq.SortBy == "" {
+    paramsReq.SortBy = "created_at"
+  }
+  if paramsReq.SortType == "" {
+    paramsReq.SortType = "DESC"
+  }
 
-	// Set to in one day if another filter date nil
-	if paramsReq.StartDate != nil || paramsReq.EndDate != nil {
-		if paramsReq.StartDate == nil {
-			paramsReq.StartDate = paramsReq.EndDate
-		} else if paramsReq.EndDate == nil {
-			paramsReq.EndDate = paramsReq.StartDate
-		}
-	}
+  // Set to in one day if another filter date nil
+  if paramsReq.StartDate != nil || paramsReq.EndDate != nil {
+    if paramsReq.StartDate == nil {
+      paramsReq.StartDate = paramsReq.EndDate
+    } else if paramsReq.EndDate == nil {
+      paramsReq.EndDate = paramsReq.StartDate
+    }
+  }
 
-	// Get topu transaction history list
-	tsHistories, getErr := bus.Repo.GetTopupTransHistoriesByFilter(c, paramsReq)
-	if tsHistories == nil || getErr {
-		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", c.GetLocale())
-	}
+  // Get topu transaction history list
+  tsHistories, getErr := bus.Repo.GetTopupTransHistoriesByFilter(c, paramsReq)
+  if tsHistories == nil || getErr {
+    return res.Message(http.StatusBadRequest, "res_msg.transaction.history.not_found_list", c.GetLocale())
+  }
 
-	// Call user-service to update data for Payee (Shipper)
-	payeeIDs := getPayeeIDsFromTopupTransaction(tsHistories)
-	ok, shippersRs := service.GetShippersByIDs(c, payeeIDs)
-	if !ok {
-		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.get_list_user_fail", c.GetLocale())
-	}
+  // Call user-service to update data for Payee (Shipper)
+  payeeIDs := getPayeeIDsFromTopupTransaction(tsHistories)
+  ok, shippersRs := service.GetShippersByIDs(c, payeeIDs)
+  if !ok {
+    return res.Message(http.StatusBadRequest, "res_msg.transaction.history.get_list_user_fail", c.GetLocale())
+  }
 
-	tsHistoriesRs := []res.TopupTransactionHistory{}
-	for _, ts := range tsHistories {
-		tempRs := res.TopupTransactionHistory{}
-		if err := copier.Copy(&tempRs, &ts); err != nil {
-			log.ErrorfCtx(c, constant.CopierError, err, ts)
-		}
-		for _, sh := range shippersRs.Data.Shippers {
-			if ts.PayeeID == sh.ID {
-				tempRs.PayeeName = sh.Name
-				tempRs.PayeeAvatarURL = sh.AvatarURL
-				tempRs.PayeePhone = sh.Phone
-				break
-			}
-		}
-		tsHistoriesRs = append(tsHistoriesRs, tempRs)
-	}
+  tsHistoriesRs := []res.TopupTransactionHistory{}
+  for _, ts := range tsHistories {
+    tempRs := res.TopupTransactionHistory{}
+    if err := copier.Copy(&tempRs, &ts); err != nil {
+      log.ErrorfCtx(c, constant.CopierError, err, ts)
+    }
+    for _, sh := range shippersRs.Data.Shippers {
+      if ts.PayeeID == sh.ID {
+        tempRs.PayeeName = sh.Name
+        tempRs.PayeeAvatarURL = sh.AvatarURL
+        tempRs.PayeePhone = sh.Phone
+        break
+      }
+    }
+    tsHistoriesRs = append(tsHistoriesRs, tempRs)
+  }
 
-	// Get total topup transaction history list
-	total, getErr := bus.Repo.GetTotalTopupTransHistoriesByFilter(c, paramsReq)
-	if getErr {
-		return res.Message(http.StatusBadRequest, "res_msg.transaction.history.can_not_count", c.GetLocale())
-	}
+  // Get total topup transaction history list
+  total, getErr := bus.Repo.GetTotalTopupTransHistoriesByFilter(c, paramsReq)
+  if getErr {
+    return res.Message(http.StatusBadRequest, "res_msg.transaction.history.can_not_count", c.GetLocale())
+  }
 
-	return res.Data(http.StatusOK, "res_msg.transaction.history.get_list_success", c.GetLocale(),
-		map[string]interface{}{
-			"transaction_histories": tsHistoriesRs,
-			"count":                 total,
-		},
-	)
+  return res.Data(http.StatusOK, "res_msg.transaction.history.get_list_success", c.GetLocale(),
+    map[string]interface{}{
+      "transaction_histories": tsHistoriesRs,
+      "count":                 total,
+    },
+  )
 }
 
 // ------- Private Funcs -------
 func getPayeeIDsFromTopupTransaction(tses []*model.TopupTransactionHistory) (ids []string) {
-	for _, ts := range tses {
-		ids = append(ids, ts.PayeeID)
-	}
-	return slice.Unique(ids)
+  for _, ts := range tses {
+    ids = append(ids, ts.PayeeID)
+  }
+  return slice.Unique(ids)
 }
