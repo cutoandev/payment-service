@@ -1,9 +1,10 @@
 package req
 
 import (
-  cmEnum "gitlab.com/greensys1/common/model/enum"
-  timeUtil "gitlab.com/greensys1/common/time"
-  "time"
+	"time"
+
+	cmEnum "gitlab.com/greensys1/common/model/enum"
+	timeUtil "gitlab.com/greensys1/common/time"
 )
 
 type (

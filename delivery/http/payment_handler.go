@@ -1,23 +1,24 @@
 package http
 
 import (
-  cmContext "gitlab.com/greensys1/common/context"
-  "gitlab.com/greensys1/common/govalidator"
-  "gitlab.com/greensys1/common/lang"
-  "gitlab.com/greensys1/common/log"
-  "gitlab.com/greensys1/common/model/enum"
-  cmEnum "gitlab.com/greensys1/common/model/enum"
-  "gitlab.com/greensys1/security/ability"
-  "gitlab.com/greensys1/security/auth"
-  "encoding/json"
-  "github.com/labstack/echo/v4"
-  "net/http"
-  "os"
-  "payment-service/bus"
-  "payment-service/model/constant"
-  "payment-service/model/req"
-  "payment-service/model/res"
-  "strconv"
+	"encoding/json"
+	"net/http"
+	"os"
+	"payment-service/bus"
+	"payment-service/model/constant"
+	"payment-service/model/req"
+	"payment-service/model/res"
+	"strconv"
+
+	"github.com/labstack/echo/v4"
+	cmContext "gitlab.com/greensys1/common/context"
+	"gitlab.com/greensys1/common/govalidator"
+	"gitlab.com/greensys1/common/lang"
+	"gitlab.com/greensys1/common/log"
+	"gitlab.com/greensys1/common/model/enum"
+	cmEnum "gitlab.com/greensys1/common/model/enum"
+	"gitlab.com/greensys1/security/ability"
+	"gitlab.com/greensys1/security/auth"
 )
 
 // PaymentHandler : Is struct was used for payment handler

@@ -1,13 +1,14 @@
 package pg
 
 import (
-  cmContext "gitlab.com/greensys1/common/context"
-  "gitlab.com/greensys1/common/log"
-  "database/sql"
-  "fmt"
-  "github.com/jmoiron/sqlx"
-  "payment-service/model/enum"
-  "payment-service/repository/model"
+	"database/sql"
+	"fmt"
+	"payment-service/model/enum"
+	"payment-service/repository/model"
+
+	"github.com/jmoiron/sqlx"
+	cmContext "gitlab.com/greensys1/common/context"
+	"gitlab.com/greensys1/common/log"
 )
 
 // CreateWallet will create wallet for user

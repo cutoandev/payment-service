@@ -1,8 +1,9 @@
 package model
 
 import (
-  timeUtil "gitlab.com/greensys1/common/time"
-  "time"
+	"time"
+
+	timeUtil "gitlab.com/greensys1/common/time"
 )
 
 type (

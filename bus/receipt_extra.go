@@ -1,17 +1,18 @@
 package bus
 
 import (
-  cmContext "gitlab.com/greensys1/common/context"
-  "gitlab.com/greensys1/common/lang"
-  "gitlab.com/greensys1/common/log"
-  cmMath "gitlab.com/greensys1/common/math"
-  cmEnum "gitlab.com/greensys1/common/model/enum"
-  "fmt"
-  "github.com/fatih/structs"
-  "net/http"
-  "payment-service/model/req"
-  "payment-service/model/res"
-  "payment-service/repository/model"
+	"fmt"
+	"net/http"
+	"payment-service/model/req"
+	"payment-service/model/res"
+	"payment-service/repository/model"
+
+	"github.com/fatih/structs"
+	cmContext "gitlab.com/greensys1/common/context"
+	"gitlab.com/greensys1/common/lang"
+	"gitlab.com/greensys1/common/log"
+	cmMath "gitlab.com/greensys1/common/math"
+	cmEnum "gitlab.com/greensys1/common/model/enum"
 )
 
 // CalculateExtraReceipt will return extra fee list

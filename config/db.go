@@ -1,12 +1,13 @@
 package config
 
 import (
-  "gitlab.com/greensys1/common/log"
-  "fmt"
-  "os"
+	"fmt"
+	"os"
 
-  "github.com/jmoiron/sqlx"
-  _ "github.com/lib/pq"
+	"gitlab.com/greensys1/common/log"
+
+	"github.com/jmoiron/sqlx"
+	_ "github.com/lib/pq"
 )
 
 var db *sqlx.DB

@@ -1,11 +1,12 @@
 package main
 
 import (
-  "gitlab.com/greensys1/common/lang"
-  "payment-service/config"
-  "strconv"
+	"payment-service/config"
+	"strconv"
 
-  "gitlab.com/greensys1/common/log"
+	"gitlab.com/greensys1/common/lang"
+
+	"gitlab.com/greensys1/common/log"
 )
 
 func main() {

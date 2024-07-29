@@ -1,17 +1,18 @@
 package bus
 
 import (
-  cmContext "gitlab.com/greensys1/common/context"
-  "gitlab.com/greensys1/common/log"
-  cmMath "gitlab.com/greensys1/common/math"
-  cmEnum "gitlab.com/greensys1/common/model/enum"
-  "encoding/json"
-  "github.com/fatih/structs"
-  "github.com/lucsky/cuid"
-  "net/http"
-  "payment-service/model/req"
-  "payment-service/model/res"
-  "payment-service/repository/model"
+	"encoding/json"
+	"net/http"
+	"payment-service/model/req"
+	"payment-service/model/res"
+	"payment-service/repository/model"
+
+	"github.com/fatih/structs"
+	"github.com/lucsky/cuid"
+	cmContext "gitlab.com/greensys1/common/context"
+	"gitlab.com/greensys1/common/log"
+	cmMath "gitlab.com/greensys1/common/math"
+	cmEnum "gitlab.com/greensys1/common/model/enum"
 )
 
 // CalculateBaseReceipt will return receipt fee without fee

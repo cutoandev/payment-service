@@ -1,21 +1,22 @@
 package bus
 
 import (
-  cmContext "gitlab.com/greensys1/common/context"
-  "gitlab.com/greensys1/common/lang"
-  "gitlab.com/greensys1/common/log"
-  cmEnum "gitlab.com/greensys1/common/model/enum"
-  "encoding/json"
-  "github.com/fatih/structs"
-  "github.com/jinzhu/copier"
-  "github.com/jmoiron/sqlx"
-  "github.com/lucsky/cuid"
-  "net/http"
-  "payment-service/model/constant"
-  "payment-service/model/enum"
-  "payment-service/model/req"
-  "payment-service/model/res"
-  "payment-service/repository/model"
+	"encoding/json"
+	"net/http"
+	"payment-service/model/constant"
+	"payment-service/model/enum"
+	"payment-service/model/req"
+	"payment-service/model/res"
+	"payment-service/repository/model"
+
+	"github.com/fatih/structs"
+	"github.com/jinzhu/copier"
+	"github.com/jmoiron/sqlx"
+	"github.com/lucsky/cuid"
+	cmContext "gitlab.com/greensys1/common/context"
+	"gitlab.com/greensys1/common/lang"
+	"gitlab.com/greensys1/common/log"
+	cmEnum "gitlab.com/greensys1/common/model/enum"
 )
 
 type (

@@ -1,15 +1,16 @@
 package service
 
 import (
-  cmContext "gitlab.com/greensys1/common/context"
-  "gitlab.com/greensys1/common/log"
-  "encoding/json"
-  "fmt"
-  "github.com/labstack/echo/v4"
-  "io/ioutil"
-  "net/http"
-  "os"
-  "payment-service/model/service"
+	"encoding/json"
+	"fmt"
+	"io/ioutil"
+	"net/http"
+	"os"
+	"payment-service/model/service"
+
+	"github.com/labstack/echo/v4"
+	cmContext "gitlab.com/greensys1/common/context"
+	"gitlab.com/greensys1/common/log"
 )
 
 // GetReceiptByID gets receipt from order-service

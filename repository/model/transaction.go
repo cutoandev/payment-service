@@ -1,11 +1,12 @@
 package model
 
 import (
-  cmContext "gitlab.com/greensys1/common/context"
-  "gitlab.com/greensys1/common/log"
-  timeUtil "gitlab.com/greensys1/common/time"
-  "encoding/json"
-  "time"
+	"encoding/json"
+	"time"
+
+	cmContext "gitlab.com/greensys1/common/context"
+	"gitlab.com/greensys1/common/log"
+	timeUtil "gitlab.com/greensys1/common/time"
 )
 
 type (

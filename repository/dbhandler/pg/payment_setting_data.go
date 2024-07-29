@@ -1,13 +1,14 @@
 package pg
 
 import (
-  cmContext "gitlab.com/greensys1/common/context"
-  "gitlab.com/greensys1/common/log"
-  cmEnum "gitlab.com/greensys1/common/model/enum"
-  "database/sql"
-  "github.com/jmoiron/sqlx"
-  "os"
-  "payment-service/repository/model"
+	"database/sql"
+	"os"
+	"payment-service/repository/model"
+
+	"github.com/jmoiron/sqlx"
+	cmContext "gitlab.com/greensys1/common/context"
+	"gitlab.com/greensys1/common/log"
+	cmEnum "gitlab.com/greensys1/common/model/enum"
 )
 
 // GetPaymentSettingDataByRole gets vehicle payment info by id

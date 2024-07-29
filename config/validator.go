@@ -4,8 +4,8 @@ import (
   "fmt"
   "regexp"
 
-  "gitlab.com/greensys1/common/log"
-  "github.com/asaskevich/govalidator"
+	"github.com/asaskevich/govalidator"
+	"gitlab.com/greensys1/common/log"
 )
 
 // InitCustomValidator init custom validator

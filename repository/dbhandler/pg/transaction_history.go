@@ -1,15 +1,16 @@
 package pg
 
 import (
-  cmContext "gitlab.com/greensys1/common/context"
-  "gitlab.com/greensys1/common/log"
-  "database/sql"
-  "fmt"
-  "github.com/fatih/structs"
-  "github.com/jmoiron/sqlx"
-  "payment-service/model/enum"
-  "payment-service/model/req"
-  "payment-service/repository/model"
+	"database/sql"
+	"fmt"
+	"payment-service/model/enum"
+	"payment-service/model/req"
+	"payment-service/repository/model"
+
+	"github.com/fatih/structs"
+	"github.com/jmoiron/sqlx"
+	cmContext "gitlab.com/greensys1/common/context"
+	"gitlab.com/greensys1/common/log"
 )
 
 // CreateTransactionHistory will create new transaction

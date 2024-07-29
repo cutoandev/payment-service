@@ -1,7 +1,7 @@
 package util
 
 import (
-  cmEnum "gitlab.com/greensys1/common/model/enum"
+	cmEnum "gitlab.com/greensys1/common/model/enum"
 )
 
 func CanGetFineFee(status cmEnum.OrderStatus) bool {

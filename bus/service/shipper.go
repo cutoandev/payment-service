@@ -1,16 +1,17 @@
 package service
 
 import (
-  cmContext "gitlab.com/greensys1/common/context"
-  "gitlab.com/greensys1/common/log"
-  "encoding/json"
-  "fmt"
-  "github.com/labstack/echo/v4"
-  "io/ioutil"
-  "net/http"
-  "os"
-  "payment-service/model/service"
-  "strings"
+	"encoding/json"
+	"fmt"
+	"io/ioutil"
+	"net/http"
+	"os"
+	"payment-service/model/service"
+	"strings"
+
+	"github.com/labstack/echo/v4"
+	cmContext "gitlab.com/greensys1/common/context"
+	"gitlab.com/greensys1/common/log"
 )
 
 // GetShippersByIDs gets shipper information from User Service

@@ -2,6 +2,8 @@ module payment-service
 
 go 1.22
 
+toolchain go1.22.0
+
 require (
 	github.com/asaskevich/govalidator v0.0.0-20200428143746-21a406dcc535
 	github.com/fatih/structs v1.1.0
@@ -11,7 +13,7 @@ require (
 	github.com/labstack/gommon v0.2.9
 	github.com/lib/pq v1.8.0
 	github.com/lucsky/cuid v1.0.2
-	gitlab.com/greensys1/common v1.1.5
+	gitlab.com/greensys1/common v1.1.7
 	gitlab.com/greensys1/redis v1.1.1
 	gitlab.com/greensys1/security v1.1.3
 )

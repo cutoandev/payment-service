@@ -1,20 +1,21 @@
 package bus
 
 import (
-  cmContext "gitlab.com/greensys1/common/context"
-  "gitlab.com/greensys1/common/lang"
-  "gitlab.com/greensys1/common/log"
-  cmMath "gitlab.com/greensys1/common/math"
-  "gitlab.com/greensys1/common/slice"
-  "fmt"
-  "github.com/jinzhu/copier"
-  "net/http"
-  "payment-service/bus/service"
-  "payment-service/model/constant"
-  "payment-service/model/enum"
-  "payment-service/model/req"
-  "payment-service/model/res"
-  "payment-service/repository/model"
+	"fmt"
+	"net/http"
+	"payment-service/bus/service"
+	"payment-service/model/constant"
+	"payment-service/model/enum"
+	"payment-service/model/req"
+	"payment-service/model/res"
+	"payment-service/repository/model"
+
+	"github.com/jinzhu/copier"
+	cmContext "gitlab.com/greensys1/common/context"
+	"gitlab.com/greensys1/common/lang"
+	"gitlab.com/greensys1/common/log"
+	cmMath "gitlab.com/greensys1/common/math"
+	"gitlab.com/greensys1/common/slice"
 )
 
 // GetListTransactionOfUser return transactions of user

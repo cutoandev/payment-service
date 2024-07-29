@@ -1,10 +1,11 @@
 package pg
 
 import (
-  cmContext "gitlab.com/greensys1/common/context"
-  "gitlab.com/greensys1/common/log"
-  "github.com/jmoiron/sqlx"
-  "payment-service/repository/model"
+	"payment-service/repository/model"
+
+	"github.com/jmoiron/sqlx"
+	cmContext "gitlab.com/greensys1/common/context"
+	"gitlab.com/greensys1/common/log"
 )
 
 // CreateEstimationHistory insert new estimation history

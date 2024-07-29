@@ -9,13 +9,13 @@ import (
   "strconv"
   "time"
 
-  "gitlab.com/greensys1/common/log"
-  redis "gitlab.com/greensys1/redis"
-  "gitlab.com/greensys1/security/auth"
-  "github.com/labstack/echo/v4"
-  "github.com/labstack/echo/v4/middleware"
-  echoLog "github.com/labstack/gommon/log"
-  "github.com/labstack/gommon/random"
+	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v4/middleware"
+	echoLog "github.com/labstack/gommon/log"
+	"github.com/labstack/gommon/random"
+	"gitlab.com/greensys1/common/log"
+	redis "gitlab.com/greensys1/redis"
+	"gitlab.com/greensys1/security/auth"
 )
 
 // Server API
@@ -29,7 +29,9 @@ type Node struct {
   serviceName string
 }
 
-/* Regsiter new handler
+/*
+	Regsiter new handler
+
 TODO: If you have new handler, It must be registered here!
 */
 func registerHandler(v *echo.Group) {

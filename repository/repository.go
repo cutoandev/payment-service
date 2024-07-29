@@ -1,12 +1,13 @@
 package repository
 
 import (
-  cmContext "gitlab.com/greensys1/common/context"
-  cmEnum "gitlab.com/greensys1/common/model/enum"
-  "github.com/jmoiron/sqlx"
-  "payment-service/model/enum"
-  "payment-service/model/req"
-  "payment-service/repository/model"
+	"payment-service/model/enum"
+	"payment-service/model/req"
+	"payment-service/repository/model"
+
+	"github.com/jmoiron/sqlx"
+	cmContext "gitlab.com/greensys1/common/context"
+	cmEnum "gitlab.com/greensys1/common/model/enum"
 )
 
 // IRepo defines interface funcs for order repository

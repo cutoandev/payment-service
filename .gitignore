@@ -30,14 +30,5 @@ env.test.yml
 app-service
 Gopkg.lock
 
-env/local/
-env/dev/
-env/staging/
-env/pro/
-
-docker-compose-dev.yml
-docker-compose-local.yml
-docker-compose-pro.yml
-docker-compose-staging.yml
-
+go.sum
 .envrc
