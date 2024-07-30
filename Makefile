@@ -1,6 +1,7 @@
 local:
 	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o app-service
-	docker-compose -f docker-compose-local.yml up -d --force-recreate
+	docker rmi -f payment-service-local:1.0
+	docker-compose -f ../user-service/docker-compose-local.yml up payment-service -d --force-recreate
 
 dev:
 	make dev-close

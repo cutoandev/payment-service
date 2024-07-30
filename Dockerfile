@@ -1,4 +1,4 @@
-FROM golang:1.12.1-alpine
+FROM golang:1.22.5-alpine
 
 ENV GOPATH /go
 ENV PATH $GOPATH/bin:/usr/local/go/bin:$PATH
